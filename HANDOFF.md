@@ -41,7 +41,7 @@ tempAssetGen/     scripts that generated the sounds/music (delete before going p
 
 | File | Role |
 |---|---|
-| `ChiselMain.ts` | Orchestrator and the game flow: pick statue → summon block → modes / act / Check → solve → statue. Also hosts the test-hook API (`getState()`, `applySolution()` …). |
+| `ChiselMain.ts` | Orchestrator and the game flow: pick statue → summon block → modes / act / Check → solve → statue. Also runs the tutorial flow (own `ChiselState` over `TUTORIAL_PUZZLES`; `cur()` picks which state input goes to) and hosts the test-hook API (`getState()`, `applySolution()` …). |
 | `ChiselBlockController.ts` | The active puzzle block: mesh, voxel hover and pick, modes, summon, and the **Move-mode grab** (see below). |
 | `ChiselSilhouettes.ts` | The 7 statues (`Statue_<id>`). Hidden until placed. `placeStatueAt(i, pos)`, `onStatuePlaced`, `isPlaced(i)`, `getPlacedCount()`. |
 | `ChiselSurfaceFinder.ts` | Finds free, flat, raised real surfaces with World Query hit tests (plain class owned by Silhouettes). |
@@ -49,6 +49,9 @@ tempAssetGen/     scripts that generated the sounds/music (delete before going p
 | `ChiselState.ts` | Pure game state: cubes per puzzle, mode, solved flags. Progress is kept when switching puzzles. |
 | `ChiselBlockMesh.ts`, `ChiselClues.ts`, `ChiselVoxelPick.ts` | Pure helpers: meshes, clues, ray-to-voxel picking. |
 | `ChiselToolbarUI.ts`, `ChiselToastUI.ts`, `ChiselStartHintUI.ts`, `UIKitHelpers.ts` | UI built with UIKit 4.0: mode and Check buttons, the Check result message, the two-line start hint. |
+| `ChiselTutorial.ts` | Tutorial steps: card text, which tutorial block, glowing cubes, start state, goal (`cubes` / `solve` / `rotate` / `check`). Pure data. |
+| `ChiselTutorialStatue.ts` | The grey star "Tutorial" statue: spawns in front of the user at start, floating label, bobbing voxel arrow, turns gold when finished. |
+| `ChiselTutorialCardUI.ts` | Step card above the block: "Step n of 11: title", text, Skip step / Exit tutorial buttons. |
 | `ChiselAudioController.ts` | Sound effects and music. |
 | `ChiselSceneContracts.ts` | Shared types, constants, pose maths, the `[Chisel]` JSON logger (`chiselLog`). |
 | `ChiselPuzzleData.ts` | **Generated, do not hand-edit** (see "Puzzles" below). |
@@ -83,8 +86,14 @@ tempAssetGen/     scripts that generated the sounds/music (delete before going p
 - **Known trade-off:** with a *far* (ray) pinch the grip is on the block's front face, about 12 cm from its centre. A twist then swings the centre (about 9 cm at 45°, 17 cm at 90°). The user was offered "far pinches twist around the centre" and hasn't decided.
 
 ### Start hint
-One card at (0,-8,-80) with two lines: "Look around to find the grey statues" / "Pinch a grey statue to start solving". Text size 80 on a 36 × 9 cm card, toolbar blue at 0.65 opacity. Shown until a puzzle is picked, and again after a solve.
+One card at (0,6,-80) (raised from -8 so the tutorial statue's label and arrow sit clear below-right of it) with two lines: "Look around to find the grey statues" / "Pinch a grey statue to start solving". Text size 80 on a 36 × 9 cm card, toolbar blue at 0.65 opacity. Shown until a puzzle is picked, and again after a solve.
 If no statue is placed within 30 s (`ChiselMain.noSurfaceAfterSec`), the first line becomes "No surface found. Look at a table" (`messageNoSurface`) until the first statue is placed (log event `no_surface_hint`).
+
+### Tutorial
+- Blocks are rows / slabs inside a grid of **void** cubes (`'_'` in the voxels, `CUBE_VOID` in state): never drawn, picked, ghosted or checked.
+- Clues per tutorial block are chosen by hand in `puzzles.py` (`TUTORIAL`): only the row-end / slab-edge lines, because a 1-thick block's front-facing lines would give the answer away. Row blocks are yawed -35° so the right end (with the number) faces the user.
+- Step goals are checked after every cube change; the rotate step (40°) every frame. A done step shows "Nice!" and loads the next after 1.1 s (`tutGen` guards a pending advance after exit/restart).
+- Exit (card button or picking any puzzle statue) resets all tutorial progress. Skip on the last step fills in the star and checks it, so the star is still earned.
 
 ## Tests (LEAF)
 
@@ -96,8 +105,10 @@ Scenarios live in `Assets/Tests/` and are registered in `LeafIndex.ts`. Each `cN
 | `c2_modes_chisel_mark_restore_move` | Each mode button. Move: twist 60° with ~0 drift; plain move turns 0°; move + twist; a resting statue grabbed in Move mode stays put. |
 | `c3_check_two_wrong` | "2 cubes are wrong" message and highlighted cubes. |
 | `c4_solve_after_moving_block` | Solve plays in full after the block was moved away. |
-| `c5_small_and_large_solve` | Apple (4³) and cat (8³) are picked and solved; every cube is at least 4 cm and numbers are showing (logs the viewing angle per cube). |
+| `c5_small_and_large_solve` | Apple (4³) and cat (5³) are picked and solved; every cube is at least 4 cm and numbers are showing (logs the viewing angle per cube). |
 | `c6_statues_on_furniture_grey` | No Lens-made furniture; ≥3 statues placed from the start view within 30 s; each sits on a real level surface (hit test under its base within 3 cm); spacing; grey; two-line hint. |
+| `t1_tutorial_all_steps` | Criterion 7: the whole tutorial with real pinches, step by step; skip on the last step earns the gold star; arrow and card go away. |
+| `t2_tutorial_skip_exit_reset` | Criterion 7: Skip step, Exit tutorial, restart is step 1 with a fresh block, picking a statue abandons the tutorial. |
 | `util_show_block` | Utility, not a criterion. |
 
 **Running tests:** use the MCP tool `run_leaf_scenario` (`scenarioId`). They run in **Preview 1**.
@@ -124,7 +135,7 @@ This is how Move/Rotate was verified (the block stays within 0.7 cm of the finge
 
 ## Puzzles
 
-7 puzzles in `devpost/puzzles/puzzles.json`, each proven to have exactly one solution by line logic (see `solver-report.md`). The 3 × 3 × 3 house is the smallest and the 10 × 10 × 10 elephant the largest.
+7 puzzles in `devpost/puzzles/puzzles.json`, each proven to have exactly one solution by line logic (see `solver-report.md`). The 3 × 3 × 3 house is the smallest; nothing is bigger than 5 × 5 × 5. Only key clues are shown: `puzzles.py` hides clues one line at a time while the puzzle stays solvable by logic, and writes the result as each puzzle's `shown` mask (hidden lines show a blank face). The tutorial blocks are written to `tutorial.json` and the same `ChiselPuzzleData.ts`.
 
 To regenerate, from `devpost/puzzles/`:
 1. `python puzzles.py puzzles.json` (needs only the standard library);
@@ -139,7 +150,6 @@ To regenerate, from `devpost/puzzles/`:
    - grab feel and hand-tracking jitter;
    - real-room surface finding (the thresholds were tuned on Sunlit Room);
    - text readability;
-   - performance of the 10 × 10 × 10 block.
 3. **Pinching another statue while a puzzle is open switches puzzles** (progress is kept). Intended so far; confirm with the user if it matters.
 4. **`tempAssetGen/`** holds the sound and music generator scripts. Ask the user before the repo goes public whether to keep it.
 5. **Saving progress between sessions, voice and two-hand gestures** are out of scope in the brief.

@@ -50,7 +50,9 @@ export class ChiselC6StartLayoutScenario extends Scenario {
     expect(hint.getText()).toBe(bothLines)
     expect(hint.isShowing()).toBe(true)
     const wq = require("LensStudio:WorldQueryModule") as WorldQueryModule
-    const session = wq.createHitTestSession()
+    const opts = HitTestSessionOptions.create()
+    opts.filter = false // same settings as the surface finder; the default smoothing filter can return nothing for fresh rays
+    const session = wq.createHitTestSessionWithOptions(opts)
     session.start()
     const placed: vec3[] = []
     for (let i = 0; i < PUZZLES.length; i++) {
@@ -69,15 +71,23 @@ export class ChiselC6StartLayoutScenario extends Scenario {
       // what real surface is directly under the statue?
       let hitY = NaN
       let hitUp = 0
-      let done = false
-      session.hitTest(new vec3(c.x, baseY + 20, c.z), new vec3(c.x, baseY - 30, c.z), (hit) => {
-        if (hit) {
-          hitY = hit.position.y
-          hitUp = hit.normal.y
-        }
-        done = true
-      })
-      await waitUntil(() => done, 3000, () => "hit test did not answer")
+      // up to 5 tries, the later ones a few cm off centre (still under the statue's base)
+      const offs = [vec3.zero(), new vec3(2, 0, 0), new vec3(-2, 0, 0), new vec3(0, 0, 2), new vec3(0, 0, -2)]
+      for (const off of offs) {
+        let done = false
+        const top = new vec3(c.x, baseY + 20, c.z).add(off)
+        const bottom = new vec3(c.x, baseY - 30, c.z).add(off)
+        session.hitTest(top, bottom, (hit) => {
+          if (hit) {
+            hitY = hit.position.y
+            hitUp = hit.normal.y
+          }
+          done = true
+        })
+        await waitUntil(() => done, 3000, () => "hit test did not answer")
+        if (!isNaN(hitY)) break
+        await sleep(100)
+      }
       log(`C6 ${statueName(i)} centre=${fmt(c)} base=${baseY.toFixed(1)} surfaceY=${hitY.toFixed(1)} normalY=${hitUp.toFixed(2)}`)
       expect(Math.abs(hitY - baseY)).toBeLessThan(3)
       expect(hitUp).toBeGreaterThan(0.9)

@@ -304,11 +304,11 @@ def slab(n, rows, z, col='a'):
     return s
 
 
-STAR = ["..#..",
-        "#####",
-        ".###.",
-        ".#.#.",
-        "#...#"]
+TROPHY = ["#####",
+          "#####",
+          ".###.",
+          "..#..",
+          ".###."]
 
 TUTORIAL = [
     # id, builder, palette, shown line keys, frontYawDeg, what the clues must fix ("none" | "all" | cell list)
@@ -321,7 +321,7 @@ TUTORIAL = [
     ("t_square", lambda: row(5, "#.#.#", 2, 2), {'a': (0.98, 0.93, 0.80)}, [x_line(5, 2, 2)], -35, "all"),
     ("t_slab", lambda: slab(3, ["#.#", "###", ".#."], 1), {'a': (0.98, 0.93, 0.80)},
      [x_line(3, y, 1) for y in range(3)] + [y_line(3, x, 1) for x in range(3)], 0, "all"),
-    ("t_star", lambda: slab(5, STAR, 2, 'g'), {'g': (1.00, 0.84, 0.30)},
+    ("t_trophy", lambda: slab(5, TROPHY, 2, 'g'), {'g': (1.00, 0.84, 0.30)},
      [x_line(5, y, 2) for y in range(5)] + [y_line(5, x, 2) for x in range(5)], 0, "all"),
 ]
 

@@ -1,7 +1,7 @@
 // ChiselMain.ts — entry orchestrator for Chisel (3D nonogram on Specs).
 // Size reason: hosts the full LEAF test-hook API (getState etc.) alongside the flow table; splitting would scatter the hook surface.
 // Owns: the game flow table (silhouette pick -> block summon -> mode/act/check -> solve -> statue),
-//       the tutorial flow (tutorial statue pick -> steps from ChiselTutorial -> star statue; skip / exit),
+//       the tutorial flow (tutorial statue pick -> steps from ChiselTutorial -> trophy statue; skip / exit),
 //       the ChiselState instances (puzzles + tutorial), input lock, LEAF test-hook API and [Chisel] logs.
 // @inputs: blockController, silhouettes, solveAnimator, audio, toolbar, toast, startHint, tutorialCard,
 //          tutorialStatue (typed script handles),
@@ -438,7 +438,7 @@ export class ChiselMain extends BaseScriptComponent {
     chiselLog("tutorial_exited", { atStep: step + 1 });
   }
 
-  /** Skip the current step. On the last step the answer is filled in and checked, so the star is still earned. */
+  /** Skip the current step. On the last step the answer is filled in and checked, so the trophy is still earned. */
   skipTutorialStep(): void {
     if (!this.inTutorial() || this.busy || this.tutAdvancing) {
       return;
@@ -558,7 +558,7 @@ export class ChiselMain extends BaseScriptComponent {
     }
   }
 
-  /** The star flew back: it stays as a gold statue; the tutorial can be replayed. */
+  /** The trophy flew back: it stays as a gold statue; the tutorial can be replayed. */
   private finishTutorial(): void {
     this.tutStep = -1;
     this.tutDone = true;

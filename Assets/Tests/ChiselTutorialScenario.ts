@@ -108,10 +108,10 @@ export class ChiselTutorialScenario extends Scenario {
     await pinchCube(ix, main, 2, 0, 1)
     expect(tutCube(main, 1, 2, 1)).toBe(CUBE_CHISELLED)
     await waitStep(main, 11)
-    // 11 Check: skipping the last step fills in the star and checks it, so the star is still earned
+    // 11 Check: skipping the last step fills in the trophy and checks it, so the trophy is still earned
     await ix.trigger(interactable("TutorialButton_skip"))
-    await waitUntil(() => main.isBusy(), 3000, () => "star solve did not start")
-    await waitUntil(() => !main.isBusy() && main.getState().tutorialDone, 15000, () => "star solve did not finish")
+    await waitUntil(() => main.isBusy(), 3000, () => "trophy solve did not start")
+    await waitUntil(() => !main.isBusy() && main.getState().tutorialDone, 15000, () => "trophy solve did not finish")
     s = main.getState()
     log(`TUT done: active=${s.tutorialActive} statueSolved=${s.tutorialStatueSolved} arrow=${s.tutorialArrowVisible}`)
     expect(s.tutorialActive).toBe(false)

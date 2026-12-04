@@ -1,7 +1,7 @@
 // ChiselTutorialStatue.ts — the "Tutorial" statue (Chisel, 3D nonogram).
-// Owns: a grey star silhouette that spawns in front of the user when the Lens starts, its box collider and
+// Owns: a grey trophy silhouette that spawns in front of the user when the Lens starts, its box collider and
 //   IK Interactable (pinch to start the tutorial), a floating "Tutorial" label above it and a bobbing voxel
-//   arrow pointing down at it. When the tutorial is finished the star turns gold.
+//   arrow pointing down at it. When the tutorial is finished the trophy turns gold.
 // Host: scene-root authored SceneObject 'ChiselTutorialStatue' carrying this script.
 // @inputs: silhouetteMaterial, solvedMaterial, silhouetteColor, arrowColor, labelText, spawn offsets.
 // Must NOT: run the tutorial itself (it only reports picks) or subscribe IK events in onAwake.
@@ -13,7 +13,7 @@ import { TUTORIAL_PUZZLES, PuzzleDef } from "./ChiselPuzzleData";
 import { getClues } from "./ChiselClues";
 import { buildStatueMesh } from "./ChiselBlockMesh";
 import { PuzzleClues, StatuePose, TILE_FLAT, chiselLog, statueCubeCmFor, yawQuat } from "./ChiselSceneContracts";
-import { TUTORIAL_PUZZLE_STAR } from "./ChiselTutorial";
+import { TUTORIAL_PUZZLE_TROPHY } from "./ChiselTutorial";
 import { addRoundedRect, addText, createChild, getCameraWorldPos, yawTowardCamera, Z_LIFT } from "./UIKitHelpers";
 
 // Down-pointing arrow in the XY plane (rows top to bottom), one cube thick.
@@ -84,7 +84,7 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
 
   onAwake(): void {
     const root = this.getSceneObject();
-    const def = TUTORIAL_PUZZLES[TUTORIAL_PUZZLE_STAR];
+    const def = TUTORIAL_PUZZLES[TUTORIAL_PUZZLE_TROPHY];
     this.clues = getClues(def);
     this.cubeCm = statueCubeCmFor(def.size, this.statueCubeMaxCm, this.statueFootprintCm);
     this.extent = def.size * this.cubeCm;
@@ -103,7 +103,7 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
     this.interactable = this.statueObj.createComponent(Interactable.getTypeName()) as Interactable;
     this.applyLook();
 
-    // Arrow: a small voxel arrow pointing down at the star.
+    // Arrow: a small voxel arrow pointing down at the trophy.
     this.arrowObj = global.scene.createSceneObject("TutorialArrow");
     this.arrowObj.setParent(root);
     const arrowVisual = this.arrowObj.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
@@ -207,7 +207,7 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
     this.applyPickable();
   }
 
-  /** Finished: the star turns gold and the arrow goes away (the label stays, for a replay). */
+  /** Finished: the trophy turns gold and the arrow goes away (the label stays, for a replay). */
   public setSolved(solved: boolean): void {
     this.solved = solved;
     this.applyLook();
@@ -230,7 +230,7 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
     return this.labelText;
   }
 
-  /** World pose of the star's grid centre, and the cube size it is shown at. */
+  /** World pose of the trophy's grid centre, and the cube size it is shown at. */
   public getStatueWorldPose(): StatuePose {
     const t = this.statueObj.getTransform();
     return { pos: t.getWorldPosition(), rot: t.getWorldRotation(), cubeCm: this.cubeCm };

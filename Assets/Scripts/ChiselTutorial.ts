@@ -51,7 +51,7 @@ function rowGoals(id: string, y: number, z: number, goals: string): { i: number;
   return out;
 }
 
-export const TUTORIAL_PUZZLE_STAR = puzzleIndex("t_star");
+export const TUTORIAL_PUZZLE_TROPHY = puzzleIndex("t_trophy");
 
 export const TUTORIAL_STEPS: TutorialStep[] = [
   {
@@ -127,7 +127,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     goal: "solve",
   },
   {
-    puzzle: TUTORIAL_PUZZLE_STAR,
+    puzzle: TUTORIAL_PUZZLE_TROPHY,
     title: "Check",
     text: "Last one! Solve this block, then pinch Check. Check says how many cubes are wrong and shows them. A wrong pop says nothing until you check.",
     goal: "check",

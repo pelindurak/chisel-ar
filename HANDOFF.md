@@ -50,7 +50,7 @@ tempAssetGen/     scripts that generated the sounds/music (delete before going p
 | `ChiselBlockMesh.ts`, `ChiselClues.ts`, `ChiselVoxelPick.ts` | Pure helpers: meshes, clues, ray-to-voxel picking. |
 | `ChiselToolbarUI.ts`, `ChiselToastUI.ts`, `ChiselStartHintUI.ts`, `UIKitHelpers.ts` | UI built with UIKit 4.0: mode and Check buttons, the Check result message, the two-line start hint. |
 | `ChiselTutorial.ts` | Tutorial steps: card text, which tutorial block, glowing cubes, start state, goal (`cubes` / `solve` / `rotate` / `check`). Pure data. |
-| `ChiselTutorialStatue.ts` | The grey star "Tutorial" statue: spawns in front of the user at start, floating label, bobbing voxel arrow, turns gold when finished. |
+| `ChiselTutorialStatue.ts` | The grey trophy "Tutorial" statue: spawns in front of the user at start, floating label, bobbing voxel arrow, turns gold when finished. |
 | `ChiselTutorialCardUI.ts` | Step card above the block: "Step n of 11: title", text, Skip step / Exit tutorial buttons. |
 | `ChiselAudioController.ts` | Sound effects and music. |
 | `ChiselSceneContracts.ts` | Shared types, constants, pose maths, the `[Chisel]` JSON logger (`chiselLog`). |
@@ -93,7 +93,7 @@ If no statue is placed within 30 s (`ChiselMain.noSurfaceAfterSec`), the first l
 - Blocks are rows / slabs inside a grid of **void** cubes (`'_'` in the voxels, `CUBE_VOID` in state): never drawn, picked, ghosted or checked.
 - Clues per tutorial block are chosen by hand in `puzzles.py` (`TUTORIAL`): only the row-end / slab-edge lines, because a 1-thick block's front-facing lines would give the answer away. Row blocks are yawed -35° so the right end (with the number) faces the user.
 - Step goals are checked after every cube change; the rotate step (40°) every frame. A done step shows "Nice!" and loads the next after 1.1 s (`tutGen` guards a pending advance after exit/restart).
-- Exit (card button or picking any puzzle statue) resets all tutorial progress. Skip on the last step fills in the star and checks it, so the star is still earned.
+- Exit (card button or picking any puzzle statue) resets all tutorial progress. Skip on the last step fills in the trophy and checks it, so the trophy is still earned.
 
 ## Tests (LEAF)
 
@@ -107,7 +107,7 @@ Scenarios live in `Assets/Tests/` and are registered in `LeafIndex.ts`. Each `cN
 | `c4_solve_after_moving_block` | Solve plays in full after the block was moved away. |
 | `c5_small_and_large_solve` | Apple (4³) and cat (5³) are picked and solved; every cube is at least 4 cm and numbers are showing (logs the viewing angle per cube). |
 | `c6_statues_on_furniture_grey` | No Lens-made furniture; ≥3 statues placed from the start view within 30 s; each sits on a real level surface (hit test under its base within 3 cm); spacing; grey; two-line hint. |
-| `t1_tutorial_all_steps` | Criterion 7: the whole tutorial with real pinches, step by step; skip on the last step earns the gold star; arrow and card go away. |
+| `t1_tutorial_all_steps` | Criterion 7: the whole tutorial with real pinches, step by step; skip on the last step earns the gold trophy; arrow and card go away. |
 | `t2_tutorial_skip_exit_reset` | Criterion 7: Skip step, Exit tutorial, restart is step 1 with a fresh block, picking a statue abandons the tutorial. |
 | `util_show_block` | Utility, not a criterion. |
 

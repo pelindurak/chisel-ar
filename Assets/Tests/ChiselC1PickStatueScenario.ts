@@ -35,8 +35,11 @@ export class ChiselC1PickStatueScenario extends Scenario {
     const main = getMain()
     await waitReady(main)
     const ix = new ChiselLeafInteractor()
+    // the two-line start hint stays up until a puzzle is picked
+    expect(main.startHint.isShowing()).toBe(true)
     for (const i of [0, 6]) {
       await pickStatue(ix, main, i)
+      expect(main.startHint.isShowing()).toBe(false)
       const s = main.getState()
       expect(s.activePuzzle).toBe(i)
       expect(s.blockVisible).toBe(true)

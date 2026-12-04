@@ -3,7 +3,7 @@
 // cached in a module-level map keyed by def.id; countLine helper.
 // Must NOT: touch the scene, hold player state, declare @component, or redefine shared types.
 
-import { PuzzleClues, tileFor } from "./ChiselSceneContracts";
+import { PuzzleClues, TILE_BLANK, tileFor } from "./ChiselSceneContracts";
 import { PuzzleDef } from "./ChiselPuzzleData";
 
 const GREY: [number, number, number] = [0.8, 0.8, 0.8];
@@ -45,13 +45,16 @@ function computeClues(def: PuzzleDef): PuzzleClues {
   const tileY = new Uint8Array(size * size);
   const tileZ = new Uint8Array(size * size);
   const line: number[] = new Array(size);
+  const nn = size * size;
+  // Lines whose clue is not in def.shown get a blank face (only the key clues are shown).
+  const shown = (k: number): boolean => !def.shown || def.shown.charAt(k) !== "0";
 
   // Lines along X through (y, z): indexed y + z*size.
   for (let z = 0; z < size; z++) {
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) line[x] = solution[idx(x, y, z)];
       const r = countLine(line);
-      tileX[y + z * size] = tileFor(r.count, r.groups);
+      tileX[y + z * size] = shown(y + z * size) ? tileFor(r.count, r.groups) : TILE_BLANK;
     }
   }
   // Lines along Y through (x, z): indexed x + z*size.
@@ -59,7 +62,7 @@ function computeClues(def: PuzzleDef): PuzzleClues {
     for (let x = 0; x < size; x++) {
       for (let y = 0; y < size; y++) line[y] = solution[idx(x, y, z)];
       const r = countLine(line);
-      tileY[x + z * size] = tileFor(r.count, r.groups);
+      tileY[x + z * size] = shown(nn + x + z * size) ? tileFor(r.count, r.groups) : TILE_BLANK;
     }
   }
   // Lines along Z through (x, y): indexed x + y*size.
@@ -67,7 +70,7 @@ function computeClues(def: PuzzleDef): PuzzleClues {
     for (let x = 0; x < size; x++) {
       for (let z = 0; z < size; z++) line[z] = solution[idx(x, y, z)];
       const r = countLine(line);
-      tileZ[x + y * size] = tileFor(r.count, r.groups);
+      tileZ[x + y * size] = shown(2 * nn + x + y * size) ? tileFor(r.count, r.groups) : TILE_BLANK;
     }
   }
 

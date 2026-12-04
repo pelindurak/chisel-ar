@@ -18,7 +18,7 @@ A basketball-sized puzzle block of numbered cubes hovers in front of me and is t
 
 ## How the puzzle works
 - Each puzzle is a block of cubes. Hidden inside is a shape (an object, animal or thing) made of cubes.
-- Each number on a cube tells how many cubes in that same line belong to the final shape. Each cube face shows the clue for the line running straight through that face (default).
+- Each number on a cube tells how many cubes in that same line belong to the final shape. Each cube face shows the clue for the line running straight through that face, but only on the key lines: lines whose clue isn't needed to solve the puzzle by logic show a blank face, so the block isn't crowded with numbers.
 - Group markers: if the cubes that belong in a line are split into separate groups, the number shows it. A plain number means one unbroken group, a circle around the number means two groups, and a square around it means three or more.
 - The player chisels away cubes that don't belong and marks cubes they want to keep.
 - A wrong chisel removes the cube and says nothing.

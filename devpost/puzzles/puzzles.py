@@ -4,7 +4,7 @@ Coordinates: x right, y up, z toward the viewer (front). index = x + y*N + z*N*N
 A puzzle is valid when pure line logic (each line's count + group marker) determines
 every cube, i.e. one solution reachable without guessing.
 """
-import json, sys
+import json, random, sys
 from itertools import product
 
 
@@ -185,11 +185,13 @@ def patterns(n):
 
 
 def lines(n):
-    """yield (axis, list of indices) for every axis-aligned line."""
+    """yield (key, list of indices) for every axis-aligned line.
+    key = axis*n*n + a + b*n, matching the TS tile arrays: X lines y+z*n, Y lines x+z*n, Z lines x+y*n."""
     for a, b in product(range(n), repeat=2):
-        yield 0, [x + a * n + b * n * n for x in range(n)]      # X line (y=a, z=b)
-        yield 1, [a + y * n + b * n * n for y in range(n)]      # Y line (x=a, z=b)
-        yield 2, [a + b * n + z * n * n for z in range(n)]      # Z line (x=a, y=b)
+        k = a + b * n
+        yield k, [x + a * n + b * n * n for x in range(n)]                  # X line (y=a, z=b)
+        yield n * n + k, [a + y * n + b * n * n for y in range(n)]          # Y line (x=a, z=b)
+        yield 2 * n * n + k, [a + b * n + z * n * n for z in range(n)]      # Z line (x=a, y=b)
 
 
 def clue_of(vox, idx):
@@ -197,9 +199,10 @@ def clue_of(vox, idx):
     return sum(bits), cls(groups(bits))
 
 
-def solve(n, vox):
-    """Line-logic propagation. Returns (state list with 1/0/None, passes, contradiction)."""
-    L = [(idx, clue_of(vox, idx)) for _, idx in lines(n)]
+def solve(n, vox, shown=None):
+    """Line-logic propagation over the lines whose clue is shown (all if shown is None).
+    Returns (state list with 1/0/None, passes, contradiction)."""
+    L = [(idx, clue_of(vox, idx)) for k, idx in lines(n) if shown is None or k in shown]
     pats = patterns(n)
     state = [None] * (n ** 3)
     full = (1 << n) - 1
@@ -234,13 +237,34 @@ def solve(n, vox):
     return state, passes, False
 
 
-def report(pid, n, vox):
-    state, passes, contra = solve(n, vox)
-    unknown = sum(1 for s in state if s is None)
-    ok = not contra and unknown == 0 and all(
-        (s == 1) == (vox[i] != '.') for i, s in enumerate(state))
+def solved(n, vox, shown):
+    state, passes, contra = solve(n, vox, shown)
+    ok = not contra and all(s is not None and (s == 1) == (vox[i] != '.') for i, s in enumerate(state))
+    return ok, passes
+
+
+def key_clues(n, vox, seeds=40):
+    """Greedily hide clues while the puzzle stays solvable by line logic. Tries several
+    removal orders (seeded, so reproducible) and keeps the one showing the fewest clues."""
+    best = None
+    for seed in range(seeds):
+        order = list(range(3 * n * n))
+        random.Random(seed).shuffle(order)
+        shown = set(order)
+        for k in order:
+            shown.discard(k)
+            if not solved(n, vox, shown)[0]:
+                shown.add(k)
+        passes = solved(n, vox, shown)[1]
+        if best is None or (len(shown), passes) < (len(best[0]), best[1]):
+            best = (set(shown), passes)
+    return best
+
+
+def report(pid, n, vox, shown):
+    ok, passes = solved(n, vox, shown)
     return {"id": pid, "size": n, "cubes": sum(c != '.' for c in vox), "unique_by_logic": ok,
-            "undetermined": unknown, "passes": passes, "contradiction": contra}
+            "clues_shown": len(shown), "lines": 3 * n * n, "passes": passes}
 
 
 if __name__ == "__main__":
@@ -248,9 +272,13 @@ if __name__ == "__main__":
     for pid, name, fn, pal, slot, yaw in PUZZLES:
         s = fn()
         vox = s.voxels()
-        r = report(pid, s.n, vox)
+        assert solved(s.n, vox, None)[0], pid
+        shown, _ = key_clues(s.n, vox)
+        r = report(pid, s.n, vox, shown)
+        assert r["unique_by_logic"], pid
         print(json.dumps(r))
-        out.append({"id": pid, "name": name, "size": s.n, "voxels": vox,
+        mask = ''.join('1' if k in shown else '0' for k in range(3 * s.n * s.n))
+        out.append({"id": pid, "name": name, "size": s.n, "voxels": vox, "shown": mask,
                     "palette": {k: list(v) for k, v in pal.items()}, "slot": slot,
                     "frontYawDeg": yaw, "solver": r})
     json.dump(out, open(sys.argv[1] if len(sys.argv) > 1 else "puzzles.json", "w"), indent=1)

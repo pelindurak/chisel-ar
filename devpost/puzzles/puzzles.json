@@ -4,6 +4,7 @@
   "name": "Little House",
   "size": 3,
   "voxels": "wwwrwr.r.wwwrwr.r.wdwrwr.r.",
+  "shown": "110110110000000000000000111",
   "palette": {
    "w": [
     0.98,
@@ -28,9 +29,9 @@
    "size": 3,
    "cubes": 21,
    "unique_by_logic": true,
-   "undetermined": 0,
-   "passes": 2,
-   "contradiction": false
+   "clues_shown": 9,
+   "lines": 27,
+   "passes": 2
   }
  },
  {
@@ -38,6 +39,7 @@
   "name": "Apple",
   "size": 4,
   "voxels": ".....rr..rr......rr.rrrrrrrr.bg..rr.rrrrrrrr..g......rr..rr.....",
+  "shown": "111101101001111100101011101110000100010001000100",
   "palette": {
    "r": [
     0.93,
@@ -62,9 +64,9 @@
    "size": 4,
    "cubes": 31,
    "unique_by_logic": true,
-   "undetermined": 0,
-   "passes": 2,
-   "contradiction": false
+   "clues_shown": 24,
+   "lines": 48,
+   "passes": 4
   }
  },
  {
@@ -72,6 +74,7 @@
   "name": "Mushroom",
   "size": 4,
   "voxels": ".........rw......cc..cc.rrrw.rw..cc..cc.wrrr.rr..........wr.....",
+  "shown": "001011111111001001110001000101111000100000101000",
   "palette": {
    "r": [
     0.94,
@@ -96,9 +99,9 @@
    "size": 4,
    "cubes": 24,
    "unique_by_logic": true,
-   "undetermined": 0,
-   "passes": 2,
-   "contradiction": false
+   "clues_shown": 22,
+   "lines": 48,
+   "passes": 4
   }
  },
  {
@@ -106,6 +109,7 @@
   "name": "Duck",
   "size": 5,
   "voxels": "..........................yyy..yyy...yy...yyo......yyy.yyyyyy.yy...yyo..yy..yyy..yyy...yy...yyo..............................",
+  "shown": "111111010000011011110000000000111100111100110111111100110001100000000100001",
   "palette": {
    "y": [
     1.0,
@@ -125,9 +129,9 @@
    "size": 5,
    "cubes": 38,
    "unique_by_logic": true,
-   "undetermined": 0,
-   "passes": 2,
-   "contradiction": false
+   "clues_shown": 36,
+   "lines": 75,
+   "passes": 4
   }
  },
  {
@@ -135,6 +139,7 @@
   "name": "Potted Cactus",
   "size": 5,
   "voxels": "......ttt.................ttt.ttttt................ttt.tttttggg..g.ggg..p.g.ttt.ttttt.....................ttt................",
+  "shown": "011101111000111111100111001010000001111000000010101011100001000000000011111",
   "palette": {
    "g": [
     0.4,
@@ -159,9 +164,9 @@
    "size": 5,
    "cubes": 39,
    "unique_by_logic": true,
-   "undetermined": 0,
-   "passes": 2,
-   "contradiction": false
+   "clues_shown": 35,
+   "lines": 75,
+   "passes": 5
   }
  },
  {
@@ -169,6 +174,7 @@
   "name": "Sitting Cat",
   "size": 5,
   "voxels": ".oooo.oooo................ooo..ooo.ooooo.ooo.......ooo..ooo.oooooooooo.o.o..ooo..owo.ooooo.eoe.......w.w........p............",
+  "shown": "111111011110111101111001100000000010000000001011101000111111100011000001001",
   "palette": {
    "o": [
     1.0,
@@ -198,9 +204,9 @@
    "size": 5,
    "cubes": 57,
    "unique_by_logic": true,
-   "undetermined": 0,
-   "passes": 2,
-   "contradiction": false
+   "clues_shown": 37,
+   "lines": 75,
+   "passes": 4
   }
  },
  {
@@ -208,6 +214,7 @@
   "name": "Elephant",
   "size": 5,
   "voxels": "............k....k.......g.g..ggggtgggg....g..........ggggggggggg.g.g......g.g..ggggtgggg....g..................k....k.......",
+  "shown": "011111011110111101110101100100000000000100000011101101111111100011001000000",
   "palette": {
    "g": [
     0.72,
@@ -232,9 +239,9 @@
    "size": 5,
    "cubes": 41,
    "unique_by_logic": true,
-   "undetermined": 0,
-   "passes": 3,
-   "contradiction": false
+   "clues_shown": 37,
+   "lines": 75,
+   "passes": 6
   }
  }
 ]

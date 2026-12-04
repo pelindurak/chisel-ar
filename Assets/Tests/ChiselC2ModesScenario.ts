@@ -13,6 +13,8 @@ import {ChiselLeafInteractor} from "./ChiselLeafInteractor"
 import {
   angleDeg,
   blockInteractable,
+  ensurePlaced,
+  interactable,
   camForward,
   camPos,
   cubeState,
@@ -108,5 +110,18 @@ export class ChiselC2ModesScenario extends Scenario {
     log(`C2 move+twist: translated ${moved2.toFixed(1)} cm, rotated ${turned2.toFixed(1)} deg`)
     expect(moved2).toBeGreaterThan(3)
     expect(turned2).toBeGreaterThan(35)
+
+    // Only the selected puzzle moves: a statue resting on a surface stays put, even when grabbed in Move mode.
+    await ensurePlaced(main, 1)
+    const st = findSceneObjectByName(statueName(1)).getTransform()
+    const sp0 = st.getWorldPosition()
+    const sr0 = st.getWorldRotation()
+    await ix.grabRoll(interactable(statueName(1)), 45, new vec3(10, 5, 0))
+    await sleep(200)
+    const sMoved = st.getWorldPosition().distance(sp0)
+    const sTurned = angleDeg(sr0, st.getWorldRotation())
+    log(`C2 statue grab in Move mode: moved ${sMoved.toFixed(2)} cm, turned ${sTurned.toFixed(2)} deg (pinching it selects that puzzle)`)
+    expect(sMoved).toBeLessThan(0.01)
+    expect(sTurned).toBeLessThan(0.1)
   }
 }

@@ -37,6 +37,8 @@ export class ChiselC1PickStatueScenario extends Scenario {
     const ix = new ChiselLeafInteractor()
     // the two-line start hint stays up until a puzzle is picked
     expect(main.startHint.isShowing()).toBe(true)
+    // nothing can be moved before a puzzle is selected
+    expect(main.getState().manipulationEnabled).toBe(false)
     for (const i of [0, 6]) {
       await pickStatue(ix, main, i)
       expect(main.startHint.isShowing()).toBe(false)

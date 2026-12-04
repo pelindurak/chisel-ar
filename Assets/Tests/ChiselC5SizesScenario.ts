@@ -36,7 +36,7 @@ export class ChiselC5SizesScenario extends Scenario {
     await waitReady(main)
     const ix = new ChiselLeafInteractor()
     for (const i of [1, 5]) {
-      // apple 4^3, cat 8^3
+      // apple 4^3, cat 5^3
       await pickStatue(ix, main, i)
       const n = main.blockController.getSize()
       const step = main.getCubeWorldPos(1, 0, 0).sub(main.getCubeWorldPos(0, 0, 0)).length

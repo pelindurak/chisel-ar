@@ -22,7 +22,7 @@ A basketball-sized puzzle block of numbered cubes hovers in front of me and is t
 - Group markers: if the cubes that belong in a line are split into separate groups, the number shows it. A plain number means one unbroken group, a circle around the number means two groups, and a square around it means three or more.
 - The player chisels away cubes that don't belong and marks cubes they want to keep.
 - A wrong chisel removes the cube and says nothing.
-- Puzzle sizes vary with difficulty: 3×3×3, 4×4×4, 5×5×5, and larger (10×10×10, 12×12×12) up to what CLAD can handle. The biggest size is limited to what runs smoothly.
+- Puzzle sizes vary with difficulty: 3×3×3, 4×4×4 and 5×5×5. No puzzle is bigger than 5×5×5.
 - Several puzzles of varied difficulty, each a different recognisable shape. Original shapes and look, not copied from any existing game.
 
 ## The puzzles
@@ -35,9 +35,9 @@ Starting set, easiest to hardest (default: drafted to fit the theme):
 2. Apple, 4×4×4: red body, brown stem, green leaf.
 3. Mushroom, 4×4×4: red cap with white spots, cream stalk.
 4. Duck, 5×5×5: yellow body, orange beak.
-5. Potted cactus, 6×6×6: green cactus, terracotta pot.
-6. Sitting cat, 8×8×8: orange with white chest and paws, pink nose.
-7. Elephant, 10×10×10: soft grey, white tusks (only if CLAD can run this size smoothly; otherwise make it 8×8×8).
+5. Potted cactus, 5×5×5: green cactus, terracotta pot.
+6. Sitting cat, 5×5×5: orange with white chest and paws, pink nose.
+7. Elephant, 5×5×5: soft grey, white tusks.
 
 Testing the puzzles (CLAD's job, before building them into the Lens):
 - Every puzzle must have exactly one solution that can be worked out logically from its numbers and group markers, without guessing. This is important. Check each with a solver.

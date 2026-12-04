@@ -133,8 +133,8 @@
  {
   "id": "cactus",
   "name": "Potted Cactus",
-  "size": 6,
-  "voxels": ".......tttt..........................tttt.tttttt.........................tttt.tttttt..gg..gggg..g.gg....pg...tttt.tttttt..gg....gg....gggg..gg.g.tttt.tttttt...............................tttt.........................",
+  "size": 5,
+  "voxels": "......ttt.................ttt.ttttt................ttt.tttttggg..g.ggg..p.g.ttt.ttttt.....................ttt................",
   "palette": {
    "g": [
     0.4,
@@ -156,19 +156,19 @@
   "frontYawDeg": 0,
   "solver": {
    "id": "cactus",
-   "size": 6,
-   "cubes": 70,
+   "size": 5,
+   "cubes": 39,
    "unique_by_logic": true,
    "undetermined": 0,
-   "passes": 3,
+   "passes": 2,
    "contradiction": false
   }
  },
  {
   "id": "cat",
   "name": "Sitting Cat",
-  "size": 8,
-  "voxels": "......oo..........................................................oooooo..oooo....oooo....oooo...oooooo..oooooo...oooo............oooo.o..oooo.o..oooo....oooo...oooooo..oooooo..oooooo..o....o...oooo....oooo....oooo....oooo...oooooo..oooooo..oooooo..o....o...oooo....owwo....owwo....owwo...oooooo..oeooeo...oooo............wwww.............................ww......pp...................................................................................................................................................",
+  "size": 5,
+  "voxels": ".oooo.oooo................ooo..ooo.ooooo.ooo.......ooo..ooo.oooooooooo.o.o..ooo..owo.ooooo.eoe.......w.w........p............",
   "palette": {
    "o": [
     1.0,
@@ -195,19 +195,19 @@
   "frontYawDeg": 0,
   "solver": {
    "id": "cat",
-   "size": 8,
-   "cubes": 150,
+   "size": 5,
+   "cubes": 57,
    "unique_by_logic": true,
    "undetermined": 0,
-   "passes": 3,
+   "passes": 2,
    "contradiction": false
   }
  },
  {
   "id": "elephant",
   "name": "Elephant",
-  "size": 10,
-  "voxels": "..................................................................................................................................................k........kk........kk........kk.........k..............gg..gg....gg..gg....gg..gg....gggggg...ggggggg...ggggggg....gggggg..................................gg..gg....gg..gg....gg..gg...ggggggg...ggggggg.ttggggggggg.ggggggggg........gg........gg..............................gg........gggggggg..gggggggg..ggggggggggggggggggggg.......gg........gg..............................g.........gggggggg..gggggggg..ggggggggggggggggggggg.......gg........gg............gg..gg....gg..gg....gg..gg...ggggggg...ggggggg.ttggggggggg.ggggggggg........gg........gg............gg..gg....gg..gg....gg..gg....gggggg...ggggggg...ggggggg....gggggg...............................................................................k........kk........kk........kk.........k.................................................................................................................",
+  "size": 5,
+  "voxels": "............k....k.......g.g..ggggtgggg....g..........ggggggggggg.g.g......g.g..ggggtgggg....g..................k....k.......",
   "palette": {
    "g": [
     0.72,
@@ -229,8 +229,8 @@
   "frontYawDeg": 0,
   "solver": {
    "id": "elephant",
-   "size": 10,
-   "cubes": 277,
+   "size": 5,
+   "cubes": 41,
    "unique_by_logic": true,
    "undetermined": 0,
    "passes": 3,

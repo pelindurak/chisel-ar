@@ -95,56 +95,45 @@ def duck():
 
 
 def cactus():
-    s = Shape(6)
-    s.box(1, 4, 0, 0, 1, 4, 't')          # pot
-    s.box(0, 5, 1, 1, 0, 5, 't')          # rim
-    for x, z in ((0, 0), (0, 5), (5, 0), (5, 5)):
-        s.rm(x, 1, z)
-    s.box(2, 3, 2, 5, 2, 3, 'g')          # trunk
-    s.box(0, 1, 3, 3, 2, 2, 'g')          # left arm
-    s.put(0, 4, 2, 'g')
-    s.box(4, 5, 4, 4, 3, 3, 'g')          # right arm
-    s.put(5, 5, 3, 'g')
-    s.put(2, 5, 2, 'p')                    # little flower
+    s = Shape(5)
+    s.box(1, 3, 0, 0, 1, 3, 't')          # pot
+    s.box(0, 4, 1, 1, 1, 3, 't')          # rim (rounded square)
+    s.box(1, 3, 1, 1, 0, 4, 't')
+    s.box(2, 2, 2, 3, 2, 2, 'g')          # trunk
+    s.put(1, 2, 2, 'g').put(0, 2, 2, 'g').put(0, 3, 2, 'g')   # left arm
+    s.put(3, 3, 2, 'g').put(4, 3, 2, 'g').put(4, 4, 2, 'g')   # right arm
+    s.put(2, 4, 2, 'p')                    # little flower
     return s
 
 
 def cat():
-    s = Shape(8)
+    s = Shape(5)
     O, W, P, G = 'o', 'w', 'p', 'e'
-    s.box(2, 5, 0, 3, 1, 4, O)            # sitting body
-    s.box(3, 4, 1, 3, 4, 4, W)            # white chest
-    s.put(2, 0, 5, W).put(5, 0, 5, W)     # paws
-    s.put(3, 0, 5, W).put(4, 0, 5, W)
-    s.box(1, 6, 4, 6, 1, 4, O)            # head
-    for x in (1, 6):
-        s.rm(x, 6, 1).rm(x, 6, 4)
-    s.put(1, 7, 2, O).put(1, 7, 3, O)     # ears
-    s.put(6, 7, 2, O).put(6, 7, 3, O)
-    s.put(2, 5, 4, G).put(5, 5, 4, G)     # green eyes
-    s.box(3, 4, 4, 4, 5, 5, W)            # muzzle
-    s.put(3, 5, 5, P).put(4, 5, 5, P)     # nose
-    s.box(6, 7, 0, 0, 0, 1, O)            # tail on floor
-    s.put(7, 0, 2, O).put(7, 1, 2, O)
+    s.box(1, 3, 0, 1, 0, 3, O)            # sitting body
+    s.put(2, 1, 3, W)                      # white chest
+    s.put(1, 0, 4, W).put(3, 0, 4, W)     # paws
+    s.box(0, 4, 2, 3, 1, 3, O)            # head
+    s.rm(0, 3, 1).rm(0, 3, 3).rm(4, 3, 1).rm(4, 3, 3)
+    s.put(1, 3, 3, G).put(3, 3, 3, G)     # green eyes
+    s.put(2, 2, 4, P)                      # nose
+    s.put(1, 4, 2, O).put(3, 4, 2, O)     # ears
+    s.put(4, 0, 0, O).put(4, 1, 0, O)     # tail
     return s
 
 
 def elephant():
-    s = Shape(10)
+    s = Shape(5)
     G, T, E = 'g', 't', 'k'
-    for x0 in (1, 5):                      # four legs
-        for z0 in (2, 6):
-            s.box(x0, x0 + 1, 0, 2, z0, z0 + 1, G)
-    s.box(0, 6, 3, 6, 2, 7, G)            # body
-    s.rm(0, 6, 2).rm(0, 6, 7).rm(0, 3, 2).rm(0, 3, 7)
-    s.put(0, 2, 4, G)                      # tail
-    s.box(7, 8, 5, 8, 3, 6, G)            # head
-    s.box(5, 6, 4, 8, 1, 1, E)            # big ear flaps
-    s.box(5, 6, 4, 8, 8, 8, E)
-    s.rm(5, 8, 1).rm(5, 8, 8).rm(5, 4, 1).rm(5, 4, 8)
-    s.box(9, 9, 1, 6, 4, 5, G)            # trunk to the ground
-    s.box(8, 9, 4, 4, 3, 3, T)            # tusks
-    s.box(8, 9, 4, 4, 6, 6, T)
+    for x in (0, 2):                       # four legs
+        for z in (1, 3):
+            s.put(x, 0, z, G)
+    s.box(0, 2, 1, 2, 1, 3, G)            # body
+    s.put(1, 3, 2, G)                      # back hump
+    s.box(3, 3, 1, 3, 1, 3, G)            # head
+    s.box(2, 2, 2, 3, 0, 0, E)            # big ear flaps
+    s.box(2, 2, 2, 3, 4, 4, E)
+    s.box(4, 4, 0, 2, 2, 2, G)            # trunk to the ground
+    s.put(4, 1, 1, T).put(4, 1, 3, T)     # tusks
     return s
 
 

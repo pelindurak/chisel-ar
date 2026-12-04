@@ -13,9 +13,10 @@ correctly rejected (8 cubes left undetermined).
 | 2 | Apple | 4x4x4 | 31 | yes | 2 |
 | 3 | Mushroom | 4x4x4 | 24 | yes | 2 |
 | 4 | Duck | 5x5x5 | 38 | yes | 2 |
-| 5 | Potted Cactus | 6x6x6 | 70 | yes | 3 |
-| 6 | Sitting Cat | 8x8x8 | 150 | yes | 3 |
-| 7 | Elephant | 10x10x10 | 277 | yes | 3 |
+| 5 | Potted Cactus | 5x5x5 | 39 | yes | 2 |
+| 6 | Sitting Cat | 5x5x5 | 57 | yes | 2 |
+| 7 | Elephant | 5x5x5 | 41 | yes | 3 |
 
 No shape needed adjusting for uniqueness. Duck and Elephant were redrawn once for readability
+Cactus, Cat and Elephant were later redrawn at 5x5x5 (nothing is bigger than 5x5x5)
 (renders.png shows the front and iso view of every solved statue).

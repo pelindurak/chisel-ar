@@ -1,6 +1,8 @@
 """Chisel puzzle shapes + line-logic solver.
 
 Coordinates: x right, y up, z toward the viewer (front). index = x + y*N + z*N*N.
+Voxel chars: '.' = cube not in the shape, '_' = void (no cube at all: tutorial rows and slabs),
+anything else = a palette colour of a cube in the shape.
 A puzzle is valid when pure line logic (each line's count + group marker) determines
 every cube, i.e. one solution reachable without guessing.
 """
@@ -9,9 +11,10 @@ from itertools import product
 
 
 class Shape:
-    def __init__(self, n):
+    def __init__(self, n, fill='.'):
         self.n = n
         self.v = {}
+        self.fill = fill   # '_' for tutorial blocks: only the cells set get a cube
 
     def box(self, x0, x1, y0, y1, z0, z1, c):
         for x in range(x0, x1 + 1):
@@ -36,7 +39,7 @@ class Shape:
                 for x in range(n):
                     s.append(self.v.get((x, y, z), '.'))
         # flatten in index order x + y*n + z*n*n
-        out = ['.'] * (n ** 3)
+        out = [self.fill] * (n ** 3)
         for (x, y, z), c in self.v.items():
             assert 0 <= x < n and 0 <= y < n and 0 <= z < n, (x, y, z)
             out[x + y * n + z * n * n] = c
@@ -194,8 +197,12 @@ def lines(n):
         yield 2 * n * n + k, [a + b * n + z * n * n for z in range(n)]      # Z line (x=a, y=b)
 
 
+def filled(c):
+    return c not in '._'
+
+
 def clue_of(vox, idx):
-    bits = [vox[i] != '.' for i in idx]
+    bits = [filled(vox[i]) for i in idx]
     return sum(bits), cls(groups(bits))
 
 
@@ -204,7 +211,7 @@ def solve(n, vox, shown=None):
     Returns (state list with 1/0/None, passes, contradiction)."""
     L = [(idx, clue_of(vox, idx)) for k, idx in lines(n) if shown is None or k in shown]
     pats = patterns(n)
-    state = [None] * (n ** 3)
+    state = [0 if c == '_' else None for c in vox]   # voids are known empty
     full = (1 << n) - 1
     passes = 0
     changed = True
@@ -239,7 +246,7 @@ def solve(n, vox, shown=None):
 
 def solved(n, vox, shown):
     state, passes, contra = solve(n, vox, shown)
-    ok = not contra and all(s is not None and (s == 1) == (vox[i] != '.') for i, s in enumerate(state))
+    ok = not contra and all(s is not None and (s == 1) == filled(vox[i]) for i, s in enumerate(state))
     return ok, passes
 
 
@@ -263,8 +270,69 @@ def key_clues(n, vox, seeds=40):
 
 def report(pid, n, vox, shown):
     ok, passes = solved(n, vox, shown)
-    return {"id": pid, "size": n, "cubes": sum(c != '.' for c in vox), "unique_by_logic": ok,
+    return {"id": pid, "size": n, "cubes": sum(filled(c) for c in vox), "unique_by_logic": ok,
             "clues_shown": len(shown), "lines": 3 * n * n, "passes": passes}
+
+
+
+# ---------------------------------------------------------------- tutorial blocks
+# Rows and slabs inside a void-filled grid. Their clues are chosen by hand (lines listed below);
+# a line facing the user straight on would give the answer away, so only end / edge lines show.
+def x_line(n, y, z):
+    return y + z * n                       # key of the X line through (y, z)
+
+
+def y_line(n, x, z):
+    return n * n + x + z * n               # key of the Y line through (x, z)
+
+
+def row(n, pattern, y, z):
+    """Cubes along X at (y, z); pattern chars: '#' in the shape, '.' not in the shape."""
+    s = Shape(n, '_')
+    for x, c in enumerate(pattern):
+        s.v[(x, y, z)] = 'a' if c == '#' else '.'
+    return s
+
+
+def slab(n, rows, z, col='a'):
+    """Flat block in the XY plane at depth z; rows listed top (y = n-1) to bottom (y = 0)."""
+    s = Shape(n, '_')
+    for i, line in enumerate(rows):
+        y = n - 1 - i
+        for x, c in enumerate(line):
+            s.v[(x, y, z)] = col if c == '#' else '.'
+    return s
+
+
+STAR = ["..#..",
+        "#####",
+        ".###.",
+        ".#.#.",
+        "#...#"]
+
+TUTORIAL = [
+    # id, builder, palette, shown line keys, frontYawDeg, what the clues must fix ("none" | "all" | cell list)
+    ("t_row3", lambda: row(3, "#.#", 1, 1), {'a': (0.98, 0.93, 0.80)}, [], -35, "none"),
+    ("t_zero", lambda: row(4, "....", 1, 2), {'a': (0.98, 0.93, 0.80)}, [x_line(4, 1, 2)], -35, "all"),
+    ("t_full", lambda: row(4, "####", 1, 2), {'a': (0.98, 0.93, 0.80)}, [x_line(4, 1, 2)], -35, "all"),
+    ("t_plain", lambda: row(5, "####.", 2, 2), {'a': (0.98, 0.93, 0.80)}, [x_line(5, 2, 2)], -35,
+     [(1, 2, 2), (2, 2, 2), (3, 2, 2)]),
+    ("t_circle", lambda: row(3, "#.#", 1, 1), {'a': (0.98, 0.93, 0.80)}, [x_line(3, 1, 1)], -35, "all"),
+    ("t_square", lambda: row(5, "#.#.#", 2, 2), {'a': (0.98, 0.93, 0.80)}, [x_line(5, 2, 2)], -35, "all"),
+    ("t_slab", lambda: slab(3, ["#.#", "###", ".#."], 1), {'a': (0.98, 0.93, 0.80)},
+     [x_line(3, y, 1) for y in range(3)] + [y_line(3, x, 1) for x in range(3)], 0, "all"),
+    ("t_star", lambda: slab(5, STAR, 2, 'g'), {'g': (1.00, 0.84, 0.30)},
+     [x_line(5, y, 2) for y in range(5)] + [y_line(5, x, 2) for x in range(5)], 0, "all"),
+]
+
+
+def tutorial_check(n, vox, shown, need):
+    state, _, contra = solve(n, vox, set(shown))
+    assert not contra
+    if need == "none":
+        return True
+    cells = [i for i, c in enumerate(vox) if c != '_'] if need == "all" else         [x + y * n + z * n * n for (x, y, z) in need]
+    return all(state[i] is not None and (state[i] == 1) == filled(vox[i]) for i in cells)
 
 
 if __name__ == "__main__":
@@ -282,3 +350,14 @@ if __name__ == "__main__":
                     "palette": {k: list(v) for k, v in pal.items()}, "slot": slot,
                     "frontYawDeg": yaw, "solver": r})
     json.dump(out, open(sys.argv[1] if len(sys.argv) > 1 else "puzzles.json", "w"), indent=1)
+    tout = []
+    for pid, fn, pal, shown, yaw, need in TUTORIAL:
+        s = fn()
+        vox = s.voxels()
+        ok = tutorial_check(s.n, vox, shown, need)
+        print(json.dumps({"tutorial": pid, "size": s.n, "clues": len(shown), "fixes_what_it_teaches": ok}))
+        assert ok, pid
+        mask = ''.join('1' if k in shown else '0' for k in range(3 * s.n * s.n))
+        tout.append({"id": pid, "name": "Tutorial", "size": s.n, "voxels": vox, "shown": mask,
+                     "palette": {k: list(v) for k, v in pal.items()}, "frontYawDeg": yaw})
+    json.dump(tout, open("tutorial.json", "w"), indent=1)

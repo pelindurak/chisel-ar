@@ -13,8 +13,8 @@ A basketball-sized puzzle block of numbered cubes hovers in front of me and is t
 
 ## Product or overlay
 - Type: product (the puzzle is the experience)
-- What the real version would sense: nothing for the puzzle itself. On real glasses, the level shelves and tables could later be real furniture.
-- Stand-in for the preview: the Lens provides its own surfaces: two virtual shelves, a virtual dining table and a virtual coffee table at real size.
+- What the real version senses: the room's real level surfaces (tables, shelves, sideboards), found with surface hit tests as the user looks around. The puzzle itself needs nothing.
+- In the preview: the same surface detection runs against the simulated room (Sunlit Room). The Lens adds no furniture of its own.
 
 ## How the puzzle works
 - Each puzzle is a block of cubes. Hidden inside is a shape (an object, animal or thing) made of cubes.
@@ -50,48 +50,45 @@ Testing the puzzles (CLAD's job, before building them into the Lens):
 - Unsolved cubes: smooth, slightly soft-edged cubes in a soft, light colour (default); numbers in high contrast and a clean, rounded font so they read easily (default).
 - Marked cubes: a soft, vibrant tint (default).
 - Solved models: smooth, merged shapes in soft, vibrant colours suited to each object or animal.
-- Shelves and tables: simple, smooth and light-toned so they don't compete with the puzzles (default).
 
 ## Where things live
 - Where the user is looking during the main task: at the active puzzle block in front of them.
 - Active puzzle block: hovers in the centre of view, about 60 to 70 cm in front of the user and slightly below eye level (default). About 24 cm across, like a real basketball, for small puzzles.
 - Cube size: changes with puzzle size so the numbers on cubes are always readable. Each cube stays at least about 4 cm (default), so big puzzles make a bigger block (a 12×12×12 is about 50 cm across).
 - Mode buttons (Chisel, Mark, Restore, Move/Rotate) and the Check button: in a row at the bottom of the puzzle. They follow the puzzle but stay upright and facing the user when the block is rotated (default).
-- Level silhouettes: blurry grey silhouettes of each puzzle's final shape, sitting on two virtual shelves, a virtual dining table and a virtual coffee table, spread around the room so the user walks between them (default). All furniture at real size.
-- Physics mode: when physics is turned on, the puzzle can be left on a virtual table and inspected like a real object.
+- Level silhouettes: blurry grey silhouettes of each puzzle's final shape, sitting on the room's real level surfaces (tables, shelves, sideboards), spread apart (at least 50 cm) so the user walks between them. Each statue appears on a free, flat spot as the user looks around, facing the user. If not all have a spot after 20 seconds, the floor also counts and spacing drops to 30 cm.
 
 ## Hands and input
-- Pick a puzzle: pinch a grey silhouette on a shelf or table; the puzzle block comes in front of the user.
+- Pick a puzzle: pinch a grey silhouette on a real surface; the puzzle block comes in front of the user.
 - Switch modes: pinch one of the big mode buttons. The current mode is clearly highlighted. One pinch on a cube then does what the mode says.
 - Chisel mode: pinch a cube to pop it away.
 - Mark mode: pinch a cube to mark it as one to keep (pinch again to unmark (default)). Marked cubes look clearly different (default: a colour tint).
 - Restore mode: faint ghost cubes appear where cubes were chiselled (default); pinch a ghost to bring that cube back.
-- Move/Rotate mode: grab the block to move it, turn it, and bring it closer to see it bigger. Let go and it stays hovering where it was left.
-- Physics: a toggle (default: a button next to the mode buttons) turns physics on, so a released block falls and settles on a virtual table.
+- Move/Rotate mode: pinch and move the hand to move the block and bring it closer to see it bigger; twist the pinching hand to turn the block around its own centre. Let go and it stays hovering where it was left.
 - Check button: tells the player whether the puzzle is finished, or says how many cubes are wrong, e.g. "2 cubes are wrong", and shows which cubes are wrong. Wrong cubes counted: chiselled cubes that belonged to the shape, and remaining cubes that should be gone (default).
 - Targets are big and highlight when aimed at.
 - Voice: none.
 
 ## When things show
-- Grey silhouettes: always on their shelves/tables until solved; then replaced by the coloured solved model.
+- Start hint: "Look around to find the grey statues" until the first statue appears, then "Pinch a grey statue to start a puzzle". Hidden while a puzzle is active.
+- Grey silhouettes: hidden until placed on a real surface; then stay there until solved, when they are replaced by the coloured solved model.
 - Active puzzle and its buttons: show when a puzzle is picked, until it is solved.
 - Ghost cubes: show only in Restore mode.
 - Wrong cubes: highlighted after pressing Check, until the player fixes them or presses Check again (default).
 - Check result message: shows near the puzzle for a few seconds after pressing Check, then fades (default).
-- On solve: input locks for a moment. If physics is on, it turns off for the animation and the puzzle slowly rises to hover in front of the user. The numbers on the cubes disappear. While the cube edges round off, the shape slowly rotates upright to the solution's correct orientation. The cubes merge into a smoothed-out model, colour fades in, and the shape flies back to its spot on the shelf or table.
+- On solve: input locks for a moment and the puzzle slowly rises to hover in front of the user. The numbers on the cubes disappear. While the cube edges round off, the shape slowly rotates upright to the solution's correct orientation. The cubes merge into a smoothed-out model, colour fades in, and the shape flies back to its spot on its surface.
 - If something needs attention out of view: none.
 
 ## Done criteria
 Each one can be checked in Lens Studio's preview.
-1. Pinching a grey silhouette on a shelf or table brings that puzzle's block in front of me.
-2. Pinching each mode button switches the mode and highlights it: in Chisel mode pinching a cube removes it, in Mark mode pinching a cube marks it, in Restore mode pinching a ghost cube brings it back, and in Move/Rotate mode I can grab the block and turn it.
+1. Pinching a grey silhouette on a real surface brings that puzzle's block in front of me.
+2. Pinching each mode button switches the mode and highlights it: in Chisel mode pinching a cube removes it, in Mark mode pinching a cube marks it, in Restore mode pinching a ghost cube brings it back, and in Move/Rotate mode I can grab the block to move it and twist my hand to turn it.
 3. With 2 wrong cubes, pressing Check says "2 cubes are wrong" and shows which ones.
-4. Completing a puzzle and pressing Check plays the solve, even if the block was resting on a table with physics on: it rises to hover in front of me, numbers disappear, it turns upright to the solution's orientation while the edges round, cubes merge into a smooth coloured model, and it flies back to its spot, where it replaces the grey silhouette.
+4. Completing a puzzle and pressing Check plays the solve, even if the block was moved away: it rises to hover in front of me, numbers disappear, it turns upright to the solution's orientation while the edges round, cubes merge into a smooth coloured model, and it flies back to its spot, where it replaces the grey silhouette.
 5. Puzzles of different sizes (at least a small one like 3×3×3 or 4×4×4 and a larger one) can be picked and solved, and their numbers are readable from where I stand.
-6. All starting puzzles sit on the shelves and tables as grey silhouettes, each has exactly one solution from its numbers (solver check), and each solved statue clearly reads as its thing in its colours.
+6. Grey silhouettes appear on the room's real level surfaces (no Lens-made furniture), spaced apart, each has exactly one solution from its numbers (solver check), and each solved statue clearly reads as its thing in its colours.
 
 ## Out of scope
-- Real furniture detection; the Lens uses virtual shelves and tables.
 - Saving progress between sessions.
 - Two-hand or custom gestures; all input is pinch, grab and buttons.
 - Voice commands.
@@ -103,8 +100,7 @@ Each one can be checked in Lens Studio's preview.
 
 ## Build notes for CLAD
 - Build for SPECS so it runs and can be demonstrated in Lens Studio's preview. No SPECS device is available.
-- Use Spectacles Interaction Kit (SIK) and UI Kit for all interactions, so they work with the mouse in Interactive Preview and with LEAF.
-- Build any stand-in exactly as described above, and keep it obvious in the scene.
+- Use Interaction Kit (IK) and UI Kit for all interactions, so they work with the mouse in Interactive Preview and with LEAF.
 - Use real-world scale in centimeters. Keep content inside the user's view during the main task.
 - The display is additive: black renders as transparent. Don't rely on black or very dark content to be seen; keep text light and readable from where the user stands.
 - Get the basic flow working first, then add detail.

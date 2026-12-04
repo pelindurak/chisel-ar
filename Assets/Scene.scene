@@ -861,23 +861,20 @@
   Enabled: true
   ScriptAsset: !<reference> 6fd64f9d-f51f-4c58-9325-fdf2a12d239b
   ScriptInputsDefault:
-    hintText: true
-    widthCm: true
-    heightCm: true
-    textSize: true
+    lookText: true
     faceCamera: true
-    panelColor: true
     textColor: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
     "":
-      hintText: Pinch a grey statue to start a puzzle
-      widthCm: !<float> 30.000000
-      heightCm: !<float> 6.000000
-      textSize: !<float> 40.000000
+      lookText: Look around to find the grey statues
+      hintText: Pinch a grey statue to start solving
+      widthCm: !<float> 36.000000
+      heightCm: !<float> 9.000000
+      textSize: !<float> 80.000000
       faceCamera: true
-      panelColor: !<Vec4> {x: 0.980000, y: 0.930000, z: 0.820000, w: 0.400000}
+      panelColor: !<Vec4> {x: 0.620000, y: 0.740000, z: 0.880000, w: 0.650000}
       textColor: !<Vec4> {x: 1.000000, y: 0.990000, z: 0.950000, w: 1.000000}
   ScriptTypes:
     "":

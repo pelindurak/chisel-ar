@@ -32,6 +32,7 @@
     faceCamera: false
     heightCm: false
     hintText: false
+    lookText: false
     panelColor: false
     textColor: false
     textSize: false
@@ -45,7 +46,8 @@
   Attachments:
     []
   DefaultScriptInputs:
-    - hintText: Pinch a grey statue to start a puzzle
+    - lookText: Look around to find the grey statues
+      hintText: Pinch a grey statue to start a puzzle
       widthCm: !<float> 30.000000
       heightCm: !<float> 6.000000
       textSize: !<float> 40.000000
@@ -56,10 +58,11 @@
     -
       {}
   InputLines:
-    - '// @input string hintText = "Pinch a grey statue to start a puzzle" {"hint":"Hint text"}'
-    - '// @input float widthCm = 30 {"hint":"Card width (cm)"}'
-    - '// @input float heightCm = 6 {"hint":"Card height (cm)"}'
-    - '// @input float textSize = 40 {"hint":"Text size (font units, not cm)"}'
+    - '// @input string lookText = "Look around to find the grey statues" {"hint":"First line: how to find the puzzles"}'
+    - '// @input string hintText = "Pinch a grey statue to start solving" {"hint":"Second line: how to start one"}'
+    - '// @input float widthCm = 36 {"hint":"Card width (cm)"}'
+    - '// @input float heightCm = 9 {"hint":"Card height (cm)"}'
+    - '// @input float textSize = 80 {"hint":"Text size (font units, not cm)"}'
     - '// @input bool faceCamera = true {"hint":"Yaw the card toward the user every frame while visible"}'
-    - '// @input vec4 panelColor = {0.98,0.93,0.82,0.4} {"widget":"color"}'
+    - '// @input vec4 panelColor = {0.62,0.74,0.88,0.65} {"widget":"color"}'
     - '// @input vec4 textColor = {1,0.99,0.95,1} {"widget":"color"}'

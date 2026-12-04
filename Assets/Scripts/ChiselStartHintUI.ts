@@ -1,4 +1,4 @@
-// ChiselStartHintUI.ts — passive start-hint card, visible while no puzzle is active.
+// ChiselStartHintUI.ts — passive two-line start-hint card, visible until the user picks a puzzle.
 // Installed line: UIKit 4.0.1 (RoundedRectangle backing) + raw Text.
 // Host: scene-root authored SceneObject 'ChiselStartHint' at (0,-8,-80) carrying this script.
 
@@ -7,24 +7,24 @@ import {addRoundedRect, addText, createChild, getCameraWorldPos, yawTowardCamera
 @component
 export class ChiselStartHintUI extends BaseScriptComponent {
   @input
-  @hint("Hint text")
-  hintText: string = "Pinch a grey statue to start a puzzle"
-
-  @input
-  @hint("Hint text before any statue has appeared")
+  @hint("First line: how to find the puzzles")
   lookText: string = "Look around to find the grey statues"
 
   @input
+  @hint("Second line: how to start one")
+  hintText: string = "Pinch a grey statue to start solving"
+
+  @input
   @hint("Card width (cm)")
-  widthCm: number = 30
+  widthCm: number = 36
 
   @input
   @hint("Card height (cm)")
-  heightCm: number = 6
+  heightCm: number = 9
 
   @input
   @hint("Text size (font units, not cm)")
-  textSize: number = 40
+  textSize: number = 80
 
   @input
   @hint("Yaw the card toward the user every frame while visible")
@@ -32,7 +32,7 @@ export class ChiselStartHintUI extends BaseScriptComponent {
 
   @input
   @widget(new ColorWidget())
-  panelColor: vec4 = new vec4(0.98, 0.93, 0.82, 0.4)
+  panelColor: vec4 = new vec4(0.62, 0.74, 0.88, 0.65)
 
   @input
   @widget(new ColorWidget())
@@ -46,7 +46,7 @@ export class ChiselStartHintUI extends BaseScriptComponent {
     this.content = content
     addRoundedRect(content, new vec2(this.widthCm, this.heightCm), 1.4, this.panelColor, 0)
     const textObj = createChild("HintText", content, Z_LIFT)
-    this.text = addText(textObj, this.lookText, this.textSize, this.widthCm - 2, this.heightCm - 1, this.textColor, 1)
+    this.text = addText(textObj, this.lookText + "\n" + this.hintText, this.textSize, this.widthCm - 2, this.heightCm - 1, this.textColor, 1)
     this.createEvent("UpdateEvent").bind(() => this.onUpdate())
   }
 
@@ -65,13 +65,6 @@ export class ChiselStartHintUI extends BaseScriptComponent {
   }
 
   // ---------------------------------------------------------------- extensions
-
-  /** false: "Look around…" (no statue visible yet); true: "Pinch a grey statue…". */
-  public setStatuesFound(found: boolean): void {
-    if (this.text) {
-      this.text.text = found ? this.hintText : this.lookText
-    }
-  }
 
   public getText(): string {
     return this.text ? this.text.text : ""

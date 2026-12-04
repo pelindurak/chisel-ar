@@ -6,7 +6,7 @@
  *   background music bed, and exposes one-shot SFX trigger methods.
  * @inputs: sfxVolume (number, 0.9), musicVolume (number, 0.25)
  * Produces: playChiselPop, playMarkTick, playRestoreWhoosh, playModeClick, playCheckWrong,
- *   playPuzzleSummon, playBlockLand, playSolveFanfare (all void, no args).
+ *   playPuzzleSummon, playSolveFanfare (all void, no args).
  * Must not: call into sibling components, subscribe to sibling events, or touch any
  *   SceneObject other than its own children. Never throws from a play* method.
  */
@@ -28,7 +28,6 @@ export class ChiselAudioController extends BaseScriptComponent {
   private readonly trackModeClick: AudioTrackAsset = requireAsset("../GeneratedSFX/ModeClick.wav") as AudioTrackAsset;
   private readonly trackCheckWrong: AudioTrackAsset = requireAsset("../GeneratedSFX/CheckWrong.wav") as AudioTrackAsset;
   private readonly trackPuzzleSummon: AudioTrackAsset = requireAsset("../GeneratedSFX/PuzzleSummon.wav") as AudioTrackAsset;
-  private readonly trackBlockLand: AudioTrackAsset = requireAsset("../GeneratedSFX/BlockLand.wav") as AudioTrackAsset;
   private readonly trackSolveFanfare: AudioTrackAsset = requireAsset("../GeneratedSFX/SolveFanfare.wav") as AudioTrackAsset;
   private readonly trackBackgroundMusic: AudioTrackAsset = requireAsset("../GeneratedSFX/BackgroundMusic.wav") as AudioTrackAsset;
 
@@ -38,7 +37,6 @@ export class ChiselAudioController extends BaseScriptComponent {
   private modeClick: AudioComponent | null = null;
   private checkWrong: AudioComponent | null = null;
   private puzzleSummon: AudioComponent | null = null;
-  private blockLand: AudioComponent | null = null;
   private solveFanfare: AudioComponent | null = null;
   private music: AudioComponent | null = null;
 
@@ -57,7 +55,6 @@ export class ChiselAudioController extends BaseScriptComponent {
     this.modeClick = this.makeAudio("SFX_ModeClick", this.trackModeClick, sfx, Audio.PlaybackMode.LowLatency);
     this.checkWrong = this.makeAudio("SFX_CheckWrong", this.trackCheckWrong, sfx, Audio.PlaybackMode.LowLatency);
     this.puzzleSummon = this.makeAudio("SFX_PuzzleSummon", this.trackPuzzleSummon, sfx, Audio.PlaybackMode.LowLatency);
-    this.blockLand = this.makeAudio("SFX_BlockLand", this.trackBlockLand, sfx, Audio.PlaybackMode.LowLatency);
     this.solveFanfare = this.makeAudio("SFX_SolveFanfare", this.trackSolveFanfare, sfx, Audio.PlaybackMode.LowLatency);
     this.music = this.makeAudio("Music_Background", this.trackBackgroundMusic, mus, Audio.PlaybackMode.LowPower);
 
@@ -102,10 +99,6 @@ export class ChiselAudioController extends BaseScriptComponent {
 
   playPuzzleSummon(): void {
     this.playOneShot(this.puzzleSummon, "PuzzleSummon");
-  }
-
-  playBlockLand(): void {
-    this.playOneShot(this.blockLand, "BlockLand");
   }
 
   playSolveFanfare(): void {

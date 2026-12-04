@@ -16,9 +16,8 @@ export class LeafIndex extends BaseScriptComponent {
     {id: "c2_modes_chisel_mark_restore_move", typename: ChiselC2ModesScenario.getTypeName()},
     {id: "c3_check_two_wrong", typename: ChiselC3CheckWrongScenario.getTypeName()},
     {
-      id: "c4_solve_from_table_with_physics",
+      id: "c4_solve_after_moving_block",
       typename: ChiselC4SolveFromTableScenario.getTypeName(),
-      parameters: {stop_after_landing: {default: "no", type: "enum", options: ["no", "yes"]}},
     },
     {id: "c5_small_and_large_solve", typename: ChiselC5SizesScenario.getTypeName()},
     {id: "c6_statues_on_furniture_grey", typename: ChiselC6StartLayoutScenario.getTypeName()},

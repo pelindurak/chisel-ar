@@ -14,7 +14,6 @@ import {
   angleDeg,
   blockInteractable,
   camForward,
-  camPos,
   cubeState,
   fmt,
   getMain,
@@ -26,7 +25,6 @@ import {
   statueName,
   waitReady,
   waitSolved,
-  interactable,
 } from "./ChiselTestUtils"
 
 // ------------------------------------------------------------------ criterion 4
@@ -39,7 +37,7 @@ export class ChiselC4SolveFromTableScenario extends Scenario {
     const i = 0
     await pickStatue(ix, main, i)
 
-    // Move the block over the coffee table (top y=-118, x -50..50, z -217..-163), clear of the cactus statue.
+    // Move/Rotate: grab the block and carry it away, out over the coffee table.
     await pressButton(ix, "move")
     const target = new vec3(20, -85, -190)
     const tr = main.blockController.getTransform()
@@ -52,40 +50,17 @@ export class ChiselC4SolveFromTableScenario extends Scenario {
       await sleep(200)
       log(`C4 push step ${k}: block ${fmt(tr.getWorldPosition())}`)
     }
-    // Block footprint (24 cm) must sit inside the table top (x -50..50, z -217..-163) and clear the cactus
-    // statue collider (x -31..-19); physics then drops it from whatever height it is at.
-    let overTable = tr.getWorldPosition()
-    const reached =
-      overTable.x > -7 && overTable.x < 38 && overTable.z < -175 && overTable.z > -205 && overTable.y > -105
-    if (!reached) {
-      // FALLBACK (setup only): place the block above the table through the controller's public setPose.
-      log(`C4 FALLBACK: grab did not reach the table (block ${fmt(overTable)}); using blockController.setPose`)
+    // The block stays wherever it was left (no physics). The solve must still bring it back in front of the user.
+    let moved = tr.getWorldPosition()
+    if (moved.distance(new vec3(0, -6, -65)) < 30) {
+      // FALLBACK (setup only): the grab did not carry the block far enough; place it via the public setPose.
+      log(`C4 FALLBACK: grab left the block at ${fmt(moved)}; using blockController.setPose`)
       main.blockController.setPose(target, tr.getWorldRotation())
       await sleep(100)
-      overTable = tr.getWorldPosition()
+      moved = tr.getWorldPosition()
     }
-    log(`C4 above table at ${fmt(overTable)} via ${reached ? "grab" : "setPose fallback"}`)
-
-    // Physics ON (real button) -> wait for it to land
-    let landed = false
-    main.blockController.onLanded.add(() => (landed = true))
-    await pressButton(ix, "physics")
-    expect(main.getState().physics).toBe(true)
-    await waitUntil(() => landed, 6000, () => `block never landed; at ${fmt(tr.getWorldPosition())}`)
-    await sleep(1500)
-    const rest = tr.getWorldPosition()
-    const half = main.blockController.getHalfExtentCm()
-    log(`C4 landed at ${fmt(rest)} bottom=${(rest.y - half).toFixed(1)} (coffee table top -118)`)
-    expect(Math.abs(rest.y - half - -118)).toBeLessThan(4)
-
-    // Observation (not asserted): can the user still see / ray-hit the Check button while the block rests on the table?
-    const btn = interactable("Button_check").getTransform().getWorldPosition()
-    const hits = Physics.createGlobalProbe().rayCastAllSync(camPos(), btn)
-    const names = hits.map((h) => h.collider.getSceneObject().name)
-    log(`C4 toolbar Check button at ${fmt(btn)}; colliders on camera->button ray: ${JSON.stringify(names)}`)
-    if ((config?.get("stop_after_landing") ?? "no") === "yes") {
-      return
-    }
+    log(`C4 block left at ${fmt(moved)}`)
+    expect(moved.distance(new vec3(0, -6, -65))).toBeGreaterThan(30)
 
     // Complete puzzle (HOOK), then real Check
     main.applySolution(0)

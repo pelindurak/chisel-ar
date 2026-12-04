@@ -2,7 +2,7 @@
 // Size reason: one owner for block transform, picking and manipulation keeps IK event state in one place.
 // Owns: the block root "ChiselBlock" — its RenderMeshVisual children ("ChiselBlockVisual" opaque
 //   atlas block, "ChiselGhosts" alpha ghosts of chiselled cubes), the root ColliderComponent (box),
-//   Interactable + InteractableManipulation, voxel hover/pick from the interactor ray, the
+//   Interactable + a rigid Move-mode grab (block held at the grip), voxel hover/pick from the interactor ray, the
 //   summon tween, and pose/extent queries.
 // @inputs: atlasMaterial, ghostMaterial, baseBlockWidthCm, minCubeCm, unsolvedColor, markedColor,
 //   wrongColor, hoverColor, ghostColor, ghostHoverColor, debugColliders.
@@ -10,9 +10,9 @@
 //   emit onCubeActed), or call sibling components in onAwake.
 
 import { Interactable } from "InteractionKit.lspkg/Components/Interaction/Interactable/Interactable";
-import { InteractableManipulation } from "InteractionKit.lspkg/Components/Interaction/InteractableManipulation/InteractableManipulation";
-import { Interactor } from "InteractionKit.lspkg/Core/Interactor/Interactor";
+import { Interactor, InteractorInputType } from "InteractionKit.lspkg/Core/Interactor/Interactor";
 import { InteractorEvent } from "InteractionKit.lspkg/Core/Interactor/InteractorEvent";
+import { HandInputData } from "InteractionKit.lspkg/Providers/HandInputData/HandInputData";
 import Event, { PublicApi } from "InteractionKit.lspkg/Utils/Event";
 import {
   ChiselMode,
@@ -53,7 +53,6 @@ export class ChiselBlockController extends BaseScriptComponent {
   private ghostVisual: RenderMeshVisual;
   private body: ColliderComponent;
   private interactable: Interactable;
-  private manipulation: InteractableManipulation;
 
   // ------------------------------------------------------------ state
   private def: PuzzleDef | null = null;
@@ -69,10 +68,15 @@ export class ChiselBlockController extends BaseScriptComponent {
   private visible = false;
   private inputEnabled = true;
   private manipulating = false;
-  // Move mode hand twist: the pinching hand's rotation since the grab, applied around the block centre.
-  private twistInteractor: Interactor | null = null;
-  private twistHand0: quat = quat.quatIdentity();
-  private twistBlock0: quat = quat.quatIdentity();
+  // Move mode grab: the block is held rigidly at the grip point, like a real object in the fingers.
+  private grabInteractor: Interactor | null = null;
+  private grabHand0: quat = quat.quatIdentity(); // hand orientation at grab
+  private grabGrip0: vec3 = vec3.zero(); // grip point (where the block was pinched) at grab
+  private grabHandPos0: vec3 = vec3.zero(); // hand point at grab
+  private grabRayDist = 0; // ray-based inputs (mouse): grip distance along the ray
+  private grabBlockPos0: vec3 = vec3.zero();
+  private grabBlockRot0: quat = quat.quatIdentity();
+  private moveEnabled = false;
 
   private summoning = false;
   private summonT = 0;
@@ -104,35 +108,23 @@ export class ChiselBlockController extends BaseScriptComponent {
     this.body.debugDrawEnabled = this.debugColliders;
 
     this.interactable = root.createComponent(Interactable.getTypeName()) as Interactable;
-    this.manipulation = root.createComponent(InteractableManipulation.getTypeName()) as InteractableManipulation;
-    this.manipulation.setCanScale(false);
-    // IK only drags; its own rotation pivots on the fingertip. Twist is applied around the block centre below.
-    this.manipulation.setCanRotate(false);
-    this.manipulation.enabled = false;
 
     // Start hidden until load().
     this.applyVisibility();
 
     this.createEvent("OnStartEvent").bind(() => this.onStart());
     this.createEvent("UpdateEvent").bind(() => this.onUpdate());
-    this.createEvent("LateUpdateEvent").bind(() => this.applyTwist());
+    this.createEvent("LateUpdateEvent").bind(() => this.applyGrab());
   }
 
   private onStart(): void {
     this.interactable.onHoverUpdate.add((e: InteractorEvent) => this.handleHover(e));
     this.interactable.onHoverExit.add(() => this.setHover(-1));
     this.interactable.onTriggerStart.add((e: InteractorEvent) => this.handleTrigger(e));
-    this.interactable.onTriggerStart.add((e: InteractorEvent) => this.beginTwist(e));
-    this.interactable.onTriggerEnd.add((e: InteractorEvent) => this.endTwist(e));
-    this.interactable.onTriggerEndOutside.add((e: InteractorEvent) => this.endTwist(e));
-    this.interactable.onTriggerCanceled.add((e: InteractorEvent) => this.endTwist(e));
-
-    this.manipulation.onManipulationStart.add(() => {
-      this.manipulating = true;
-    });
-    this.manipulation.onManipulationEnd.add(() => {
-      this.manipulating = false;
-    });
+    this.interactable.onTriggerStart.add((e: InteractorEvent) => this.beginGrab(e));
+    this.interactable.onTriggerEnd.add((e: InteractorEvent) => this.endGrab(e));
+    this.interactable.onTriggerEndOutside.add((e: InteractorEvent) => this.endGrab(e));
+    this.interactable.onTriggerCanceled.add((e: InteractorEvent) => this.endGrab(e));
   }
 
   private onUpdate(): void {
@@ -149,14 +141,6 @@ export class ChiselBlockController extends BaseScriptComponent {
         tr.setWorldPosition(this.summonTo);
         tr.setLocalScale(vec3.one());
         this.applyInputState();
-      }
-    }
-    if (this.manipulating) {
-      // Two-hand pinch can still scale despite setCanScale(false): re-assert and clamp.
-      this.manipulation.setCanScale(false);
-      const sc = this.getTransform().getLocalScale();
-      if (Math.abs(sc.x - 1) > 1e-4 || Math.abs(sc.y - 1) > 1e-4 || Math.abs(sc.z - 1) > 1e-4) {
-        this.getTransform().setLocalScale(vec3.one());
       }
     }
   }
@@ -189,31 +173,73 @@ export class ChiselBlockController extends BaseScriptComponent {
     this.setHover(hit ? hit.index : -1);
   }
 
-  private beginTwist(e: InteractorEvent): void {
-    if (this.twistInteractor || !this.manipulation.enabled || !e.interactor) return;
-    const o = e.interactor.orientation;
-    if (!o) return;
-    this.twistInteractor = e.interactor;
-    this.twistHand0 = o;
-    this.twistBlock0 = this.getTransform().getWorldRotation();
+  /**
+   * Where the pinching fingers are: the midpoint of thumb tip and index tip for a tracked hand;
+   * for inputs without a tracked hand (mouse, test interactors) the point along the ray at the grab distance.
+   */
+  private handPoint(it: Interactor): vec3 | null {
+    const side = (it.inputType & InteractorInputType.LeftHand) !== 0 ? "left"
+      : (it.inputType & InteractorInputType.RightHand) !== 0 ? "right" : null;
+    if (side) {
+      const hand = HandInputData.getInstance().getHand(side);
+      if (hand && hand.isTracked()) {
+        const t = hand.thumbTip.position;
+        const i = hand.indexTip.position;
+        if (t && i) return t.add(i).uniformScale(0.5);
+      }
+    }
+    const sp = it.startPoint;
+    const d = it.direction;
+    return sp && d ? sp.add(d.uniformScale(this.grabRayDist)) : null;
   }
 
-  private endTwist(e: InteractorEvent): void {
-    if (e.interactor === this.twistInteractor) this.twistInteractor = null;
+  private beginGrab(e: InteractorEvent): void {
+    if (this.grabInteractor || !this.moveEnabled || !e.interactor) return;
+    const it = e.interactor;
+    const o = it.orientation;
+    const sp = it.startPoint;
+    if (!o || !sp) return;
+    const tr = this.getTransform();
+    const grip = it.targetHitPosition ?? tr.getWorldPosition();
+    this.grabRayDist = grip.distance(sp);
+    const hand = this.handPoint(it);
+    if (!hand) return;
+    this.grabInteractor = it;
+    this.grabHand0 = o;
+    this.grabHandPos0 = hand;
+    this.grabGrip0 = grip;
+    this.grabBlockPos0 = tr.getWorldPosition();
+    this.grabBlockRot0 = tr.getWorldRotation();
+    this.manipulating = true;
   }
 
-  /** After IK has moved the block this frame, rotate it about its own centre by the hand's twist since the grab. */
-  private applyTwist(): void {
-    const it = this.twistInteractor;
+  private endGrab(e: InteractorEvent): void {
+    if (e.interactor === this.grabInteractor) {
+      this.grabInteractor = null;
+      this.manipulating = false;
+    }
+  }
+
+  /**
+   * Rigid hold: the grip point moves with the hand, and the block turns with the hand around the grip,
+   * so position and rotation follow the hand 1:1 like a real object held in the fingers.
+   */
+  private applyGrab(): void {
+    const it = this.grabInteractor;
     if (!it) return;
-    if (!this.manipulation.enabled || this.mode !== "move") {
-      this.twistInteractor = null;
+    if (!this.moveEnabled || this.mode !== "move") {
+      this.grabInteractor = null;
+      this.manipulating = false;
       return;
     }
     const o = it.orientation;
-    if (!o) return;
-    const delta = o.multiply(this.twistHand0.invert());
-    this.getTransform().setWorldRotation(delta.multiply(this.twistBlock0));
+    const hand = this.handPoint(it);
+    if (!o || !hand) return;
+    const turn = o.multiply(this.grabHand0.invert());
+    const grip = this.grabGrip0.add(hand.sub(this.grabHandPos0));
+    const tr = this.getTransform();
+    tr.setWorldPosition(grip.add(turn.multiplyVec3(this.grabBlockPos0.sub(this.grabGrip0))));
+    tr.setWorldRotation(turn.multiply(this.grabBlockRot0));
   }
 
   private handleTrigger(e: InteractorEvent): void {
@@ -276,7 +302,7 @@ export class ChiselBlockController extends BaseScriptComponent {
   private applyInputState(): void {
     const on = this.visible && this.inputEnabled;
     this.interactable.enabled = on;
-    this.manipulation.enabled = on && this.mode === "move" && !this.summoning;
+    this.moveEnabled = on && this.mode === "move" && !this.summoning;
   }
 
 
@@ -402,7 +428,7 @@ export class ChiselBlockController extends BaseScriptComponent {
   }
 
   isManipulationEnabled(): boolean {
-    return this.manipulation.enabled;
+    return this.moveEnabled;
   }
 
   isNumbersVisible(): boolean {

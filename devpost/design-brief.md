@@ -70,7 +70,7 @@ Testing the puzzles (CLAD's job, before building them into the Lens):
 - Voice: none.
 
 ## When things show
-- Start hint: "Look around to find the grey statues" until the first statue appears, then "Pinch a grey statue to start a puzzle". Hidden while a puzzle is active.
+- Start hint: one card in front of the user with two lines, "Look around to find the grey statues" and "Pinch a grey statue to start solving", in large, easily readable text. It stays until the user picks a puzzle, and comes back after a solve.
 - Grey silhouettes: hidden until placed on a real surface; then stay there until solved, when they are replaced by the coloured solved model.
 - Active puzzle and its buttons: show when a puzzle is picked, until it is solved.
 - Ghost cubes: show only in Restore mode.

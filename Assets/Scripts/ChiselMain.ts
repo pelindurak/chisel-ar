@@ -107,6 +107,8 @@ export class ChiselMain extends BaseScriptComponent {
   // ------------------------------------------------------------------ lifecycle
   private onStart(): void {
     this.silhouettes.onSilhouettePicked.add((i: number) => this.selectPuzzle(i));
+    this.startHint.setStatuesFound(this.silhouettes.getPlacedCount() > 0);
+    this.silhouettes.onStatuePlaced.add(() => this.startHint.setStatuesFound(true));
     this.toolbar.onModeSelected.add((m: ChiselMode) => this.setMode(m));
     this.toolbar.onCheck.add(() => {
       this.check();

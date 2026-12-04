@@ -3,7 +3,7 @@
 // Each update it casts a few rays across the camera's view with the World Query hit test, keeps
 // level hits (normal pointing up), and accepts a spot when:
 //   - it is a raised surface (table, shelf, sideboard): above the lowest level surface seen (the floor)
-//     by minAboveFloorCm and below eye height, or — after relaxAfterSec — any level surface incl. the floor;
+//     by minAboveFloorCm (floor = lowest level surface 150+ cm below the eyes; until seen, 170 cm below) and below eye height, or — after relaxAfterSec — any level surface incl. the floor;
 //   - a footprint-sized patch around it is flat (4 extra vertical rays land within flatTolCm);
 //   - it is at least minSpacingCm (relaxed: relaxedSpacingCm) from every spot already accepted.
 // Works the same in the Lens Studio preview (simulated room) and on Specs (real depth).
@@ -21,6 +21,8 @@ export interface SurfaceFinderOptions {
 
 const UP_NORMAL_MIN = 0.92;
 const FLAT_TOL_CM = 2.5;
+const FLOOR_MIN_BELOW_EYE_CM = 150;
+const ASSUMED_FLOOR_BELOW_EYE_CM = 170;
 
 export class ChiselSurfaceFinder {
   private session: HitTestSession;
@@ -77,11 +79,15 @@ export class ChiselSurfaceFinder {
   }
 
   private consider(p: vec3, eye: vec3): void {
-    if (p.y < this.floorY) this.floorY = p.y;
+    // Only a level surface well below the eyes can be the floor (low tables are ~40 cm high).
+    if (p.y < eye.y - FLOOR_MIN_BELOW_EYE_CM && p.y < this.floorY) this.floorY = p.y;
     if (this.wanted <= 0 || this.checking > 0) return;
     if (p.y > eye.y - 10) return; // keep statues below eye height
     const relaxed = this.isRelaxed();
-    if (!relaxed && !(p.y > this.floorY + this.opts.minAboveFloorCm)) return;
+    // Raised = clearly above the floor. Until the floor has been seen, assume it is 170 cm below the eyes.
+    const floor = isFinite(this.floorY) ? this.floorY : eye.y - ASSUMED_FLOOR_BELOW_EYE_CM;
+    const raisedMin = floor + this.opts.minAboveFloorCm;
+    if (!relaxed && p.y <= raisedMin) return;
     const spacing = relaxed ? this.opts.relaxedSpacingCm : this.opts.minSpacingCm;
     for (const s of this.spots) {
       const dx = s.x - p.x;

@@ -1,18 +1,23 @@
-// ChiselSilhouettes.ts — statue silhouettes on shelves / tables (Chisel, 3D nonogram).
+// ChiselSilhouettes.ts — statue silhouettes on the room's real shelves / tables (Chisel, 3D nonogram).
 // Owns: one "Statue_<id>" child per PUZZLES entry under the authored "ChiselSilhouettes" root,
 //   its "Visual" RenderMeshVisual (grey silhouette or solved palette mesh), its box collider and
-//   its IK Interactable; per-puzzle clue cache; solved flags; the onSilhouettePicked signal.
+//   its IK Interactable; per-puzzle clue cache; solved flags; the onSilhouettePicked signal; and a
+//   ChiselSurfaceFinder that puts each statue on a free spot of a real level surface as the user looks
+//   around (statues stay hidden until placed).
 // @inputs: silhouetteMaterial, solvedMaterial, silhouetteColor, statueCubeMaxCm,
-//   statueFootprintCm, minPinchColliderCm, debugColliders.
+//   statueFootprintCm, minPinchColliderCm, debugColliders, minSpacingCm, relaxedSpacingCm,
+//   minAboveFloorCm, relaxAfterSec.
 // Must NOT: call into sibling ScriptComponents, track game state beyond solved flags, start puzzles
 //   itself (it only reports picks), or subscribe IK events in onAwake.
 
 import { Interactable } from "InteractionKit.lspkg/Components/Interaction/Interactable/Interactable";
 import Event, { PublicApi } from "InteractionKit.lspkg/Utils/Event";
-import { getSlotPose, yawQuat, statueCubeCmFor, StatuePose, TILE_FLAT, chiselLog, PuzzleClues } from "./ChiselSceneContracts";
+import { yawQuat, statueCubeCmFor, StatuePose, TILE_FLAT, chiselLog, PuzzleClues } from "./ChiselSceneContracts";
 import { PUZZLES } from "./ChiselPuzzleData";
 import { getClues } from "./ChiselClues";
 import { buildStatueMesh } from "./ChiselBlockMesh";
+import { ChiselSurfaceFinder } from "./ChiselSurfaceFinder";
+import WorldCameraFinderProvider from "InteractionKit.lspkg/Providers/CameraProvider/WorldCameraFinderProvider";
 
 interface StatueEntry {
   obj: SceneObject;
@@ -22,6 +27,7 @@ interface StatueEntry {
   clues: PuzzleClues;
   cubeCm: number;
   solved: boolean;
+  placed: boolean;
 }
 
 @component
@@ -35,6 +41,18 @@ export class ChiselSilhouettes extends BaseScriptComponent {
   @input statueFootprintCm: number = 16;
   @input minPinchColliderCm: number = 12;
   @input debugColliders: boolean = false;
+  @input
+  @hint("Minimum distance between statues (cm) while looking for raised surfaces")
+  minSpacingCm: number = 50;
+  @input
+  @hint("Minimum distance between statues (cm) once placement is relaxed")
+  relaxedSpacingCm: number = 30;
+  @input
+  @hint("A surface must be this far above the floor to count as furniture (cm)")
+  minAboveFloorCm: number = 25;
+  @input
+  @hint("After this many seconds, statues may also go on the floor and closer together")
+  relaxAfterSec: number = 20;
 
   private onSilhouettePickedEvent: Event<number> = new Event<number>();
   /** Puzzle index (into PUZZLES) of a pinched silhouette. Fired from Interactable onTriggerEnd. */
@@ -42,6 +60,11 @@ export class ChiselSilhouettes extends BaseScriptComponent {
 
   private statues: StatueEntry[] = [];
   private pickable: boolean = true;
+  private finder: ChiselSurfaceFinder | null = null;
+  private placedCount = 0;
+  private statuePlacedEvent: Event<number> = new Event<number>();
+  /** Puzzle index of a statue that was just put on a real surface. */
+  public readonly onStatuePlaced: PublicApi<number> = this.statuePlacedEvent.publicApi();
 
   onAwake(): void {
     if (!this.silhouetteMaterial) {
@@ -55,16 +78,13 @@ export class ChiselSilhouettes extends BaseScriptComponent {
       const def = PUZZLES[i];
       const size = def.size;
       const cubeCm = statueCubeCmFor(size, this.statueCubeMaxCm, this.statueFootprintCm);
-      const slot = getSlotPose(def.slot);
       const extent = size * cubeCm;
 
       const obj = global.scene.createSceneObject("Statue_" + def.id);
       obj.setParent(this.sceneObject);
       const t = obj.getTransform();
-      // Grid centre sits half a grid above the slot surface point (world).
-      t.setWorldPosition(slot.pos.add(new vec3(0, extent / 2, 0)));
-      t.setWorldRotation(yawQuat(slot.yawDeg + def.frontYawDeg));
       t.setLocalScale(vec3.one());
+      obj.enabled = false; // shown once placed on a real surface
 
       const clues = getClues(def);
 
@@ -101,15 +121,71 @@ export class ChiselSilhouettes extends BaseScriptComponent {
         clues: clues,
         cubeCm: cubeCm,
         solved: false,
+        placed: false,
       });
     }
 
     chiselLog("statues_built", { count: this.statues.length });
 
     this.createEvent("OnStartEvent").bind(() => this.onStart());
+    this.createEvent("UpdateEvent").bind(() => this.onUpdate());
+  }
+
+  private onUpdate(): void {
+    if (!this.finder) return;
+    this.finder.update(WorldCameraFinderProvider.getInstance().getTransform(), getDeltaTime());
+  }
+
+  /** Put the next unplaced statue on `surface` (world point on the surface), facing the user. */
+  private placeNext(surface: vec3): void {
+    const i = this.statues.findIndex((e) => !e.placed);
+    if (i < 0) return;
+    const entry = this.statues[i];
+    const def = PUZZLES[i];
+    const extent = def.size * entry.cubeCm;
+    const cam = WorldCameraFinderProvider.getInstance().getTransform().getWorldPosition();
+    const yawDeg = (Math.atan2(cam.x - surface.x, cam.z - surface.z) * 180) / Math.PI;
+    const t = entry.obj.getTransform();
+    // Grid centre sits half a grid above the surface point.
+    t.setWorldPosition(surface.add(new vec3(0, extent / 2, 0)));
+    t.setWorldRotation(yawQuat(yawDeg + def.frontYawDeg));
+    entry.placed = true;
+    entry.obj.enabled = true;
+    entry.interactable.enabled = this.pickable;
+    entry.collider.enabled = this.pickable;
+    this.placedCount++;
+    chiselLog("statue_placed", { puzzle: i, x: surface.x, y: surface.y, z: surface.z, relaxed: this.finder ? this.finder.isRelaxed() : false });
+    this.statuePlacedEvent.invoke(i);
+    if (this.placedCount >= this.statues.length && this.finder) {
+      this.finder.stop();
+      this.finder = null;
+    }
+  }
+
+  public isPlaced(i: number): boolean {
+    const entry = this.statues[i];
+    return entry ? entry.placed : false;
+  }
+
+  public getPlacedCount(): number {
+    return this.placedCount;
   }
 
   private onStart(): void {
+    this.finder = new ChiselSurfaceFinder(
+      {
+        footprintCm: this.statueFootprintCm,
+        minSpacingCm: this.minSpacingCm,
+        relaxedSpacingCm: this.relaxedSpacingCm,
+        minAboveFloorCm: this.minAboveFloorCm,
+        relaxAfterSec: this.relaxAfterSec,
+        raysPerUpdate: 6,
+        halfFovDeg: 22,
+        maxRangeCm: 500,
+      },
+      (p: vec3) => this.placeNext(p)
+    );
+    this.finder.request(this.statues.length);
     for (let i = 0; i < this.statues.length; i++) {
       const index = i;
       const entry = this.statues[i];

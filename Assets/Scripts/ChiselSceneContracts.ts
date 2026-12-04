@@ -139,8 +139,8 @@ export function statueCubeCmFor(size: number, maxCm: number = 5, footprintCm: nu
   return Math.min(maxCm, footprintCm / size);
 }
 
-// ---------------------------------------------------------------- layout (WORLD cm, eye at origin, floor y=-160)
-export const FLOOR_Y = -160;
+// ---------------------------------------------------------------- layout (WORLD cm, eye at origin, floor y=-180 = the Sunlit Room preview floor)
+export const FLOOR_Y = -180;
 
 export interface FurnitureSpec {
   name: string;
@@ -169,13 +169,13 @@ export const TABLE_TOP_THICK_CM = 4;
 
 /** Slot surface points (WORLD cm): statue base sits at y; yawDeg turns the statue's +Z front toward the room centre. */
 export const SLOTS: { x: number; y: number; z: number; yawDeg: number }[] = [
-  { x: -150, y: -22, z: -150, yawDeg: 45 }, // 0 house  - shelf A top
-  { x: -150, y: -68, z: -150, yawDeg: 45 }, // 1 apple  - shelf A middle
-  { x: 150, y: -22, z: -150, yawDeg: -45 }, // 2 mushroom - shelf B top
-  { x: 150, y: -68, z: -150, yawDeg: -45 }, // 3 duck   - shelf B middle
-  { x: -25, y: -118, z: -190, yawDeg: 0 }, // 4 cactus - coffee table
-  { x: -220, y: -85, z: 0, yawDeg: 90 }, // 5 cat    - dining table near end
-  { x: -220, y: -85, z: 80, yawDeg: 90 }, // 6 elephant - dining table far end
+  { x: -150, y: -42, z: -150, yawDeg: 45 }, // 0 house  - shelf A top
+  { x: -150, y: -88, z: -150, yawDeg: 45 }, // 1 apple  - shelf A middle
+  { x: 150, y: -42, z: -150, yawDeg: -45 }, // 2 mushroom - shelf B top
+  { x: 150, y: -88, z: -150, yawDeg: -45 }, // 3 duck   - shelf B middle
+  { x: -25, y: -138, z: -190, yawDeg: 0 }, // 4 cactus - coffee table
+  { x: -220, y: -105, z: 0, yawDeg: 90 }, // 5 cat    - dining table near end
+  { x: -220, y: -105, z: 80, yawDeg: 90 }, // 6 elephant - dining table far end
 ];
 
 export function getSlotPose(slot: number): { pos: vec3; yawDeg: number } {

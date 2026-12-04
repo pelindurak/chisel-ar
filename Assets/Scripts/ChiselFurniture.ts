@@ -1,7 +1,7 @@
 // ChiselFurniture.ts — stand-in furniture for Chisel.
 // Owns: the 2 open shelves, dining table and coffee table (built at runtime with MeshBuilder as
 //   chamfered wood boxes, per-face vertex shading), a static box collider per shelf board /
-//   tabletop, and an invisible static floor collider ("StandInFloorCollider", top at world y=-160).
+//   tabletop, and an invisible static floor collider ("StandInFloorCollider", top at world y=FLOOR_Y).
 //   Produces getSlotPose(slot) (delegates to ChiselSceneContracts.getSlotPose).
 // @inputs: furnitureMaterial: Material (unlit vertex-colour), woodColor: vec4 (ColorWidget),
 //   cornerRadiusCm: number, debugColliders: boolean.

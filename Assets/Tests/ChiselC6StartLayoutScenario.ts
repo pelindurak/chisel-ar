@@ -38,8 +38,24 @@ export class ChiselC6StartLayoutScenario extends Scenario {
     await waitReady(main)
     const sil = main.silhouettes
     expect(findSceneObjectByName("Stand-in Furniture") === undefined).toBe(true)
-    // From the start view the finder should find at least 3 raised surfaces within 15 s.
-    await waitUntil(() => sil.getPlacedCount() >= 3, 15000, () => `only ${sil.getPlacedCount()} statues placed`)
+    // Start hint: "Look around…" until the first statue appears, then "Pinch…".
+    const hint = main.startHint
+    const lookSeen = sil.getPlacedCount() === 0 && hint.getText() === hint.lookText
+    if (sil.getPlacedCount() === 0) {
+      log(`C6 hint before any statue: "${hint.getText()}"`)
+      expect(hint.getText()).toBe(hint.lookText)
+    }
+    // From the start view, at least 3 statues within 30 s (the rules relax after 20 s).
+    await waitUntil(() => sil.getPlacedCount() >= 3, 30000, () => `only ${sil.getPlacedCount()} statues placed`)
+    log(`C6 hint after statues appeared: "${hint.getText()}" (look text seen first: ${lookSeen})`)
+    expect(hint.getText()).toBe(hint.hintText)
+    expect(hint.isShowing()).toBe(true)
+    expect(hint.lookText).toBe("Look around to find the grey statues")
+    // the card switches text both ways (HOOK: setStatuesFound, restored after)
+    hint.setStatuesFound(false)
+    expect(hint.getText()).toBe(hint.lookText)
+    hint.setStatuesFound(true)
+    expect(hint.getText()).toBe(hint.hintText)
     const wq = require("LensStudio:WorldQueryModule") as WorldQueryModule
     const session = wq.createHitTestSession()
     session.start()

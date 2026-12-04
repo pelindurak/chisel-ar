@@ -1,0 +1,71 @@
+- !<AssetImportMetadata/d2f1d050-23ad-4162-8ad4-3b288aef4b19>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 132bf5d7-be85-4146-9081-d605a9ca101a
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 132bf5d7-be85-4146-9081-d605a9ca101a
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> d986f192-0a4f-4e1b-880f-452d11b4e513
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/d986f192-0a4f-4e1b-880f-452d11b4e513>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: ec8d86b5-4a01-4fbf-9d7f-98e092cf258e
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    bodyTextSize: false
+    buttonTextSize: false
+    followOffsetCm: false
+    heightCm: false
+    panelColor: false
+    textColor: false
+    titleColor: false
+    titleTextSize: false
+    widthCm: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - widthCm: !<float> 34.000000
+      heightCm: !<float> 15.000000
+      followOffsetCm: !<float> 3.000000
+      titleTextSize: !<float> 40.000000
+      bodyTextSize: !<float> 34.000000
+      buttonTextSize: !<float> 26.000000
+      panelColor: !<Vec4> {x: 0.620000, y: 0.740000, z: 0.880000, w: 0.650000}
+      titleColor: !<Vec4> {x: 1.000000, y: 0.860000, z: 0.550000, w: 1.000000}
+      textColor: !<Vec4> {x: 1.000000, y: 0.990000, z: 0.950000, w: 1.000000}
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input float widthCm = 30 {"hint":"Card width (cm)"}'
+    - '// @input float heightCm = 11 {"hint":"Card height (cm)"}'
+    - '// @input float followOffsetCm = 1.5 {"hint":"Gap between the block top and the card bottom, added to the block half extent (cm)"}'
+    - '// @input float titleTextSize = 34 {"hint":"Title text size (font units, not cm)"}'
+    - '// @input float bodyTextSize = 28 {"hint":"Body text size (font units, not cm)"}'
+    - '// @input float buttonTextSize = 24 {"hint":"Button label text size (font units, not cm)"}'
+    - '// @input vec4 panelColor = {0.62,0.74,0.88,0.65} {"widget":"color"}'
+    - '// @input vec4 titleColor = {1,0.86,0.55,1} {"widget":"color"}'
+    - '// @input vec4 textColor = {1,0.99,0.95,1} {"widget":"color"}'

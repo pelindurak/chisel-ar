@@ -1,13 +1,15 @@
 // ChiselMain.ts — entry orchestrator for Chisel (3D nonogram on Specs).
 // Size reason: hosts the full LEAF test-hook API (getState etc.) alongside the flow table; splitting would scatter the hook surface.
 // Owns: the game flow table (silhouette pick -> block summon -> mode/act/check -> solve -> statue),
-//       the ChiselState instance, input lock, LEAF test-hook API and [Chisel] structured logs.
-// @inputs: blockController, silhouettes, solveAnimator, audio, toolbar, toast, startHint (typed script handles),
+//       the tutorial flow (tutorial statue pick -> steps from ChiselTutorial -> star statue; skip / exit),
+//       the ChiselState instances (puzzles + tutorial), input lock, LEAF test-hook API and [Chisel] logs.
+// @inputs: blockController, silhouettes, solveAnimator, audio, toolbar, toast, startHint, tutorialCard,
+//          tutorialStatue (typed script handles),
 //          cameraObject (scene Camera), tuning knobs. All wired by bootstrap.
 // Must NOT: build meshes, create UI (Hard Rule 3), or call sibling components from onAwake
 //           (everything cross-component happens in onStart via OnStartEvent).
 
-import { PUZZLES, PuzzleDef } from "./ChiselPuzzleData";
+import { PUZZLES, PuzzleDef, TUTORIAL_PUZZLES } from "./ChiselPuzzleData";
 import {
   ChiselMode,
   CHISEL_MODES,
@@ -18,6 +20,8 @@ import {
   cameraLookDir,
   cubeIndex,
   CUBE_CHISELLED,
+  CUBE_VOID,
+  StatuePose,
 } from "./ChiselSceneContracts";
 import { ChiselState } from "./ChiselState";
 import { ChiselBlockController } from "./ChiselBlockController";
@@ -27,6 +31,10 @@ import { ChiselAudioController } from "./ChiselAudioController";
 import { ChiselToolbarUI } from "./ChiselToolbarUI";
 import { ChiselToastUI } from "./ChiselToastUI";
 import { ChiselStartHintUI } from "./ChiselStartHintUI";
+import { ChiselTutorialCardUI } from "./ChiselTutorialCardUI";
+import { ChiselTutorialStatue } from "./ChiselTutorialStatue";
+import { TUTORIAL_STEPS, TUTORIAL_ROTATE_DEG, tutorialGoalMet } from "./ChiselTutorial";
+import { getClues } from "./ChiselClues";
 
 @component
 export class ChiselMain extends BaseScriptComponent {
@@ -45,6 +53,8 @@ export class ChiselMain extends BaseScriptComponent {
   @input toolbar!: ChiselToolbarUI;
   @input toast!: ChiselToastUI;
   @input startHint!: ChiselStartHintUI;
+  @input tutorialCard!: ChiselTutorialCardUI;
+  @input tutorialStatue!: ChiselTutorialStatue;
 
   @input
   @hint("Distance of the active block centre in front of the eye (cm)")
@@ -72,6 +82,18 @@ export class ChiselMain extends BaseScriptComponent {
   messageSolved: string = "Solved!";
 
   @input
+  @hint("Toast when a tutorial step is done")
+  messageStepDone: string = "Nice!";
+
+  @input
+  @hint("Toast when Check is pressed before the tutorial's last step")
+  messageTutorialCheckEarly: string = "Follow the card above the block";
+
+  @input
+  @hint("Seconds between finishing a tutorial step and the next one")
+  tutorialStepDelaySec: number = 1.1;
+
+  @input
   @hint("If no statue is placed after this many seconds, the hint asks the user to look at a surface")
   noSurfaceAfterSec: number = 30;
 
@@ -87,12 +109,23 @@ export class ChiselMain extends BaseScriptComponent {
   private startTime = 0;
   private noSurfaceShown = false;
 
+  // Tutorial: its own ChiselState over TUTORIAL_PUZZLES. tutStep = -1 when not in the tutorial.
+  private tutState!: ChiselState;
+  private tutStep = -1;
+  private tutDone = false;
+  private tutAdvancing = false;
+  private tutGen = 0; // bumped on start / exit so a pending step advance can tell it is stale
+  private tutRot0: quat = quat.quatIdentity();
+  private tutDelay: DelayedCallbackEvent | null = null;
+  private tutDelayGen = -1;
+
   onAwake(): void {
     this.refsOk = this.validateRefs();
     if (!this.refsOk) {
       return;
     }
     this.state = new ChiselState(PUZZLES);
+    this.tutState = new ChiselState(TUTORIAL_PUZZLES);
     this.createEvent("OnStartEvent").bind(() => this.onStart());
     this.createEvent("UpdateEvent").bind(() => this.onUpdate());
   }
@@ -107,6 +140,8 @@ export class ChiselMain extends BaseScriptComponent {
     if (!this.toolbar) missing.push("toolbar");
     if (!this.toast) missing.push("toast");
     if (!this.startHint) missing.push("startHint");
+    if (!this.tutorialCard) missing.push("tutorialCard");
+    if (!this.tutorialStatue) missing.push("tutorialStatue");
     if (missing.length > 0) {
       print("[Chisel] ChiselMain: required @input not wired: " + missing.join(", ") + ". Check bootstrap Phase B.");
       return false;
@@ -124,10 +159,16 @@ export class ChiselMain extends BaseScriptComponent {
     this.blockController.onCubeActed.add((e: CubeActEvent) => {
       this.actOnCube(e.x, e.y, e.z);
     });
+    this.tutorialStatue.onPicked.add(() => this.startTutorial());
+    this.tutorialCard.onSkip.add(() => this.skipTutorialStep());
+    this.tutorialCard.onExit.add(() => this.exitTutorial());
+    this.tutDelay = this.createEvent("DelayedCallbackEvent") as DelayedCallbackEvent;
+    this.tutDelay.bind(() => this.onTutorialDelay());
 
     this.blockController.setVisible(false);
     this.toolbar.setMode(this.state.mode);
     this.toolbar.setVisible(false);
+    this.tutorialCard.hide();
     this.startHint.showStartHint();
     this.silhouettes.setPickable(true);
 
@@ -145,7 +186,7 @@ export class ChiselMain extends BaseScriptComponent {
     if (this.started) {
       this.updateNoSurfaceHint();
     }
-    if (!this.started || this.state.activePuzzle < 0) {
+    if (!this.started || this.cur().activePuzzle < 0) {
       return;
     }
     if (!this.blockController.isVisible()) {
@@ -155,8 +196,21 @@ export class ChiselMain extends BaseScriptComponent {
     const h = this.blockController.getHalfExtentCm();
     if (!this.busy) {
       this.toolbar.setAnchor(c, h);
+      if (this.inTutorial()) {
+        this.tutorialCard.setAnchor(c, h);
+      }
     }
     this.toast.setAnchor(c, h);
+    this.updateTutorialRotateGoal();
+  }
+
+  /** The state input goes to: the tutorial's while it runs, else the puzzles'. */
+  private cur(): ChiselState {
+    return this.tutStep >= 0 ? this.tutState : this.state;
+  }
+
+  private inTutorial(): boolean {
+    return this.tutStep >= 0;
   }
 
   /** While no statue has been placed for noSurfaceAfterSec, the hint's first line says so. */
@@ -183,6 +237,9 @@ export class ChiselMain extends BaseScriptComponent {
     if (this.state.solved[i]) {
       chiselLog("select_ignored", { puzzle: i, reason: "already_solved" });
       return;
+    }
+    if (this.inTutorial()) {
+      this.exitTutorial(); // picking a statue abandons the tutorial (its progress is reset)
     }
     const def: PuzzleDef = PUZZLES[i];
     this.state.select(i);
@@ -211,10 +268,11 @@ export class ChiselMain extends BaseScriptComponent {
     if (!this.started || CHISEL_MODES.indexOf(m) < 0) {
       return;
     }
-    const prev = this.state.mode;
-    this.state.mode = m;
+    const st = this.cur();
+    const prev = st.mode;
+    st.mode = m;
     this.toolbar.setMode(m);
-    if (this.state.activePuzzle >= 0 && !this.busy) {
+    if (st.activePuzzle >= 0 && !this.busy) {
       this.blockController.setMode(m);
     }
     if (prev !== m) {
@@ -224,39 +282,47 @@ export class ChiselMain extends BaseScriptComponent {
   }
 
   actOnCube(x: number, y: number, z: number): boolean {
-    if (!this.started || this.busy || this.state.activePuzzle < 0) {
+    const st = this.cur();
+    if (!this.started || this.busy || st.activePuzzle < 0 || this.tutAdvancing) {
       return false;
     }
     if (getTime() < this.lockUntil) {
       chiselLog("act_ignored", { reason: "input_lock" });
       return false;
     }
-    const def = this.state.activeDef() as PuzzleDef;
+    const def = st.activeDef() as PuzzleDef;
     const n = def.size;
     if (x < 0 || y < 0 || z < 0 || x >= n || y >= n || z >= n) {
       return false;
     }
     const idx = cubeIndex(x, y, z, n);
-    const r = this.state.act(idx);
+    const r = st.act(idx);
     if (!r.changed || r.event === null) {
       return false;
     }
-    this.blockController.setWrongSet(this.state.wrongSet.size > 0 ? this.state.wrongSet : null);
+    this.blockController.setWrongSet(st.wrongSet.size > 0 ? st.wrongSet : null);
     this.blockController.refresh();
     if (r.event === "cube_chiselled") this.audio.playChiselPop();
     else if (r.event === "cube_restored") this.audio.playRestoreWhoosh();
     else this.audio.playMarkTick();
-    chiselLog(r.event, { puzzle: this.state.activePuzzle, x: x, y: y, z: z, index: idx });
+    chiselLog(r.event, { puzzle: st.activePuzzle, x: x, y: y, z: z, index: idx, tutorial: this.inTutorial() });
+    this.checkTutorialCubeGoal();
     return true;
   }
 
   check(): { wrong: number; solved: boolean } {
-    if (!this.started || this.busy || this.state.activePuzzle < 0) {
+    const st = this.cur();
+    if (!this.started || this.busy || st.activePuzzle < 0 || this.tutAdvancing) {
       return { wrong: -1, solved: false };
     }
-    const r = this.state.check();
+    if (this.inTutorial() && TUTORIAL_STEPS[this.tutStep].goal !== "check") {
+      this.toast.showCheckResult(this.messageTutorialCheckEarly, false);
+      chiselLog("check_result", { tutorialStep: this.tutStep + 1, early: true });
+      return { wrong: -1, solved: false };
+    }
+    const r = st.check();
     const n = r.wrong.length;
-    chiselLog("check_result", { puzzle: this.state.activePuzzle, wrong: n, solved: r.solved, cubes: r.wrong.slice(0, 40) });
+    chiselLog("check_result", { puzzle: st.activePuzzle, wrong: n, solved: r.solved, cubes: r.wrong.slice(0, 40), tutorial: this.inTutorial() });
     if (r.solved) {
       this.toast.showCheckResult(this.messageSolved, true);
       this.blockController.setWrongSet(null);
@@ -264,24 +330,29 @@ export class ChiselMain extends BaseScriptComponent {
     } else {
       const msg = n === 1 ? this.messageWrongSingular : this.messageWrongTemplate.replace("{n}", "" + n);
       this.toast.showCheckResult(msg, false);
-      this.blockController.setWrongSet(this.state.wrongSet);
+      this.blockController.setWrongSet(st.wrongSet);
       this.audio.playCheckWrong();
     }
     return { wrong: n, solved: r.solved };
   }
 
   private startSolve(): void {
-    const i = this.state.activePuzzle;
-    const def = this.state.activeDef() as PuzzleDef;
+    const tutorial = this.inTutorial();
+    const st = this.cur();
+    const i = st.activePuzzle;
+    const def = st.activeDef() as PuzzleDef;
     this.busy = true;
     this.blockController.setInputEnabled(false);
     this.blockController.setMode("chisel"); // hides ghosts + disables manipulation
+    this.blockController.setHighlight(null);
     this.toolbar.setEnabled(false);
     this.toolbar.setVisible(false);
+    this.tutorialCard.hide();
     this.silhouettes.setPickable(false);
+    this.tutorialStatue.setPickable(false);
 
     const hover = this.blockPose(def);
-    const statue = this.silhouettes.getStatueWorldPose(i);
+    const statue: StatuePose = tutorial ? this.tutorialStatue.getStatueWorldPose() : this.silhouettes.getStatueWorldPose(i);
     const cur = this.blockController.getSceneObject().getTransform().getWorldRotation();
     const targets: SolveTargets = {
       hoverPos: hover.pos,
@@ -299,7 +370,7 @@ export class ChiselMain extends BaseScriptComponent {
           this.audio.playSolveFanfare();
         }
       },
-      () => this.finishSolve(i)
+      () => (tutorial ? this.finishTutorial() : this.finishSolve(i))
     );
   }
 
@@ -313,8 +384,197 @@ export class ChiselMain extends BaseScriptComponent {
     this.toolbar.setVisible(false);
     this.startHint.showStartHint();
     this.silhouettes.setPickable(true);
+    this.tutorialStatue.setPickable(true);
     this.busy = false;
     chiselLog("puzzle_solved", { puzzle: i, id: PUZZLES[i].id, solvedCount: this.state.solved.filter((s) => s).length });
+  }
+
+  // ------------------------------------------------------------------ tutorial
+  /** Pinching the tutorial statue: start from step 1 (a puzzle in progress is put away, its progress kept). */
+  startTutorial(): void {
+    if (!this.started || this.busy) {
+      chiselLog("tutorial_start_ignored", { reason: this.busy ? "busy" : "not_started" });
+      return;
+    }
+    if (this.inTutorial()) {
+      return;
+    }
+    if (this.state.activePuzzle >= 0) {
+      this.state.clearActive();
+      this.blockController.setVisible(false);
+    }
+    this.tutGen++;
+    this.resetTutorialProgress();
+    this.tutState.mode = "chisel";
+    this.tutStep = 0;
+    this.toast.hideCheckResult();
+    this.startHint.hideStartHint();
+    this.tutorialStatue.setActive(true);
+    this.tutorialCard.setEnabled(true);
+    this.loadTutorialStep(0, this.tutorialStatue.getStatueWorldPose().pos);
+    chiselLog("tutorial_started", { steps: TUTORIAL_STEPS.length });
+  }
+
+  /** Abandon the tutorial at any point: everything it did is reset, so the next start is step 1. */
+  exitTutorial(): void {
+    if (!this.inTutorial() || this.busy) {
+      return;
+    }
+    const step = this.tutStep;
+    this.tutGen++;
+    this.tutStep = -1;
+    this.tutAdvancing = false;
+    this.resetTutorialProgress();
+    this.blockController.setHighlight(null);
+    this.blockController.setWrongSet(null);
+    this.blockController.setVisible(false);
+    this.toolbar.setVisible(false);
+    this.toolbar.setMode(this.state.mode);
+    this.tutorialCard.hide();
+    this.toast.hideCheckResult();
+    this.tutorialStatue.setActive(false);
+    this.startHint.showStartHint();
+    this.silhouettes.setPickable(true);
+    chiselLog("tutorial_exited", { atStep: step + 1 });
+  }
+
+  /** Skip the current step. On the last step the answer is filled in and checked, so the star is still earned. */
+  skipTutorialStep(): void {
+    if (!this.inTutorial() || this.busy || this.tutAdvancing) {
+      return;
+    }
+    const k = this.tutStep;
+    chiselLog("tutorial_step_skipped", { step: k + 1 });
+    if (TUTORIAL_STEPS[k].goal === "check") {
+      this.tutState.applySolution(0);
+      this.blockController.setWrongSet(null);
+      this.blockController.refresh();
+      this.check();
+      return;
+    }
+    this.loadTutorialStep(k + 1, null);
+  }
+
+  private resetTutorialProgress(): void {
+    for (let i = 0; i < TUTORIAL_PUZZLES.length; i++) {
+      this.tutState.resetPuzzle(i);
+    }
+    this.tutState.clearActive();
+  }
+
+  /** Show step k. A fresh block flies in from `from` (or from where the block is now). */
+  private loadTutorialStep(k: number, from: vec3 | null): void {
+    const step = TUTORIAL_STEPS[k];
+    const def = TUTORIAL_PUZZLES[step.puzzle];
+    this.tutStep = k;
+    const keep = step.keepBlock === true && this.tutState.activePuzzle === step.puzzle && this.blockController.isVisible();
+    if (keep) {
+      this.tutRot0 = this.blockController.getSceneObject().getTransform().getWorldRotation();
+    } else {
+      this.tutState.resetPuzzle(step.puzzle);
+      this.tutState.select(step.puzzle);
+      const cubes = this.tutState.activeCubes() as Uint8Array;
+      const pre = step.startChiselled || [];
+      for (let j = 0; j < pre.length; j++) {
+        cubes[pre[j]] = CUBE_CHISELLED;
+      }
+      const start = from ? from : this.blockController.isVisible() ? this.blockController.getCenterWorld() : null;
+      this.blockController.load(def, cubes);
+      const pose = this.blockPose(def);
+      this.blockController.summon(start ? start : pose.pos, pose.pos, pose.rot, this.summonSeconds);
+      this.blockController.setInputEnabled(true);
+      this.lockUntil = getTime() + this.summonSeconds + this.inputLockSeconds;
+      this.tutRot0 = pose.rot;
+      this.audio.playPuzzleSummon();
+    }
+    this.blockController.setMode(this.tutState.mode);
+    this.blockController.setWrongSet(null);
+    this.blockController.setHighlight(step.highlight && step.highlight.length > 0 ? new Set<number>(step.highlight) : null);
+    this.toolbar.setMode(this.tutState.mode);
+    this.toolbar.setEnabled(true);
+    this.toolbar.setVisible(true);
+    this.toolbar.setAnchor(this.blockController.getCenterWorld(), this.blockController.getHalfExtentCm());
+    this.tutorialCard.showStep(k + 1, TUTORIAL_STEPS.length, step.title, step.text);
+    this.tutorialCard.setAnchor(this.blockController.getCenterWorld(), this.blockController.getHalfExtentCm());
+    chiselLog("tutorial_step", { step: k + 1, title: step.title, puzzle: def.id });
+  }
+
+  /** After a cube changes: is a cubes / solve step done? */
+  private checkTutorialCubeGoal(): void {
+    if (!this.inTutorial() || this.tutAdvancing) {
+      return;
+    }
+    const step = TUTORIAL_STEPS[this.tutStep];
+    if (step.goal !== "cubes" && step.goal !== "solve") {
+      return;
+    }
+    const cubes = this.tutState.activeCubes();
+    const def = this.tutState.activeDef();
+    if (cubes && def && tutorialGoalMet(step, cubes, getClues(def).solution)) {
+      this.completeTutorialStep();
+    }
+  }
+
+  /** Rotate step: done once the block has turned TUTORIAL_ROTATE_DEG from where the step started. */
+  private updateTutorialRotateGoal(): void {
+    if (!this.inTutorial() || this.tutAdvancing || this.busy || TUTORIAL_STEPS[this.tutStep].goal !== "rotate") {
+      return;
+    }
+    const q = this.blockController.getSceneObject().getTransform().getWorldRotation();
+    const a = this.tutRot0;
+    const dot = Math.min(1, Math.abs(q.w * a.w + q.x * a.x + q.y * a.y + q.z * a.z));
+    const deg = (2 * Math.acos(dot) * 180) / Math.PI;
+    if (deg >= TUTORIAL_ROTATE_DEG) {
+      this.completeTutorialStep();
+    }
+  }
+
+  /** Getting the rotation the rotate step measures from (test hook). */
+  getTutorialTurnDeg(): number {
+    const q = this.blockController.getSceneObject().getTransform().getWorldRotation();
+    const a = this.tutRot0;
+    const dot = Math.min(1, Math.abs(q.w * a.w + q.x * a.x + q.y * a.y + q.z * a.z));
+    return (2 * Math.acos(dot) * 180) / Math.PI;
+  }
+
+  private completeTutorialStep(): void {
+    this.tutAdvancing = true;
+    this.toast.showCheckResult(this.messageStepDone, true);
+    this.audio.playMarkTick();
+    chiselLog("tutorial_step_done", { step: this.tutStep + 1 });
+    this.tutDelayGen = this.tutGen;
+    if (this.tutDelay) {
+      this.tutDelay.reset(this.tutorialStepDelaySec);
+    }
+  }
+
+  private onTutorialDelay(): void {
+    if (this.tutDelayGen !== this.tutGen || !this.inTutorial() || !this.tutAdvancing) {
+      return; // the tutorial was exited or restarted meanwhile
+    }
+    this.tutAdvancing = false;
+    if (this.tutStep + 1 < TUTORIAL_STEPS.length) {
+      this.loadTutorialStep(this.tutStep + 1, null);
+    }
+  }
+
+  /** The star flew back: it stays as a gold statue; the tutorial can be replayed. */
+  private finishTutorial(): void {
+    this.tutStep = -1;
+    this.tutDone = true;
+    this.tutGen++;
+    this.resetTutorialProgress();
+    this.tutorialStatue.setSolved(true);
+    this.tutorialStatue.setActive(false);
+    this.tutorialStatue.setPickable(true);
+    this.blockController.setVisible(false);
+    this.blockController.resetScale();
+    this.toolbar.setMode(this.state.mode);
+    this.toolbar.setVisible(false);
+    this.startHint.showStartHint();
+    this.silhouettes.setPickable(true);
+    this.busy = false;
+    chiselLog("tutorial_finished", {});
   }
 
   private blockPose(def: PuzzleDef): { pos: vec3; rot: quat } {
@@ -334,17 +594,19 @@ export class ChiselMain extends BaseScriptComponent {
   // ------------------------------------------------------------------ LEAF test hooks
   /** Test hook: chisel every non-shape cube, then leave `leaveWrong` errors. */
   applySolution(leaveWrong: number): void {
-    if (!this.started || this.busy || this.state.activePuzzle < 0) {
+    const st = this.cur();
+    if (!this.started || this.busy || st.activePuzzle < 0) {
       return;
     }
-    this.state.applySolution(Math.max(0, Math.floor(leaveWrong)));
+    st.applySolution(Math.max(0, Math.floor(leaveWrong)));
     this.blockController.setWrongSet(null);
     this.blockController.refresh();
-    chiselLog("solution_applied", { puzzle: this.state.activePuzzle, leaveWrong: leaveWrong });
+    chiselLog("solution_applied", { puzzle: st.activePuzzle, leaveWrong: leaveWrong, tutorial: this.inTutorial() });
+    this.checkTutorialCubeGoal();
   }
 
   getCubeWorldPos(x: number, y: number, z: number): vec3 {
-    if (!this.started || this.state.activePuzzle < 0) {
+    if (!this.started || this.cur().activePuzzle < 0) {
       return vec3.zero();
     }
     return this.blockController.getCubeWorldPos(x, y, z);
@@ -376,11 +638,20 @@ export class ChiselMain extends BaseScriptComponent {
     manipulationEnabled: boolean;
     numbersVisible: boolean;
     statueSolved: boolean[];
+    tutorialActive: boolean;
+    tutorialStep: number;
+    tutorialSteps: number;
+    tutorialDone: boolean;
+    tutorialCardVisible: boolean;
+    tutorialCardText: string;
+    tutorialArrowVisible: boolean;
+    tutorialStatueSolved: boolean;
   } {
-    const counts = this.state ? this.state.counts() : { present: 0, chiselled: 0, marked: 0 };
+    const st = this.state ? this.cur() : null;
+    const counts = st ? st.counts() : { present: 0, chiselled: 0, marked: 0 };
     const wrong: number[] = [];
-    if (this.state) {
-      this.state.wrongSet.forEach((v: number) => wrong.push(v));
+    if (st) {
+      st.wrongSet.forEach((v: number) => wrong.push(v));
     }
     const ready = this.started;
     const statueSolved: boolean[] = [];
@@ -389,7 +660,7 @@ export class ChiselMain extends BaseScriptComponent {
     }
     return {
       activePuzzle: this.state ? this.state.activePuzzle : -1,
-      mode: this.state ? this.state.mode : "chisel",
+      mode: st ? st.mode : "chisel",
       wrongCount: wrong.length,
       wrongCubes: wrong,
       presentCount: counts.present,
@@ -402,15 +673,23 @@ export class ChiselMain extends BaseScriptComponent {
       manipulationEnabled: ready ? this.blockController.isManipulationEnabled() : false,
       numbersVisible: ready ? this.blockController.isNumbersVisible() : false,
       statueSolved: statueSolved,
+      tutorialActive: this.tutStep >= 0,
+      tutorialStep: this.tutStep + 1,
+      tutorialSteps: TUTORIAL_STEPS.length,
+      tutorialDone: this.tutDone,
+      tutorialCardVisible: ready ? this.tutorialCard.isShowing() : false,
+      tutorialCardText: ready ? this.tutorialCard.getText() : "",
+      tutorialArrowVisible: ready ? this.tutorialStatue.isArrowVisible() : false,
+      tutorialStatueSolved: ready ? this.tutorialStatue.isSolved() : false,
     };
   }
 
   /** Test helper: first cube index that is not chiselled yet (in the shape or not), or -1. */
   findCubeToChisel(): number {
-    const cubes = this.state ? this.state.activeCubes() : null;
+    const cubes = this.state ? this.cur().activeCubes() : null;
     if (!cubes) return -1;
     for (let i = 0; i < cubes.length; i++) {
-      if (cubes[i] !== CUBE_CHISELLED) {
+      if (cubes[i] !== CUBE_CHISELLED && cubes[i] !== CUBE_VOID) {
         return i;
       }
     }

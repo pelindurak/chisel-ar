@@ -36,6 +36,8 @@
     inputLockSeconds: false
     messageNoSurface: false
     messageSolved: false
+    messageStepDone: false
+    messageTutorialCheckEarly: false
     messageWrongSingular: false
     messageWrongTemplate: false
     noSurfaceAfterSec: false
@@ -47,6 +49,9 @@
     summonSeconds: false
     toast: false
     toolbar: false
+    tutorialCard: false
+    tutorialStatue: false
+    tutorialStepDelaySec: false
   ScriptTypesHidden:
     {}
   ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
@@ -65,6 +70,8 @@
       toolbar: !<MappingBased.AssignableType_5> 00000000-0000-0000-0000-000000000000
       toast: !<MappingBased.AssignableType_6> 00000000-0000-0000-0000-000000000000
       startHint: !<MappingBased.AssignableType_7> 00000000-0000-0000-0000-000000000000
+      tutorialCard: !<MappingBased.AssignableType_8> 00000000-0000-0000-0000-000000000000
+      tutorialStatue: !<MappingBased.AssignableType_9> 00000000-0000-0000-0000-000000000000
       summonDistanceCm: !<float> 65.000000
       summonDropCm: !<float> 6.000000
       summonSeconds: 0.600000
@@ -72,6 +79,9 @@
       messageWrongTemplate: "{n} cubes are wrong"
       messageWrongSingular: 1 cube is wrong
       messageSolved: Solved!
+      messageStepDone: Nice!
+      messageTutorialCheckEarly: Follow the card above the block
+      tutorialStepDelaySec: 1.100000
       noSurfaceAfterSec: !<float> 30.000000
       messageNoSurface: No surface found yet. Look at a table or the floor
   ScriptTypes:
@@ -87,6 +97,8 @@
     - // @input AssignableType_5 toolbar
     - // @input AssignableType_6 toast
     - // @input AssignableType_7 startHint
+    - // @input AssignableType_8 tutorialCard
+    - // @input AssignableType_9 tutorialStatue
     - '// @input float summonDistanceCm = 65 {"hint":"Distance of the active block centre in front of the eye (cm)"}'
     - '// @input float summonDropCm = 6 {"hint":"How far below eye height the block hovers (cm)"}'
     - '// @input float summonSeconds = 0.6 {"hint":"Seconds of the fly-in tween when a puzzle is summoned"}'
@@ -94,5 +106,8 @@
     - '// @input string messageWrongTemplate = "{n} cubes are wrong"'
     - '// @input string messageWrongSingular = "1 cube is wrong"'
     - '// @input string messageSolved = "Solved!"'
+    - '// @input string messageStepDone = "Nice!" {"hint":"Toast when a tutorial step is done"}'
+    - "// @input string messageTutorialCheckEarly = \"Follow the card above the block\" {\"hint\":\"Toast when Check is pressed before the tutorial's last step\"}"
+    - '// @input float tutorialStepDelaySec = 1.1 {"hint":"Seconds between finishing a tutorial step and the next one"}'
     - '// @input float noSurfaceAfterSec = 30 {"hint":"If no statue is placed after this many seconds, the hint asks the user to look at a surface"}'
     - '// @input string messageNoSurface = "No surface found. Look at a table" {"hint":"Hint first line shown when no surface has been found"}'

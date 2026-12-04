@@ -13,7 +13,9 @@
     - !<own> 5c12598a-2d09-4f2a-9301-f938ab94e893
     - !<own> 7c92d3b1-e253-4b2e-9602-16e64419b299
     - !<own> f673014f-e5ae-486c-be0a-f9faf08ab7f9
-    - !<own> 628e34b1-a9e4-4e3e-bdd0-482877ec41a6
+    - !<own> 81682931-2acf-4d08-a108-8e134f0273c4
+    - !<own> c0e37a09-a4e9-4275-924d-a64c4d5cdbcb
+    - !<own> 6146e78d-7bfb-4315-8250-4c822997ec93
   layers: !<Layers/267ee9a7-aff2-4f9d-9a49-f71214747d03>
     userLayers:
       - id: 1
@@ -251,6 +253,7 @@
     hoverColor: true
     ghostColor: true
     ghostHoverColor: true
+    highlightColor: true
     debugColliders: true
   ScriptTypesDefault:
     {}
@@ -266,6 +269,7 @@
       hoverColor: !<Vec4> {x: 1.000000, y: 0.970000, z: 0.700000, w: 1.000000}
       ghostColor: !<Vec4> {x: 0.700000, y: 0.850000, z: 1.000000, w: 0.280000}
       ghostHoverColor: !<Vec4> {x: 0.850000, y: 0.950000, z: 1.000000, w: 0.600000}
+      highlightColor: !<Vec4> {x: 1.000000, y: 0.800000, z: 0.450000, w: 1.000000}
       debugColliders: false
   ScriptTypes:
     "":
@@ -365,7 +369,7 @@
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: -8.000000, z: -80.000000}
+    Position: {x: 0.000000, y: 6.000000, z: -80.000000}
     Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
@@ -443,6 +447,43 @@
   ScriptTypes:
     "":
       {}
+- !<ScriptComponent/5f3c9ac5-0490-4572-8746-c3792a0a9d83>
+  PrefabRemaps:
+    []
+  Name: ChiselTutorialStatue
+  Enabled: true
+  ScriptAsset: !<reference> dca7024a-0b34-4c92-8f0e-dc08343d66ad
+  ScriptInputsDefault:
+    silhouetteColor: true
+    arrowColor: true
+    labelText: true
+    labelTextSize: true
+    labelPanelColor: true
+    labelTextColor: true
+    statueCubeMaxCm: true
+    minPinchColliderCm: true
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      silhouetteMaterial: !<reference.Material> f3f98ab7-1547-4b16-a39e-08a3aa623512
+      solvedMaterial: !<reference.Material> ba3e1fca-0838-4b40-b31c-c6d8495a1bb0
+      silhouetteColor: !<Vec4> {x: 0.820000, y: 0.840000, z: 0.880000, w: 0.600000}
+      arrowColor: !<Vec4> {x: 1.000000, y: 0.800000, z: 0.450000, w: 1.000000}
+      labelText: Tutorial
+      labelTextSize: !<float> 60.000000
+      labelPanelColor: !<Vec4> {x: 1.000000, y: 0.800000, z: 0.450000, w: 0.550000}
+      labelTextColor: !<Vec4> {x: 1.000000, y: 0.990000, z: 0.950000, w: 1.000000}
+      statueCubeMaxCm: !<float> 5.000000
+      statueFootprintCm: !<float> 12.000000
+      minPinchColliderCm: !<float> 14.000000
+      spawnForwardCm: !<float> 110.000000
+      spawnRightCm: !<float> 22.000000
+      spawnDropCm: !<float> 24.000000
+      arrowCubeCm: !<float> 1.000000
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/60c3b473-0439-4756-8180-fb76f548497d>
   PrefabRemaps:
     []
@@ -458,10 +499,10 @@
     []
   Components:
     - !<own> ae03550c-8a65-41f3-bf31-3dd13d48608b
-- !<SceneObject/628e34b1-a9e4-4e3e-bdd0-482877ec41a6>
+- !<SceneObject/6146e78d-7bfb-4315-8250-4c822997ec93>
   PrefabRemaps:
     []
-  Name: LEAF Plugin Bridge
+  Name: ChiselTutorialStatue
   Enabled: true
   Layers: 1
   LocalTransform: !<TransformEntity>
@@ -472,7 +513,7 @@
   Children:
     []
   Components:
-    - !<own> fd7b3a9e-c5dc-499e-a039-81d551258d72
+    - !<own> 5f3c9ac5-0490-4572-8746-c3792a0a9d83
 - !<SceneObject/73de59c7-b0d2-471f-9433-78f7fddfb28c>
   PrefabRemaps:
     []
@@ -536,6 +577,47 @@
   Components:
     - !<own> b1a8c50d-de94-4e07-a005-642e3b67aab0
     - !<own> a3ebee35-35e4-4835-8914-99648e106d64
+- !<SceneObject/81682931-2acf-4d08-a108-8e134f0273c4>
+  PrefabRemaps:
+    []
+  Name: LEAF Plugin Bridge
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> cb9e7a75-3b61-439c-a284-c65f790aa2b9
+- !<ScriptComponent/8560a7e2-59ab-40ed-a999-d40529b73093>
+  PrefabRemaps:
+    []
+  Name: ChiselTutorialCardUI
+  Enabled: true
+  ScriptAsset: !<reference> 132bf5d7-be85-4146-9081-d605a9ca101a
+  ScriptInputsDefault:
+    panelColor: true
+    titleColor: true
+    textColor: true
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      widthCm: !<float> 30.000000
+      heightCm: !<float> 11.000000
+      followOffsetCm: 1.500000
+      titleTextSize: !<float> 34.000000
+      bodyTextSize: !<float> 28.000000
+      buttonTextSize: !<float> 24.000000
+      panelColor: !<Vec4> {x: 0.620000, y: 0.740000, z: 0.880000, w: 0.650000}
+      titleColor: !<Vec4> {x: 1.000000, y: 0.860000, z: 0.550000, w: 1.000000}
+      textColor: !<Vec4> {x: 1.000000, y: 0.990000, z: 0.950000, w: 1.000000}
+  ScriptTypes:
+    "":
+      {}
 - !<ScriptComponent/8a0362c4-a0df-4850-baf4-ee88647df622>
   PrefabRemaps:
     []
@@ -635,6 +717,9 @@
     messageWrongTemplate: true
     messageWrongSingular: true
     messageSolved: true
+    messageStepDone: true
+    messageTutorialCheckEarly: true
+    tutorialStepDelaySec: true
     noSurfaceAfterSec: true
   ScriptTypesDefault:
     {}
@@ -649,6 +734,8 @@
       toolbar: !<MappingBased.AssignableType_5> a734655d-b0eb-447f-a9fd-64cf844e8053
       toast: !<MappingBased.AssignableType_6> ae03550c-8a65-41f3-bf31-3dd13d48608b
       startHint: !<MappingBased.AssignableType_7> d13ae90b-dcb2-4a32-b93e-d950c7de829f
+      tutorialCard: !<MappingBased.AssignableType_8> 8560a7e2-59ab-40ed-a999-d40529b73093
+      tutorialStatue: !<MappingBased.AssignableType_9> 5f3c9ac5-0490-4572-8746-c3792a0a9d83
       summonDistanceCm: !<float> 65.000000
       summonDropCm: !<float> 6.000000
       summonSeconds: 0.600000
@@ -656,6 +743,9 @@
       messageWrongTemplate: "{n} cubes are wrong"
       messageWrongSingular: 1 cube is wrong
       messageSolved: Solved!
+      messageStepDone: Nice!
+      messageTutorialCheckEarly: Follow the card above the block
+      tutorialStepDelaySec: 1.100000
       noSurfaceAfterSec: !<float> 30.000000
       messageNoSurface: No surface found. Look at a table
   ScriptTypes:
@@ -841,6 +931,37 @@
     []
   Components:
     - !<own> 2b7a2e59-146b-4a3d-be0f-8138b4724e13
+- !<SceneObject/c0e37a09-a4e9-4275-924d-a64c4d5cdbcb>
+  PrefabRemaps:
+    []
+  Name: ChiselTutorialCard
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 16.000000, z: -63.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 8560a7e2-59ab-40ed-a999-d40529b73093
+- !<ScriptComponent/cb9e7a75-3b61-439c-a284-c65f790aa2b9>
+  PrefabRemaps:
+    []
+  Name: MessagingBridge
+  Enabled: true
+  ScriptAsset: !<reference> 9aa407db-2872-4afc-a162-cf7faf2a0f29
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      {}
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/d12938c9-ba74-4462-866b-2af2fe6e677b>
   PrefabRemaps:
     []
@@ -992,19 +1113,3 @@
     []
   Components:
     - !<own> 780f5f97-20db-4007-9473-2430072017d4
-- !<ScriptComponent/fd7b3a9e-c5dc-499e-a039-81d551258d72>
-  PrefabRemaps:
-    []
-  Name: MessagingBridge
-  Enabled: true
-  ScriptAsset: !<reference> 9aa407db-2872-4afc-a162-cf7faf2a0f29
-  ScriptInputsDefault:
-    {}
-  ScriptTypesDefault:
-    {}
-  ScriptInputs:
-    "":
-      {}
-  ScriptTypes:
-    "":
-      {}

@@ -1,0 +1,89 @@
+- !<AssetImportMetadata/d3adab7b-3412-41d7-8b5d-d95e4252cef2>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> dca7024a-0b34-4c92-8f0e-dc08343d66ad
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> dca7024a-0b34-4c92-8f0e-dc08343d66ad
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 29ce49d7-262a-4bda-a7d7-ad55802f99a8
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/29ce49d7-262a-4bda-a7d7-ad55802f99a8>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 32f15475-0468-499f-9e43-0868c530d210
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    arrowColor: false
+    arrowCubeCm: false
+    labelPanelColor: false
+    labelText: false
+    labelTextColor: false
+    labelTextSize: false
+    minPinchColliderCm: false
+    silhouetteColor: false
+    silhouetteMaterial: false
+    solvedMaterial: false
+    spawnDropCm: false
+    spawnForwardCm: false
+    spawnRightCm: false
+    statueCubeMaxCm: false
+    statueFootprintCm: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - silhouetteMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      solvedMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      silhouetteColor: !<Vec4> {x: 0.820000, y: 0.840000, z: 0.880000, w: 0.600000}
+      arrowColor: !<Vec4> {x: 1.000000, y: 0.800000, z: 0.450000, w: 1.000000}
+      labelText: Tutorial
+      labelTextSize: !<float> 60.000000
+      labelPanelColor: !<Vec4> {x: 1.000000, y: 0.800000, z: 0.450000, w: 0.550000}
+      labelTextColor: !<Vec4> {x: 1.000000, y: 0.990000, z: 0.950000, w: 1.000000}
+      statueCubeMaxCm: !<float> 5.000000
+      statueFootprintCm: !<float> 16.000000
+      minPinchColliderCm: !<float> 14.000000
+      spawnForwardCm: !<float> 85.000000
+      spawnRightCm: !<float> 32.000000
+      spawnDropCm: !<float> 22.000000
+      arrowCubeCm: 1.300000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - // @input Asset.Material silhouetteMaterial
+    - // @input Asset.Material solvedMaterial
+    - '// @input vec4 silhouetteColor = {0.82,0.84,0.88,0.6} {"widget":"color"}'
+    - '// @input vec4 arrowColor = {1,0.8,0.45,1} {"widget":"color"}'
+    - '// @input string labelText = "Tutorial"'
+    - '// @input float labelTextSize = 60 {"hint":"Label text size (font units, not cm)"}'
+    - '// @input vec4 labelPanelColor = {1,0.8,0.45,0.55} {"widget":"color"}'
+    - '// @input vec4 labelTextColor = {1,0.99,0.95,1} {"widget":"color"}'
+    - // @input float statueCubeMaxCm = 5
+    - // @input float statueFootprintCm = 12
+    - // @input float minPinchColliderCm = 14
+    - '// @input float spawnForwardCm = 110 {"hint":"Spawn point relative to the user at Lens start: forward, right and down (cm)"}'
+    - // @input float spawnRightCm = 22
+    - // @input float spawnDropCm = 24
+    - '// @input float arrowCubeCm = 1 {"hint":"Arrow cube size (cm)"}'

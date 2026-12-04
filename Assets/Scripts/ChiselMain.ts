@@ -114,7 +114,6 @@ export class ChiselMain extends BaseScriptComponent {
     this.blockController.onCubeActed.add((e: CubeActEvent) => {
       this.actOnCube(e.x, e.y, e.z);
     });
-    this.blockController.onLanded.add(() => this.onBlockLanded());
 
     this.blockController.setVisible(false);
     this.toolbar.setMode(this.state.mode);
@@ -162,13 +161,11 @@ export class ChiselMain extends BaseScriptComponent {
     }
     const def: PuzzleDef = PUZZLES[i];
     this.state.select(i);
-    this.state.physicsOn = false;
     const cubes = this.state.activeCubes() as Uint8Array;
 
     this.blockController.load(def, cubes);
     this.blockController.setMode(this.state.mode);
     this.blockController.setWrongSet(null);
-    this.blockController.setPhysics(false);
 
     const pose = this.blockPose(def);
     const from = this.silhouettes.getSilhouetteWorldPos(i);
@@ -199,18 +196,6 @@ export class ChiselMain extends BaseScriptComponent {
       this.audio.playModeClick();
     }
     chiselLog("mode_changed", { mode: m, prev: prev });
-  }
-
-  setPhysics(on: boolean): void {
-    if (!this.started || this.busy) {
-      return;
-    }
-    this.state.physicsOn = on;
-    if (this.state.activePuzzle >= 0) {
-      this.blockController.setPhysics(on);
-    }
-    this.audio.playModeClick();
-    chiselLog("physics_toggled", { on: on });
   }
 
   actOnCube(x: number, y: number, z: number): boolean {
@@ -260,18 +245,10 @@ export class ChiselMain extends BaseScriptComponent {
     return { wrong: n, solved: r.solved };
   }
 
-  private onBlockLanded(): void {
-    const p = this.blockController.getCenterWorld();
-    this.audio.playBlockLand();
-    chiselLog("block_landed", { x: p.x, y: p.y, z: p.z });
-  }
-
   private startSolve(): void {
     const i = this.state.activePuzzle;
     const def = this.state.activeDef() as PuzzleDef;
     this.busy = true;
-    this.state.physicsOn = false;
-    this.blockController.setPhysics(false);
     this.blockController.setInputEnabled(false);
     this.blockController.setMode("chisel"); // hides ghosts + disables manipulation
     this.toolbar.setEnabled(false);
@@ -362,7 +339,6 @@ export class ChiselMain extends BaseScriptComponent {
   getState(): {
     activePuzzle: number;
     mode: ChiselMode;
-    physics: boolean;
     wrongCount: number;
     wrongCubes: number[];
     presentCount: number;
@@ -389,7 +365,6 @@ export class ChiselMain extends BaseScriptComponent {
     return {
       activePuzzle: this.state ? this.state.activePuzzle : -1,
       mode: this.state ? this.state.mode : "chisel",
-      physics: this.state ? this.state.physicsOn : false,
       wrongCount: wrong.length,
       wrongCubes: wrong,
       presentCount: counts.present,
@@ -421,8 +396,6 @@ export class ChiselMain extends BaseScriptComponent {
   private setColliderDebugAll(obj: SceneObject, enable: boolean): void {
     const c = obj.getComponent("Physics.ColliderComponent") as ColliderComponent | null;
     if (c) c.debugDrawEnabled = enable;
-    const b = obj.getComponent("Physics.BodyComponent") as ColliderComponent | null;
-    if (b) b.debugDrawEnabled = enable;
     for (let i = 0; i < obj.getChildrenCount(); i++) {
       this.setColliderDebugAll(obj.getChild(i), enable);
     }

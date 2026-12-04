@@ -52,7 +52,7 @@ export class ChiselShowBlockScenario extends Scenario {
     // Observation: first collider a camera ray meets on its way to each toolbar button.
     const probe = Physics.createGlobalProbe()
     const out: string[] = []
-    for (const id of ["chisel", "mark", "restore", "move", "physics", "check"]) {
+    for (const id of ["chisel", "mark", "restore", "move", "check"]) {
       const b = findSceneObjectByName("Button_" + id).getTransform().getWorldPosition()
       const hits = probe.rayCastAllSync(camPos(), b)
       out.push(`${id}:${hits.length > 0 ? hits[0].collider.getSceneObject().name : "none"}`)

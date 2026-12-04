@@ -2,7 +2,7 @@
 // Owns: the UpdateEvent-driven solve state machine (rise -> numbers_hidden -> upright -> merge -> fly),
 //       easing, and the throttled merge-colour rebuild cadence.
 // @inputs: riseSeconds, uprightSeconds, mergeSeconds, flySeconds, mergeRebuildInterval (all number).
-// Must NOT: touch physics (caller guarantees it is off), read/write puzzle state, call into any
+// Must NOT: read/write puzzle state, call into any
 //           sibling from onAwake, or move anything but the block root passed to play().
 
 import { ChiselBlockController } from "./ChiselBlockController";

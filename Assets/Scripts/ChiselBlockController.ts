@@ -1,13 +1,13 @@
 // ChiselBlockController.ts — the active puzzle block (Chisel, 3D nonogram).
-// Size reason: one owner for block transform, picking, physics and manipulation keeps IK event state in one place.
+// Size reason: one owner for block transform, picking and manipulation keeps IK event state in one place.
 // Owns: the block root "ChiselBlock" — its RenderMeshVisual children ("ChiselBlockVisual" opaque
-//   atlas block, "ChiselGhosts" alpha ghosts of chiselled cubes), the root BodyComponent (box),
+//   atlas block, "ChiselGhosts" alpha ghosts of chiselled cubes), the root ColliderComponent (box),
 //   Interactable + InteractableManipulation, voxel hover/pick from the interactor ray, the
-//   summon tween, physics drop on/off + landing detection, and pose/extent queries.
+//   summon tween, and pose/extent queries.
 // @inputs: atlasMaterial, ghostMaterial, baseBlockWidthCm, minCubeCm, unsolvedColor, markedColor,
 //   wrongColor, hoverColor, ghostColor, ghostHoverColor, debugColliders.
 // Must NOT: mutate cube states (ChiselState owns the Uint8Array; we only keep its reference and
-//   emit onCubeActed), call sibling components in onAwake, or log "block_landed" (Main does).
+//   emit onCubeActed), or call sibling components in onAwake.
 
 import { Interactable } from "InteractionKit.lspkg/Components/Interaction/Interactable/Interactable";
 import { InteractableManipulation } from "InteractionKit.lspkg/Components/Interaction/InteractableManipulation/InteractableManipulation";
@@ -44,15 +44,13 @@ export class ChiselBlockController extends BaseScriptComponent {
   // ------------------------------------------------------------ events
   private cubeActedEvent: Event<CubeActEvent> = new Event<CubeActEvent>();
   public onCubeActed: PublicApi<CubeActEvent> = this.cubeActedEvent.publicApi();
-  private landedEvent: Event<void> = new Event<void>();
-  public onLanded: PublicApi<void> = this.landedEvent.publicApi();
 
   // ------------------------------------------------------------ own components
   private blockObj: SceneObject;
   private ghostObj: SceneObject;
   private blockVisual: RenderMeshVisual;
   private ghostVisual: RenderMeshVisual;
-  private body: BodyComponent;
+  private body: ColliderComponent;
   private interactable: Interactable;
   private manipulation: InteractableManipulation;
 
@@ -69,8 +67,6 @@ export class ChiselBlockController extends BaseScriptComponent {
   private solutionColorT = 0;
   private visible = false;
   private inputEnabled = true;
-  private physicsOn = false;
-  private landed = true;
   private manipulating = false;
 
   private summoning = false;
@@ -96,12 +92,10 @@ export class ChiselBlockController extends BaseScriptComponent {
     if (this.ghostMaterial) this.ghostVisual.mainMaterial = this.ghostMaterial;
     this.ghostObj.enabled = false;
 
-    this.body = root.createComponent("Physics.BodyComponent") as BodyComponent;
+    this.body = root.createComponent("Physics.ColliderComponent") as ColliderComponent;
     const box = Shape.createBoxShape();
     box.size = new vec3(this.baseBlockWidthCm, this.baseBlockWidthCm, this.baseBlockWidthCm);
     this.body.shape = box;
-    this.body.dynamic = false;
-    this.body.mass = 1;
     this.body.debugDrawEnabled = this.debugColliders;
 
     this.interactable = root.createComponent(Interactable.getTypeName()) as Interactable;
@@ -123,21 +117,9 @@ export class ChiselBlockController extends BaseScriptComponent {
 
     this.manipulation.onManipulationStart.add(() => {
       this.manipulating = true;
-      if (this.physicsOn) this.body.dynamic = false;
     });
     this.manipulation.onManipulationEnd.add(() => {
       this.manipulating = false;
-      if (this.physicsOn) {
-        this.body.dynamic = true;
-        this.zeroVelocity();
-        this.landed = false;
-      }
-    });
-
-    this.body.onCollisionEnter.add(() => {
-      if (!this.physicsOn || this.landed || this.summoning || this.manipulating) return;
-      this.landed = true;
-      this.landedEvent.invoke();
     });
   }
 
@@ -258,10 +240,6 @@ export class ChiselBlockController extends BaseScriptComponent {
     this.manipulation.enabled = on && this.mode === "move" && !this.summoning;
   }
 
-  private zeroVelocity(): void {
-    this.body.velocity = vec3.zero();
-    this.body.angularVelocity = vec3.zero();
-  }
 
   // ------------------------------------------------------------ public API
   load(def: PuzzleDef, cubes: Uint8Array): void {
@@ -312,11 +290,9 @@ export class ChiselBlockController extends BaseScriptComponent {
     const tr = this.getTransform();
     tr.setWorldPosition(pos);
     tr.setWorldRotation(rot);
-    if (this.body.dynamic) this.zeroVelocity();
   }
 
   summon(fromPos: vec3, toPos: vec3, toRot: quat, seconds: number): void {
-    this.setPhysics(false);
     this.summonFrom = fromPos;
     this.summonTo = toPos;
     this.summonDur = Math.max(0, seconds);
@@ -347,23 +323,6 @@ export class ChiselBlockController extends BaseScriptComponent {
     this.inputEnabled = v;
     if (!v && this.hoverIndex !== -1) this.setHover(-1);
     this.applyInputState();
-  }
-
-  setPhysics(on: boolean): void {
-    this.physicsOn = on;
-    if (on) {
-      this.body.dynamic = true;
-      this.zeroVelocity();
-      this.landed = false;
-    } else {
-      if (this.body.dynamic) this.zeroVelocity();
-      this.body.dynamic = false;
-      this.landed = true;
-    }
-  }
-
-  isPhysicsOn(): boolean {
-    return this.physicsOn;
   }
 
   resetScale(): void {

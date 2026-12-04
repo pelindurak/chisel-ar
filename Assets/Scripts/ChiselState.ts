@@ -1,6 +1,6 @@
 // ChiselState.ts — pure game state for Chisel (3D nonogram).
 // Owns: per-puzzle cube state arrays (CUBE_PRESENT / CUBE_CHISELLED / CUBE_MARKED),
-// active puzzle index, current tool mode, physics toggle, per-puzzle solved flags,
+// active puzzle index, current tool mode, per-puzzle solved flags,
 // the wrong-set from the last check(), and the applySolution test hook.
 // Must NOT: touch the scene, create components, log, or hold references to any
 // ScriptComponent. Plain class; every method is safe when activePuzzle === -1.
@@ -15,7 +15,6 @@ export class ChiselState {
   defs: PuzzleDef[];
   activePuzzle: number = -1;
   mode: ChiselMode = "chisel";
-  physicsOn: boolean = false;
   solved: boolean[];
   wrongSet: Set<number> = new Set<number>();
 

@@ -36,7 +36,6 @@
     labelTextSize: false
     panelColor: false
     panelPaddingCm: false
-    physicsOnColor: false
     toolbarButtonCm: false
     towardCameraCm: false
   ScriptTypesHidden:
@@ -54,7 +53,6 @@
       followOffsetCm: 5.500000
       towardCameraCm: !<float> 5.000000
       activeColor: !<Vec4> {x: 0.450000, y: 1.000000, z: 0.780000, w: 1.000000}
-      physicsOnColor: !<Vec4> {x: 1.000000, y: 0.850000, z: 0.450000, w: 1.000000}
       panelColor: !<Vec4> {x: 0.620000, y: 0.740000, z: 0.880000, w: 0.380000}
       labelTextSize: !<float> 22.000000
       iconSizeCm: 1.900000
@@ -68,7 +66,6 @@
     - '// @input float followOffsetCm = 5.5 {"hint":"Vertical gap between block bottom and toolbar centre, added to the block half extent (cm)"}'
     - '// @input float towardCameraCm = 5 {"hint":"Horizontal offset toward the camera from the block centre (cm)"}'
     - '// @input vec4 activeColor = {0.45,1,0.78,1} {"hint":"Ring colour marking the current mode", "widget":"color"}'
-    - '// @input vec4 physicsOnColor = {1,0.85,0.45,1} {"hint":"Ring colour marking Physics ON", "widget":"color"}'
     - '// @input vec4 panelColor = {0.62,0.74,0.88,0.38} {"hint":"Translucent panel backing colour (keep it light: dark renders transparent on Specs)", "widget":"color"}'
     - '// @input float labelTextSize = 22 {"hint":"Label text size (font units, not cm)"}'
     - '// @input float iconSizeCm = 1.9 {"hint":"Icon size (cm)"}'

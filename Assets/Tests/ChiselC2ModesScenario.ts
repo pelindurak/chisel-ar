@@ -74,23 +74,39 @@ export class ChiselC2ModesScenario extends Scenario {
     expect(main.getState().chiselledCount).toBe(c0)
     log("C2 restore pinch on ghost restored cube (1,1,2)")
 
-    // Move/Rotate: grab and turn the block
+    // Move/Rotate: pinch and twist the hand -> the block turns by the twist around its own centre
     await pressButton(ix, "move")
     expect(main.getState().manipulationEnabled).toBe(true)
     const tr = main.blockController.getTransform()
     const r0 = tr.getWorldRotation()
     const p0 = tr.getWorldPosition()
-    await ix.grabTwist(blockInteractable(), 60)
+    await ix.grabRoll(blockInteractable(), 60)
     await sleep(300)
     const turned = angleDeg(r0, tr.getWorldRotation())
-    log(`C2 move: rotated ${turned.toFixed(1)} deg, pos ${fmt(p0)} -> ${fmt(tr.getWorldPosition())}`)
-    expect(turned).toBeGreaterThan(20)
-    // far-field grab moves it too
+    const drift = tr.getWorldPosition().sub(p0).length
+    log(`C2 move: twist rotated ${turned.toFixed(1)} deg, centre drift ${drift.toFixed(2)} cm`)
+    expect(turned).toBeGreaterThan(50)
+    expect(turned).toBeLessThan(70)
+    expect(drift).toBeLessThan(1.5)
+    // pinch and move (no twist) translates without turning
     const p1 = tr.getWorldPosition()
+    const r1 = tr.getWorldRotation()
     await ix.grabMove(blockInteractable(), new vec3(10, 0, 0))
     await sleep(300)
     const moved = tr.getWorldPosition().sub(p1).length
-    log(`C2 move: translated ${moved.toFixed(1)} cm`)
+    const turnedOnMove = angleDeg(r1, tr.getWorldRotation())
+    log(`C2 move: translated ${moved.toFixed(1)} cm, turned ${turnedOnMove.toFixed(1)} deg`)
     expect(moved).toBeGreaterThan(3)
+    expect(turnedOnMove).toBeLessThan(2)
+    // move and twist together
+    const p2 = tr.getWorldPosition()
+    const r2 = tr.getWorldRotation()
+    await ix.grabRoll(blockInteractable(), 45, new vec3(-10, 0, 0))
+    await sleep(300)
+    const moved2 = tr.getWorldPosition().sub(p2).length
+    const turned2 = angleDeg(r2, tr.getWorldRotation())
+    log(`C2 move+twist: translated ${moved2.toFixed(1)} cm, rotated ${turned2.toFixed(1)} deg`)
+    expect(moved2).toBeGreaterThan(3)
+    expect(turned2).toBeGreaterThan(35)
   }
 }

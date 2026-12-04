@@ -88,6 +88,57 @@ export class ChiselLeafInteractor extends DefaultLeafInteractor {
   }
 
   /**
+   * Far-field pinch on `target`, then roll the hand (its reported orientation) about the pointing
+   * direction by `rollDeg` like a wrist twist, while optionally dragging by `delta`; then release.
+   */
+  async grabRoll(
+    target: Interactable,
+    rollDeg: number,
+    delta: vec3 = vec3.zero(),
+    frames: number = 40,
+    holdFrames: number = 20,
+  ): Promise<void> {
+    this.aim = target.getTransform().getWorldPosition()
+    this.aimFrom = null
+    const sik = this.sikInteractor as any
+    Object.defineProperty(sik, "maxRaycastDistance", {get: () => 500, configurable: true})
+    const dir = this.aim.sub(this.cam.getWorldPosition()).normalize()
+    const base: quat = sik.orientation ?? quat.lookAt(dir, vec3.up())
+    let roll = quat.quatIdentity()
+    Object.defineProperty(sik, "orientation", {get: () => roll.multiply(base), configurable: true})
+    try {
+      await this.enterHover(target)
+      await nextFrame()
+      await nextFrame()
+      this.setTriggerType(InteractorTriggerType.Select)
+      await nextFrame()
+      await nextFrame()
+      const s0 = this.startPoint
+      const e0 = this.endPoint
+      for (let i = 1; i <= frames; i++) {
+        roll = quat.angleAxis(((rollDeg * Math.PI) / 180) * (i / frames), dir)
+        const d = delta.uniformScale(i / frames)
+        this.startPoint = s0.add(d)
+        this.endPoint = e0.add(d)
+        await nextFrame()
+      }
+      for (let i = 0; i < holdFrames; i++) {
+        await nextFrame()
+      }
+      this.setTriggerType(InteractorTriggerType.None)
+      await nextFrame()
+      await nextFrame()
+      await this.exitHover()
+    } finally {
+      this.setTriggerType(InteractorTriggerType.None)
+      delete sik.maxRaycastDistance
+      delete sik.orientation
+      this.aim = null
+      this.resetStartEndPoint()
+    }
+  }
+
+  /**
    * Near-field pinch on the centre of `target` and turn the pinch about world Y by `yawDeg`
    * (the ray tip stays on the object centre, the ray origin orbits it), then release.
    */

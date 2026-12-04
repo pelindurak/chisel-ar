@@ -84,6 +84,7 @@ tempAssetGen/     scripts that generated the sounds/music (delete before going p
 
 ### Start hint
 One card at (0,-8,-80) with two lines: "Look around to find the grey statues" / "Pinch a grey statue to start solving". Text size 80 on a 36 × 9 cm card, toolbar blue at 0.65 opacity. Shown until a puzzle is picked, and again after a solve.
+If no statue is placed within 30 s (`ChiselMain.noSurfaceAfterSec`), the first line becomes "No surface found. Look at a table" (`messageNoSurface`) until the first statue is placed (log event `no_surface_hint`).
 
 ## Tests (LEAF)
 
@@ -140,6 +141,5 @@ To regenerate, from `devpost/puzzles/`:
    - text readability;
    - performance of the 10 × 10 × 10 block.
 3. **Pinching another statue while a puzzle is open switches puzzles** (progress is kept). Intended so far; confirm with the user if it matters.
-4. **If no surface is ever found,** statues stay hidden; after 20 s the floor counts. There's no message for "no surface found".
-5. **`tempAssetGen/`** holds the sound and music generator scripts. Ask the user before the repo goes public whether to keep it.
-6. **Saving progress between sessions, voice and two-hand gestures** are out of scope in the brief.
+4. **`tempAssetGen/`** holds the sound and music generator scripts. Ask the user before the repo goes public whether to keep it.
+5. **Saving progress between sessions, voice and two-hand gestures** are out of scope in the brief.

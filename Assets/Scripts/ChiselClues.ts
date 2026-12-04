@@ -34,7 +34,7 @@ function computeClues(def: PuzzleDef): PuzzleClues {
   const colors: [number, number, number][] = new Array(total);
   for (let i = 0; i < total; i++) {
     const ch = i < def.voxels.length ? def.voxels.charAt(i) : ".";
-    const filled = ch !== ".";
+    const filled = ch !== "." && ch !== "_"; // "_" = void (no cube)
     solution[i] = filled ? 1 : 0;
     const pal = filled && def.palette ? def.palette[ch] : undefined;
     colors[i] = pal ? [pal[0], pal[1], pal[2]] : [GREY[0], GREY[1], GREY[2]];

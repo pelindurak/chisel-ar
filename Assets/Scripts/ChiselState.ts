@@ -5,7 +5,7 @@
 // Must NOT: touch the scene, create components, log, or hold references to any
 // ScriptComponent. Plain class; every method is safe when activePuzzle === -1.
 
-import { ChiselMode, CUBE_PRESENT, CUBE_CHISELLED, CUBE_MARKED } from "./ChiselSceneContracts";
+import { ChiselMode, CUBE_PRESENT, CUBE_CHISELLED, CUBE_MARKED, CUBE_VOID } from "./ChiselSceneContracts";
 import { PuzzleDef } from "./ChiselPuzzleData";
 import { getClues } from "./ChiselClues";
 
@@ -45,7 +45,7 @@ export class ChiselState {
     this.getCubes(i);
   }
 
-  /** Cube states for puzzle i, lazily created all CUBE_PRESENT. Empty array for an invalid index. */
+  /** Cube states for puzzle i, lazily created CUBE_PRESENT (CUBE_VOID for '_' voxels). Empty array for an invalid index. */
   getCubes(i: number): Uint8Array {
     if (!this.validIndex(i)) {
       return new Uint8Array(0);
@@ -56,6 +56,10 @@ export class ChiselState {
       arr = new Uint8Array(n * n * n); // zero-filled == CUBE_PRESENT
       if (CUBE_PRESENT !== 0) {
         arr.fill(CUBE_PRESENT);
+      }
+      const vox = this.defs[i].voxels;
+      for (let k = 0; k < arr.length && k < vox.length; k++) {
+        if (vox.charAt(k) === "_") arr[k] = CUBE_VOID;
       }
       this.cubes[i] = arr;
     }
@@ -132,7 +136,7 @@ export class ChiselState {
     const wrong: number[] = [];
     for (let i = 0; i < cubes.length; i++) {
       const inShape = solution[i] === 1;
-      const chiselled = cubes[i] === CUBE_CHISELLED;
+      const chiselled = cubes[i] === CUBE_CHISELLED || cubes[i] === CUBE_VOID;
       if ((inShape && chiselled) || (!inShape && !chiselled)) {
         wrong.push(i);
       }
@@ -155,11 +159,11 @@ export class ChiselState {
     }
     const solution = getClues(def).solution;
     for (let i = 0; i < cubes.length; i++) {
-      cubes[i] = solution[i] === 1 ? CUBE_PRESENT : CUBE_CHISELLED;
+      if (cubes[i] !== CUBE_VOID) cubes[i] = solution[i] === 1 ? CUBE_PRESENT : CUBE_CHISELLED;
     }
     let remaining = Math.max(0, Math.floor(leaveWrong || 0));
     for (let i = 0; i < cubes.length && remaining > 0; i++) {
-      if (solution[i] !== 1) {
+      if (solution[i] !== 1 && cubes[i] !== CUBE_VOID) {
         cubes[i] = CUBE_PRESENT;
         remaining--;
       }
@@ -180,6 +184,9 @@ export class ChiselState {
     }
     for (let i = 0; i < cubes.length; i++) {
       const s = cubes[i];
+      if (s === CUBE_VOID) {
+        continue;
+      }
       if (s === CUBE_CHISELLED) {
         out.chiselled++;
       } else if (s === CUBE_MARKED) {
@@ -189,6 +196,18 @@ export class ChiselState {
       }
     }
     return out;
+  }
+
+  /** Drops puzzle i's progress: its cubes start fresh next time, and its solved flag is cleared. */
+  resetPuzzle(i: number): void {
+    if (!this.validIndex(i)) {
+      return;
+    }
+    this.cubes[i] = null;
+    this.solved[i] = false;
+    if (i === this.activePuzzle) {
+      this.wrongSet = new Set<number>();
+    }
   }
 
   clearActive(): void {

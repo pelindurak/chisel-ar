@@ -9,7 +9,7 @@
 // index = x + y*size + z*size*size; y up; +Z is the front (toward the viewer).
 // Vertex layout: position(3), normal(3), texture0(2), color(4). Triangles, UInt16 indices.
 
-import { PuzzleClues, BlockMeshOpts, CUBE_CHISELLED, CUBE_MARKED, TILE_FLAT, tileUV, chiselLog } from "./ChiselSceneContracts";
+import { PuzzleClues, BlockMeshOpts, CUBE_CHISELLED, CUBE_MARKED, CUBE_VOID, TILE_FLAT, tileUV, chiselLog } from "./ChiselSceneContracts";
 import { PuzzleDef } from "./ChiselPuzzleData";
 
 const FLOATS_PER_VERT = 12;
@@ -152,12 +152,13 @@ export function buildBlockMesh(def: PuzzleDef, cubes: Uint8Array, clues: PuzzleC
       for (let x = 0; x < size; x++) {
         const index = x + y * size + z * size * size;
         const state = cubes[index];
-        if (state === CUBE_CHISELLED) continue;
+        if (state === CUBE_CHISELLED || state === CUBE_VOID) continue;
 
         let c: vec4;
         if (opts.wrongSet && opts.wrongSet.has(index)) c = opts.wrongColor;
         else if (index === opts.hoverIndex) c = opts.hoverColor;
         else if (state === CUBE_MARKED) c = opts.markedColor;
+        else if (opts.highlightSet && opts.highlightColor && opts.highlightSet.has(index)) c = opts.highlightColor;
         else c = opts.baseColor;
 
         let r = c.x;
@@ -182,7 +183,10 @@ export function buildBlockMesh(def: PuzzleDef, cubes: Uint8Array, clues: PuzzleC
           const ny = y + f.dy;
           const nz = z + f.dz;
           const outside = nx < 0 || ny < 0 || nz < 0 || nx >= size || ny >= size || nz >= size;
-          if (!outside && cubes[nx + ny * size + nz * size * size] !== CUBE_CHISELLED) continue;
+          if (!outside) {
+            const ns = cubes[nx + ny * size + nz * size * size];
+            if (ns !== CUBE_CHISELLED && ns !== CUBE_VOID) continue;
+          }
           const tile = opts.fixedTile >= 0 ? opts.fixedTile : faceTile(f, x, y, z, size, clues);
           batch.addFace(cx, cy, cz, h, f, tile, r * f.shade, g * f.shade, b * f.shade, a);
         }

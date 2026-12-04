@@ -11,6 +11,8 @@ export const CHISEL_MODES: ChiselMode[] = ["chisel", "mark", "restore", "move"];
 export const CUBE_PRESENT = 0;
 export const CUBE_CHISELLED = 1;
 export const CUBE_MARKED = 2;
+/** No cube at all (voxel '_' in tutorial rows / slabs): never drawn, picked, ghosted or checked. */
+export const CUBE_VOID = 3;
 
 export const LOG_TAG = "[Chisel]";
 /** Structured log: prints `[Chisel] {"event":..., ...data}`. */
@@ -102,6 +104,9 @@ export interface BlockMeshOpts {
   hoverIndex: number;
   /** Voxel indices highlighted as wrong after Check, or null. */
   wrongSet: Set<number> | null;
+  /** Voxel indices that glow to show the tutorial's target cubes, or null. */
+  highlightSet?: Set<number> | null;
+  highlightColor?: vec4;
   /** 0 = state colours, 1 = solution palette colours (lerped per vertex). */
   solutionColorT: number;
 }

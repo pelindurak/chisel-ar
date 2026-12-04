@@ -17,6 +17,7 @@ import Event, { PublicApi } from "InteractionKit.lspkg/Utils/Event";
 import {
   ChiselMode,
   CUBE_CHISELLED,
+  CUBE_VOID,
   BlockMeshOpts,
   CubeActEvent,
   PuzzleClues,
@@ -40,6 +41,7 @@ export class ChiselBlockController extends BaseScriptComponent {
   @input @widget(new ColorWidget()) hoverColor: vec4 = new vec4(1.0, 0.97, 0.7, 1);
   @input @widget(new ColorWidget()) ghostColor: vec4 = new vec4(0.7, 0.85, 1.0, 0.28);
   @input @widget(new ColorWidget()) ghostHoverColor: vec4 = new vec4(0.85, 0.95, 1.0, 0.6);
+  @input @widget(new ColorWidget()) @hint("Glow on the cubes a tutorial step points at") highlightColor: vec4 = new vec4(1.0, 0.8, 0.45, 1);
   @input debugColliders: boolean = false;
 
   // ------------------------------------------------------------ events
@@ -63,6 +65,7 @@ export class ChiselBlockController extends BaseScriptComponent {
   private mode: ChiselMode = "chisel";
   private hoverIndex = -1;
   private wrongSet: Set<number> | null = null;
+  private highlightSet: Set<number> | null = null;
   private fixedTile = -1;
   private solutionColorT = 0;
   private visible = false;
@@ -158,7 +161,7 @@ export class ChiselBlockController extends BaseScriptComponent {
     const cubes = this.cubes;
     const restore = this.mode === "restore";
     const hit = pickVoxel(ray.origin, ray.dir, this.size, (i: number) =>
-      restore ? cubes[i] === CUBE_CHISELLED : cubes[i] !== CUBE_CHISELLED
+      restore ? cubes[i] === CUBE_CHISELLED : cubes[i] !== CUBE_CHISELLED && cubes[i] !== CUBE_VOID
     );
     return hit ? { x: hit.x, y: hit.y, z: hit.z, index: hit.index } : null;
   }
@@ -268,6 +271,8 @@ export class ChiselBlockController extends BaseScriptComponent {
       hoverColor: this.hoverColor,
       hoverIndex: this.mode === "restore" || this.mode === "move" ? -1 : this.hoverIndex,
       wrongSet: this.wrongSet,
+      highlightSet: this.fixedTile === -1 ? this.highlightSet : null,
+      highlightColor: this.highlightColor,
       solutionColorT: this.solutionColorT,
     };
     const mesh = buildBlockMesh(this.def, this.cubes, this.clues, opts);
@@ -322,6 +327,7 @@ export class ChiselBlockController extends BaseScriptComponent {
     this.solutionColorT = 0;
     this.hoverIndex = -1;
     this.wrongSet = null;
+    this.highlightSet = null;
     this.visible = true;
     this.applyVisibility();
     this.refresh();
@@ -342,6 +348,12 @@ export class ChiselBlockController extends BaseScriptComponent {
 
   setWrongSet(set: Set<number> | null): void {
     this.wrongSet = set;
+    this.refresh();
+  }
+
+  /** Cubes that glow (tutorial targets), or null for none. */
+  setHighlight(set: Set<number> | null): void {
+    this.highlightSet = set;
     this.refresh();
   }
 

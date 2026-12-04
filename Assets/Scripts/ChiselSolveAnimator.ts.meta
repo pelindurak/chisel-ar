@@ -55,5 +55,5 @@
     - '// @input float riseSeconds = 1 {"hint":"Seconds to rise from the current pose to the hover position"}'
     - '// @input float uprightSeconds = 1.4 {"hint":"Seconds to rotate to the upright orientation"}'
     - '// @input float mergeSeconds = 1 {"hint":"Seconds to blend face colours into the solution palette"}'
-    - '// @input float flySeconds = 1.6 {"hint":"Seconds to fly to the statue slot"}'
+    - '// @input float flySeconds = 1.6 {"hint":"Seconds to fly to the statue"}'
     - '// @input float mergeRebuildInterval = 0.08 {"hint":"Minimum seconds between mesh rebuilds during the merge phase"}'

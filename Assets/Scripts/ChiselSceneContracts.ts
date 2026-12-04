@@ -1,5 +1,5 @@
 // ChiselSceneContracts.ts — shared type surface for Chisel (3D nonogram).
-// Owns: modes, cube states, atlas tile helpers, slot/furniture layout constants,
+// Owns: modes, cube states, atlas tile helpers,
 // shared interfaces (PuzzleClues, PickResult, BlockMeshOpts, StatuePose, SolveTargets),
 // pure pose math and the [Chisel] structured logger.
 // Must NOT: import any component, touch the scene, or hold runtime state.
@@ -139,53 +139,6 @@ export function statueCubeCmFor(size: number, maxCm: number = 5, footprintCm: nu
   return Math.min(maxCm, footprintCm / size);
 }
 
-// ---------------------------------------------------------------- layout (WORLD cm, eye at origin, floor y=-180 = the Sunlit Room preview floor)
-export const FLOOR_Y = -180;
-
-export interface FurnitureSpec {
-  name: string;
-  kind: "shelf" | "dining" | "coffee";
-  /** World position of the base centre (grounded, min-Y at floor). */
-  x: number;
-  y: number;
-  z: number;
-  yawDeg: number;
-  sizeX: number;
-  sizeY: number;
-  sizeZ: number;
-}
-
-export const FURNITURE: FurnitureSpec[] = [
-  // Placed on free floor in the Sunlit Room preview (walls at x -275 / +210, z +24 / -500; sofa in front of
-  // the start point, round coffee table at (0,-300), TV sideboard on the back wall, rattan chair by the window).
-  // Shelf A: left wall, just past the sofa. Shelf B: right wall, before the window.
-  // Dining table: open floor along the left wall, past shelf A. Coffee table: open floor by the window.
-  { name: "ChiselShelf_A", kind: "shelf", x: -255, y: FLOOR_Y, z: -155, yawDeg: 90, sizeX: 90, sizeY: 140, sizeZ: 35 },
-  { name: "ChiselShelf_B", kind: "shelf", x: 190, y: FLOOR_Y, z: -105, yawDeg: -90, sizeX: 90, sizeY: 140, sizeZ: 35 },
-  { name: "ChiselCoffeeTable", kind: "coffee", x: 165, y: FLOOR_Y, z: -262, yawDeg: 90, sizeX: 100, sizeY: 42, sizeZ: 55 },
-  { name: "ChiselDiningTable", kind: "dining", x: -218, y: FLOOR_Y, z: -292, yawDeg: 90, sizeX: 140, sizeY: 75, sizeZ: 90 },
-];
-
-/** Shelf board top heights in shelf-local cm (boards 2 cm thick). */
-export const SHELF_BOARD_TOPS = [46, 92, 138];
-export const SHELF_BOARD_THICK_CM = 2;
-export const TABLE_TOP_THICK_CM = 4;
-
-/** Slot surface points (WORLD cm): statue base sits at y; yawDeg turns the statue's +Z front toward the room centre. */
-export const SLOTS: { x: number; y: number; z: number; yawDeg: number }[] = [
-  { x: -255, y: -42, z: -155, yawDeg: 90 }, // 0 house  - shelf A top
-  { x: -255, y: -88, z: -155, yawDeg: 90 }, // 1 apple  - shelf A middle
-  { x: 190, y: -42, z: -105, yawDeg: -90 }, // 2 mushroom - shelf B top
-  { x: 190, y: -88, z: -105, yawDeg: -90 }, // 3 duck   - shelf B middle
-  { x: 165, y: -138, z: -262, yawDeg: -32 }, // 4 cactus - coffee table
-  { x: -218, y: -105, z: -257, yawDeg: 40 }, // 5 cat    - dining table near end
-  { x: -218, y: -105, z: -327, yawDeg: 40 }, // 6 elephant - dining table far end
-];
-
-export function getSlotPose(slot: number): { pos: vec3; yawDeg: number } {
-  const s = SLOTS[Math.max(0, Math.min(SLOTS.length - 1, slot))];
-  return { pos: new vec3(s.x, s.y, s.z), yawDeg: s.yawDeg };
-}
 
 // ---------------------------------------------------------------- pose math
 export const DEG2RAD = Math.PI / 180;
@@ -237,7 +190,6 @@ export function cameraLookDir(cameraObject: SceneObject): vec3 {
 
 // ---------------------------------------------------------------- scene root names (authored by bootstrap)
 export const ROOT_MAIN = "ChiselMain";
-export const ROOT_FURNITURE = "Stand-in Furniture";
 export const ROOT_SILHOUETTES = "ChiselSilhouettes";
 export const ROOT_BLOCK = "ChiselBlock";
 export const ROOT_SOLVE = "ChiselSolveAnimator";

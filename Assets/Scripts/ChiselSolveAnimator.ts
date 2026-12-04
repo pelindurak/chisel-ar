@@ -32,7 +32,7 @@ export class ChiselSolveAnimator extends BaseScriptComponent {
   mergeSeconds: number = 1.0;
 
   @input
-  @hint("Seconds to fly to the statue slot")
+  @hint("Seconds to fly to the statue")
   flySeconds: number = 1.6;
 
   @input

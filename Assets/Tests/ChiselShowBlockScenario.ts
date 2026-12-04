@@ -8,7 +8,7 @@ import {ScenarioConfig} from "Leaf.lspkg/Scenarios/scenario/ScenarioConfig"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {sleep, waitUntil, findSceneObjectByName} from "Leaf.lspkg/Utils/common/Utils"
 import {PUZZLES} from "../Scripts/ChiselPuzzleData"
-import {CUBE_CHISELLED, CUBE_MARKED, CUBE_PRESENT, SLOTS} from "../Scripts/ChiselSceneContracts"
+import {CUBE_CHISELLED, CUBE_MARKED, CUBE_PRESENT} from "../Scripts/ChiselSceneContracts"
 import {ChiselLeafInteractor} from "./ChiselLeafInteractor"
 import {
   angleDeg,

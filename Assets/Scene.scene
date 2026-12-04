@@ -8,13 +8,12 @@
     - !<own> 73de59c7-b0d2-471f-9433-78f7fddfb28c
     - !<own> 60c3b473-0439-4756-8180-fb76f548497d
     - !<own> 3c29ca36-eddc-46d0-85b1-51a443faed56
-    - !<own> 25b929b4-c9cb-46d6-9d96-ccd520c1b6c1
     - !<own> 4db09888-58dc-4025-8b41-7307fd0ee830
     - !<own> bed94d9a-eaa7-40dc-a8f3-8e6b2e5f380e
     - !<own> 5c12598a-2d09-4f2a-9301-f938ab94e893
     - !<own> 7c92d3b1-e253-4b2e-9602-16e64419b299
     - !<own> f673014f-e5ae-486c-be0a-f9faf08ab7f9
-    - !<own> 07f67586-5eb5-4b08-9c21-eea850c3655a
+    - !<own> 628e34b1-a9e4-4e3e-bdd0-482877ec41a6
   layers: !<Layers/267ee9a7-aff2-4f9d-9a49-f71214747d03>
     userLayers:
       - id: 1
@@ -203,21 +202,6 @@
     - !<own> 37ec9035-3786-4530-ad1a-5bc654fcd329
   Components:
     []
-- !<SceneObject/07f67586-5eb5-4b08-9c21-eea850c3655a>
-  PrefabRemaps:
-    []
-  Name: LEAF Plugin Bridge
-  Enabled: true
-  Layers: 1
-  LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
-    HasSegmentScaleCompensation: false
-  Children:
-    []
-  Components:
-    - !<own> 6af0d0bc-6925-43d9-b5c1-f7b261bb04d8
 - !<SceneObject/08d44af5-e27f-4e87-a334-3137fea099d7>
   PrefabRemaps:
     []
@@ -252,21 +236,6 @@
   ScriptTypes:
     "":
       {}
-- !<SceneObject/25b929b4-c9cb-46d6-9d96-ccd520c1b6c1>
-  PrefabRemaps:
-    []
-  Name: Stand-in Furniture
-  Enabled: true
-  Layers: 1
-  LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: -160.000000, z: 0.000000}
-    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
-    HasSegmentScaleCompensation: false
-  Children:
-    []
-  Components:
-    - !<own> 5ff21771-1aed-4c95-a482-8059565b894e
 - !<ScriptComponent/2b7a2e59-146b-4a3d-be0f-8138b4724e13>
   PrefabRemaps:
     []
@@ -474,27 +443,6 @@
   ScriptTypes:
     "":
       {}
-- !<ScriptComponent/5ff21771-1aed-4c95-a482-8059565b894e>
-  PrefabRemaps:
-    []
-  Name: ChiselFurniture
-  Enabled: true
-  ScriptAsset: !<reference> cbd94029-db78-4afb-934a-f32679c6fe38
-  ScriptInputsDefault:
-    woodColor: true
-    cornerRadiusCm: true
-    debugColliders: true
-  ScriptTypesDefault:
-    {}
-  ScriptInputs:
-    "":
-      furnitureMaterial: !<reference.Material> b1f25a35-05ca-441e-b2c5-b1ca222f42a9
-      woodColor: !<Vec4> {x: 0.930000, y: 0.850000, z: 0.720000, w: 1.000000}
-      cornerRadiusCm: !<float> 2.000000
-      debugColliders: false
-  ScriptTypes:
-    "":
-      {}
 - !<SceneObject/60c3b473-0439-4756-8180-fb76f548497d>
   PrefabRemaps:
     []
@@ -510,22 +458,21 @@
     []
   Components:
     - !<own> ae03550c-8a65-41f3-bf31-3dd13d48608b
-- !<ScriptComponent/6af0d0bc-6925-43d9-b5c1-f7b261bb04d8>
+- !<SceneObject/628e34b1-a9e4-4e3e-bdd0-482877ec41a6>
   PrefabRemaps:
     []
-  Name: MessagingBridge
+  Name: LEAF Plugin Bridge
   Enabled: true
-  ScriptAsset: !<reference> 9aa407db-2872-4afc-a162-cf7faf2a0f29
-  ScriptInputsDefault:
-    {}
-  ScriptTypesDefault:
-    {}
-  ScriptInputs:
-    "":
-      {}
-  ScriptTypes:
-    "":
-      {}
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> fd7b3a9e-c5dc-499e-a039-81d551258d72
 - !<SceneObject/73de59c7-b0d2-471f-9433-78f7fddfb28c>
   PrefabRemaps:
     []
@@ -616,6 +563,10 @@
     silhouetteColor: true
     minPinchColliderCm: true
     debugColliders: true
+    minSpacingCm: true
+    relaxedSpacingCm: true
+    minAboveFloorCm: true
+    relaxAfterSec: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -627,6 +578,10 @@
       statueFootprintCm: !<float> 16.000000
       minPinchColliderCm: !<float> 12.000000
       debugColliders: false
+      minSpacingCm: !<float> 50.000000
+      relaxedSpacingCm: !<float> 30.000000
+      minAboveFloorCm: !<float> 25.000000
+      relaxAfterSec: !<float> 20.000000
   ScriptTypes:
     "":
       {}
@@ -766,7 +721,6 @@
     followOffsetCm: true
     towardCameraCm: true
     activeColor: true
-    physicsOnColor: true
     panelColor: true
     labelTextSize: true
     iconSizeCm: true
@@ -780,7 +734,6 @@
       followOffsetCm: 5.500000
       towardCameraCm: !<float> 5.000000
       activeColor: !<Vec4> {x: 0.450000, y: 1.000000, z: 0.780000, w: 1.000000}
-      physicsOnColor: !<Vec4> {x: 1.000000, y: 0.850000, z: 0.450000, w: 1.000000}
       panelColor: !<Vec4> {x: 0.620000, y: 0.740000, z: 0.880000, w: 0.380000}
       labelTextSize: !<float> 22.000000
       iconSizeCm: 1.900000
@@ -1039,3 +992,19 @@
     []
   Components:
     - !<own> 780f5f97-20db-4007-9473-2430072017d4
+- !<ScriptComponent/fd7b3a9e-c5dc-499e-a039-81d551258d72>
+  PrefabRemaps:
+    []
+  Name: MessagingBridge
+  Enabled: true
+  ScriptAsset: !<reference> 9aa407db-2872-4afc-a162-cf7faf2a0f29
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      {}
+  ScriptTypes:
+    "":
+      {}

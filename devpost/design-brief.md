@@ -64,7 +64,7 @@ Testing the puzzles (CLAD's job, before building them into the Lens):
 - Chisel mode: pinch a cube to pop it away.
 - Mark mode: pinch a cube to mark it as one to keep (pinch again to unmark (default)). Marked cubes look clearly different (default: a colour tint).
 - Restore mode: faint ghost cubes appear where cubes were chiselled (default); pinch a ghost to bring that cube back.
-- Move/Rotate mode: pinch and move the hand to move the block and bring it closer to see it bigger; twist the pinching hand to turn the block around its own centre. Let go and it stays hovering where it was left.
+- Move/Rotate mode: the block is held like a real object in the pinching fingers: it follows the hand's movement and rotation 1:1, and a twist turns it around the point where it is held. Bring it closer to see it bigger. Let go and it stays hovering where it was left.
 - Check button: tells the player whether the puzzle is finished, or says how many cubes are wrong, e.g. "2 cubes are wrong", and shows which cubes are wrong. Wrong cubes counted: chiselled cubes that belonged to the shape, and remaining cubes that should be gone (default).
 - Targets are big and highlight when aimed at.
 - Voice: none.
@@ -82,7 +82,7 @@ Testing the puzzles (CLAD's job, before building them into the Lens):
 ## Done criteria
 Each one can be checked in Lens Studio's preview.
 1. Pinching a grey silhouette on a real surface brings that puzzle's block in front of me.
-2. Pinching each mode button switches the mode and highlights it: in Chisel mode pinching a cube removes it, in Mark mode pinching a cube marks it, in Restore mode pinching a ghost cube brings it back, and in Move/Rotate mode I can grab the block to move it and twist my hand to turn it.
+2. Pinching each mode button switches the mode and highlights it: in Chisel mode pinching a cube removes it, in Mark mode pinching a cube marks it, in Restore mode pinching a ghost cube brings it back, and in Move/Rotate mode the block follows my pinching hand's movement and rotation like a real object.
 3. With 2 wrong cubes, pressing Check says "2 cubes are wrong" and shows which ones.
 4. Completing a puzzle and pressing Check plays the solve, even if the block was moved away: it rises to hover in front of me, numbers disappear, it turns upright to the solution's orientation while the edges round, cubes merge into a smooth coloured model, and it flies back to its spot, where it replaces the grey silhouette.
 5. Puzzles of different sizes (at least a small one like 3×3×3 or 4×4×4 and a larger one) can be picked and solved, and their numbers are readable from where I stand.

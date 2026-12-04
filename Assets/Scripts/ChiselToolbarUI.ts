@@ -1,6 +1,6 @@
 // ChiselToolbarUI.ts — passive UIKit toolbar view for Chisel.
-// Row of six big pinch targets under the active puzzle block: four radio-style mode buttons
-// (Chisel / Mark / Restore / Move-Rotate), a Physics toggle and a primary Check button.
+// Row of five big pinch targets under the active puzzle block: four radio-style mode buttons
+// (Chisel / Mark / Restore / Move-Rotate) and a primary Check button.
 // The current mode is highlighted with a vibrant ring; hover/press highlight comes from the
 // UIKit System3 button states. Follows the block via setAnchor() (yaw-only billboard, world-up).
 //
@@ -27,7 +27,7 @@ import {
   Z_LIFT
 } from "./UIKitHelpers"
 
-export type ChiselToolbarButtonId = "chisel" | "mark" | "restore" | "move" | "physics" | "check"
+export type ChiselToolbarButtonId = "chisel" | "mark" | "restore" | "move" | "check"
 
 type ButtonSpec = {id: ChiselToolbarButtonId; label: string; icon: string; style: string}
 
@@ -37,7 +37,6 @@ const BUTTONS: ButtonSpec[] = [
   {id: "mark", label: "Mark", icon: "../Icons/pin_drop.png", style: "Primary"},
   {id: "restore", label: "Restore", icon: "../Icons/settings_backup_restore.png", style: "Primary"},
   {id: "move", label: "Move/Rotate", icon: "../Icons/open_with.png", style: "Primary"},
-  {id: "physics", label: "Physics", icon: "../Icons/vertical_align_bottom.png", style: "Primary"},
   {id: "check", label: "Check", icon: "../Icons/task_alt.png", style: "Prism"}
 ]
 
@@ -72,11 +71,6 @@ export class ChiselToolbarUI extends BaseScriptComponent {
 
   @input
   @widget(new ColorWidget())
-  @hint("Ring colour marking Physics ON")
-  physicsOnColor: vec4 = new vec4(1.0, 0.85, 0.45, 1.0)
-
-  @input
-  @widget(new ColorWidget())
   @hint("Translucent panel backing colour (keep it light: dark renders transparent on Specs)")
   panelColor: vec4 = new vec4(0.62, 0.74, 0.88, 0.38)
 
@@ -91,9 +85,6 @@ export class ChiselToolbarUI extends BaseScriptComponent {
   private onModeSelectedEvent = new Event<ChiselMode>()
   public readonly onModeSelected: PublicApi<ChiselMode> = this.onModeSelectedEvent.publicApi()
 
-  private onPhysicsToggledEvent = new Event<boolean>()
-  public readonly onPhysicsToggled: PublicApi<boolean> = this.onPhysicsToggledEvent.publicApi()
-
   private onCheckEvent = new Event<void>()
   public readonly onCheck: PublicApi<void> = this.onCheckEvent.publicApi()
 
@@ -101,7 +92,6 @@ export class ChiselToolbarUI extends BaseScriptComponent {
   private buttons: Partial<Record<ChiselToolbarButtonId, Button>> = {}
   private rings: Partial<Record<ChiselToolbarButtonId, RoundedRectangle>> = {}
   private mode: ChiselMode = "chisel"
-  private physicsOn: boolean = false
   private enabledState: boolean = true
   private built: boolean = false
 
@@ -113,11 +103,6 @@ export class ChiselToolbarUI extends BaseScriptComponent {
 
   public setMode(mode: ChiselMode): void {
     this.mode = mode
-    this.refreshHighlights()
-  }
-
-  public setPhysics(on: boolean): void {
-    this.physicsOn = on
     this.refreshHighlights()
   }
 
@@ -140,10 +125,8 @@ export class ChiselToolbarUI extends BaseScriptComponent {
   public setAnchor(blockCenterWorld: vec3, blockHalfExtentCm: number): void {
     const cam = getCameraWorldPos()
     const toward = towardCameraFlat(blockCenterWorld, cam)
-    // Always in front of the block's front face (big blocks would otherwise hide the row).
-    // With physics on the block may rest on furniture, so the row goes above it, never inside a table.
-    const above = this.physicsOn
-    const dy = above ? blockHalfExtentCm + this.followOffsetCm : -(blockHalfExtentCm + this.followOffsetCm)
+    // Below the block, in front of its front face (big blocks would otherwise hide the row).
+    const dy = -(blockHalfExtentCm + this.followOffsetCm)
     const pos = blockCenterWorld
       .add(new vec3(0, dy, 0))
       .add(toward.uniformScale(blockHalfExtentCm + 1))
@@ -155,7 +138,7 @@ export class ChiselToolbarUI extends BaseScriptComponent {
     t.setWorldRotation(yawTowardCamera(pos, cam))
   }
 
-  public getButtonWorldPos(id: "chisel" | "mark" | "restore" | "move" | "physics" | "check"): vec3 {
+  public getButtonWorldPos(id: ChiselToolbarButtonId): vec3 {
     const b = this.buttons[id]
     if (!b) {
       return this.getTransform().getWorldPosition()
@@ -168,11 +151,6 @@ export class ChiselToolbarUI extends BaseScriptComponent {
   /** Current mode shown as selected. */
   public getMode(): ChiselMode {
     return this.mode
-  }
-
-  /** Current physics toggle state shown. */
-  public getPhysics(): boolean {
-    return this.physicsOn
   }
 
   /** Whether the toolbar content host is visible. */
@@ -272,7 +250,6 @@ export class ChiselToolbarUI extends BaseScriptComponent {
         case "../Icons/pin_drop.png": return requireAsset("../Icons/pin_drop.png") as Texture
         case "../Icons/settings_backup_restore.png": return requireAsset("../Icons/settings_backup_restore.png") as Texture
         case "../Icons/open_with.png": return requireAsset("../Icons/open_with.png") as Texture
-        case "../Icons/vertical_align_bottom.png": return requireAsset("../Icons/vertical_align_bottom.png") as Texture
         case "../Icons/task_alt.png": return requireAsset("../Icons/task_alt.png") as Texture
       }
     } catch (e) {
@@ -292,12 +269,6 @@ export class ChiselToolbarUI extends BaseScriptComponent {
       this.onCheckEvent.invoke()
       return
     }
-    if (id === "physics") {
-      this.physicsOn = !this.physicsOn
-      this.refreshHighlights()
-      this.onPhysicsToggledEvent.invoke(this.physicsOn)
-      return
-    }
     const mode = id as ChiselMode
     this.mode = mode
     this.refreshHighlights()
@@ -311,11 +282,6 @@ export class ChiselToolbarUI extends BaseScriptComponent {
         ring.borderColor = this.activeColor
         ring.opacity = m === this.mode ? 1 : 0
       }
-    }
-    const pr = this.rings.physics
-    if (pr) {
-      pr.borderColor = this.physicsOnColor
-      pr.opacity = this.physicsOn ? 1 : 0
     }
     const cr = this.rings.check
     if (cr) {

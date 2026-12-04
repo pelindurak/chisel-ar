@@ -18,7 +18,6 @@ export const UIColors = {
   text: new vec4(1.0, 0.99, 0.95, 1.0),
   panel: new vec4(0.62, 0.74, 0.88, 0.38), // soft sky blue, translucent
   active: new vec4(0.45, 1.0, 0.78, 1.0), // vibrant mint selection ring
-  physicsOn: new vec4(1.0, 0.85, 0.45, 1.0), // warm gold ring for the physics toggle
   ok: new vec4(0.55, 0.95, 0.78, 0.55), // mint toast
   wrong: new vec4(1.0, 0.62, 0.55, 0.5), // warm coral toast
   hint: new vec4(0.98, 0.93, 0.82, 0.4) // warm cream hint

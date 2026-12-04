@@ -108,7 +108,6 @@ export class ChiselMain extends BaseScriptComponent {
   private onStart(): void {
     this.silhouettes.onSilhouettePicked.add((i: number) => this.selectPuzzle(i));
     this.toolbar.onModeSelected.add((m: ChiselMode) => this.setMode(m));
-    this.toolbar.onPhysicsToggled.add((on: boolean) => this.setPhysics(on));
     this.toolbar.onCheck.add(() => {
       this.check();
     });
@@ -119,7 +118,6 @@ export class ChiselMain extends BaseScriptComponent {
 
     this.blockController.setVisible(false);
     this.toolbar.setMode(this.state.mode);
-    this.toolbar.setPhysics(false);
     this.toolbar.setVisible(false);
     this.startHint.showStartHint();
     this.silhouettes.setPickable(true);
@@ -179,7 +177,6 @@ export class ChiselMain extends BaseScriptComponent {
     this.lockUntil = getTime() + this.summonSeconds + this.inputLockSeconds;
 
     this.toolbar.setMode(this.state.mode);
-    this.toolbar.setPhysics(false);
     this.toolbar.setEnabled(true);
     this.toolbar.setVisible(true);
     this.toolbar.setAnchor(pose.pos, this.blockController.getHalfExtentCm());
@@ -209,7 +206,6 @@ export class ChiselMain extends BaseScriptComponent {
       return;
     }
     this.state.physicsOn = on;
-    this.toolbar.setPhysics(on);
     if (this.state.activePuzzle >= 0) {
       this.blockController.setPhysics(on);
     }
@@ -278,7 +274,6 @@ export class ChiselMain extends BaseScriptComponent {
     this.blockController.setPhysics(false);
     this.blockController.setInputEnabled(false);
     this.blockController.setMode("chisel"); // hides ghosts + disables manipulation
-    this.toolbar.setPhysics(false);
     this.toolbar.setEnabled(false);
     this.toolbar.setVisible(false);
     this.silhouettes.setPickable(false);

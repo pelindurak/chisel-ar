@@ -11,6 +11,7 @@
 
 import { Interactable } from "InteractionKit.lspkg/Components/Interaction/Interactable/Interactable";
 import { InteractableManipulation } from "InteractionKit.lspkg/Components/Interaction/InteractableManipulation/InteractableManipulation";
+import { Interactor } from "InteractionKit.lspkg/Core/Interactor/Interactor";
 import { InteractorEvent } from "InteractionKit.lspkg/Core/Interactor/InteractorEvent";
 import Event, { PublicApi } from "InteractionKit.lspkg/Utils/Event";
 import {
@@ -68,6 +69,10 @@ export class ChiselBlockController extends BaseScriptComponent {
   private visible = false;
   private inputEnabled = true;
   private manipulating = false;
+  // Move mode hand twist: the pinching hand's rotation since the grab, applied around the block centre.
+  private twistInteractor: Interactor | null = null;
+  private twistHand0: quat = quat.quatIdentity();
+  private twistBlock0: quat = quat.quatIdentity();
 
   private summoning = false;
   private summonT = 0;
@@ -101,6 +106,8 @@ export class ChiselBlockController extends BaseScriptComponent {
     this.interactable = root.createComponent(Interactable.getTypeName()) as Interactable;
     this.manipulation = root.createComponent(InteractableManipulation.getTypeName()) as InteractableManipulation;
     this.manipulation.setCanScale(false);
+    // IK only drags; its own rotation pivots on the fingertip. Twist is applied around the block centre below.
+    this.manipulation.setCanRotate(false);
     this.manipulation.enabled = false;
 
     // Start hidden until load().
@@ -108,12 +115,17 @@ export class ChiselBlockController extends BaseScriptComponent {
 
     this.createEvent("OnStartEvent").bind(() => this.onStart());
     this.createEvent("UpdateEvent").bind(() => this.onUpdate());
+    this.createEvent("LateUpdateEvent").bind(() => this.applyTwist());
   }
 
   private onStart(): void {
     this.interactable.onHoverUpdate.add((e: InteractorEvent) => this.handleHover(e));
     this.interactable.onHoverExit.add(() => this.setHover(-1));
     this.interactable.onTriggerStart.add((e: InteractorEvent) => this.handleTrigger(e));
+    this.interactable.onTriggerStart.add((e: InteractorEvent) => this.beginTwist(e));
+    this.interactable.onTriggerEnd.add((e: InteractorEvent) => this.endTwist(e));
+    this.interactable.onTriggerEndOutside.add((e: InteractorEvent) => this.endTwist(e));
+    this.interactable.onTriggerCanceled.add((e: InteractorEvent) => this.endTwist(e));
 
     this.manipulation.onManipulationStart.add(() => {
       this.manipulating = true;
@@ -175,6 +187,33 @@ export class ChiselBlockController extends BaseScriptComponent {
     if (!e || !e.interactor || !e.interactor.startPoint || !e.interactor.direction) return;
     const hit = this.pick(e);
     this.setHover(hit ? hit.index : -1);
+  }
+
+  private beginTwist(e: InteractorEvent): void {
+    if (this.twistInteractor || !this.manipulation.enabled || !e.interactor) return;
+    const o = e.interactor.orientation;
+    if (!o) return;
+    this.twistInteractor = e.interactor;
+    this.twistHand0 = o;
+    this.twistBlock0 = this.getTransform().getWorldRotation();
+  }
+
+  private endTwist(e: InteractorEvent): void {
+    if (e.interactor === this.twistInteractor) this.twistInteractor = null;
+  }
+
+  /** After IK has moved the block this frame, rotate it about its own centre by the hand's twist since the grab. */
+  private applyTwist(): void {
+    const it = this.twistInteractor;
+    if (!it) return;
+    if (!this.manipulation.enabled || this.mode !== "move") {
+      this.twistInteractor = null;
+      return;
+    }
+    const o = it.orientation;
+    if (!o) return;
+    const delta = o.multiply(this.twistHand0.invert());
+    this.getTransform().setWorldRotation(delta.multiply(this.twistBlock0));
   }
 
   private handleTrigger(e: InteractorEvent): void {

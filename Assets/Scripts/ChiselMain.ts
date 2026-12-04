@@ -71,11 +71,21 @@ export class ChiselMain extends BaseScriptComponent {
   @input
   messageSolved: string = "Solved!";
 
+  @input
+  @hint("If no statue is placed after this many seconds, the hint asks the user to look at a surface")
+  noSurfaceAfterSec: number = 30;
+
+  @input
+  @hint("Hint first line shown when no surface has been found")
+  messageNoSurface: string = "No surface found. Look at a table";
+
   private state!: ChiselState;
   private started = false;
   private busy = false;
   private lockUntil = 0;
   private refsOk = false;
+  private startTime = 0;
+  private noSurfaceShown = false;
 
   onAwake(): void {
     this.refsOk = this.validateRefs();
@@ -127,10 +137,14 @@ export class ChiselMain extends BaseScriptComponent {
       }
     }
     this.started = true;
+    this.startTime = getTime();
     chiselLog("ready", { puzzles: PUZZLES.length });
   }
 
   private onUpdate(): void {
+    if (this.started) {
+      this.updateNoSurfaceHint();
+    }
     if (!this.started || this.state.activePuzzle < 0) {
       return;
     }
@@ -143,6 +157,17 @@ export class ChiselMain extends BaseScriptComponent {
       this.toolbar.setAnchor(c, h);
     }
     this.toast.setAnchor(c, h);
+  }
+
+  /** While no statue has been placed for noSurfaceAfterSec, the hint's first line says so. */
+  private updateNoSurfaceHint(): void {
+    const want = this.silhouettes.getPlacedCount() === 0 && getTime() - this.startTime >= this.noSurfaceAfterSec;
+    if (want === this.noSurfaceShown) {
+      return;
+    }
+    this.noSurfaceShown = want;
+    this.startHint.setFirstLine(want ? this.messageNoSurface : null);
+    chiselLog("no_surface_hint", { shown: want });
   }
 
   // ------------------------------------------------------------------ flow

@@ -635,6 +635,7 @@
     messageWrongTemplate: true
     messageWrongSingular: true
     messageSolved: true
+    noSurfaceAfterSec: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -655,6 +656,8 @@
       messageWrongTemplate: "{n} cubes are wrong"
       messageWrongSingular: 1 cube is wrong
       messageSolved: Solved!
+      noSurfaceAfterSec: !<float> 30.000000
+      messageNoSurface: No surface found. Look at a table
   ScriptTypes:
     "":
       {}

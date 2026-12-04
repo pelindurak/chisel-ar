@@ -34,9 +34,11 @@
     cameraObject: false
     debugColliders: false
     inputLockSeconds: false
+    messageNoSurface: false
     messageSolved: false
     messageWrongSingular: false
     messageWrongTemplate: false
+    noSurfaceAfterSec: false
     silhouettes: false
     solveAnimator: false
     startHint: false
@@ -70,6 +72,8 @@
       messageWrongTemplate: "{n} cubes are wrong"
       messageWrongSingular: 1 cube is wrong
       messageSolved: Solved!
+      noSurfaceAfterSec: !<float> 30.000000
+      messageNoSurface: No surface found yet. Look at a table or the floor
   ScriptTypes:
     -
       {}
@@ -90,3 +94,5 @@
     - '// @input string messageWrongTemplate = "{n} cubes are wrong"'
     - '// @input string messageWrongSingular = "1 cube is wrong"'
     - '// @input string messageSolved = "Solved!"'
+    - '// @input float noSurfaceAfterSec = 30 {"hint":"If no statue is placed after this many seconds, the hint asks the user to look at a surface"}'
+    - '// @input string messageNoSurface = "No surface found. Look at a table" {"hint":"Hint first line shown when no surface has been found"}'

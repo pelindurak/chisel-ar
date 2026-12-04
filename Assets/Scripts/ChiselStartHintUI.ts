@@ -66,6 +66,13 @@ export class ChiselStartHintUI extends BaseScriptComponent {
 
   // ---------------------------------------------------------------- extensions
 
+  /** Replace the first line (pass null to restore lookText). */
+  public setFirstLine(line: string | null): void {
+    if (this.text) {
+      this.text.text = (line === null ? this.lookText : line) + "\n" + this.hintText
+    }
+  }
+
   public getText(): string {
     return this.text ? this.text.text : ""
   }

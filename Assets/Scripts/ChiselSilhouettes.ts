@@ -140,7 +140,13 @@ export class ChiselSilhouettes extends BaseScriptComponent {
   private placeNext(surface: vec3): void {
     const i = this.statues.findIndex((e) => !e.placed);
     if (i < 0) return;
+    this.placeStatueAt(i, surface);
+  }
+
+  /** Put statue `i` on `surface` (world point on a level surface), facing the user. Also used by tests. */
+  public placeStatueAt(i: number, surface: vec3): void {
     const entry = this.statues[i];
+    if (!entry || entry.placed) return;
     const def = PUZZLES[i];
     const extent = def.size * entry.cubeCm;
     const cam = WorldCameraFinderProvider.getInstance().getTransform().getWorldPosition();

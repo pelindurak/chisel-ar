@@ -48,8 +48,28 @@ export function interactable(name: string): Interactable {
   return it
 }
 
+/**
+ * Statues appear on real surfaces as the user looks around; a test cannot turn the preview camera.
+ * Wait for statue i to be placed by the surface finder; if it is not (it is outside the start view),
+ * FALLBACK (setup only): place it through the public placeStatueAt, in front of the camera.
+ */
+export async function ensurePlaced(main: ChiselMain, i: number, waitMs: number = 4000): Promise<void> {
+  const sil = main.silhouettes
+  const t0 = getTime()
+  while (!sil.isPlaced(i) && (getTime() - t0) * 1000 < waitMs) await sleep(100)
+  if (sil.isPlaced(i)) return
+  const cam = camPos()
+  const fwd = camForward(main)
+  const side = new vec3(-fwd.z, 0, fwd.x)
+  const spot = cam.add(fwd.uniformScale(90)).add(side.uniformScale((i - 3) * 22)).add(new vec3(0, -45, 0))
+  log(`FALLBACK: statue ${i} not placed by the surface finder within ${waitMs} ms; placeStatueAt ${fmt(spot)}`)
+  sil.placeStatueAt(i, spot)
+  await sleep(100)
+}
+
 /** Real pinch on the statue Interactable; waits for summon + input lock to finish. */
 export async function pickStatue(ix: ChiselLeafInteractor, main: ChiselMain, i: number): Promise<void> {
+  await ensurePlaced(main, i)
   await ix.trigger(interactable(statueName(i)))
   await waitUntil(() => main.getState().activePuzzle === i, 5000, () => `puzzle ${i} not selected after statue pinch`)
   await waitUntil(() => !main.blockController.isSummoning(), 5000, () => "block still summoning")

@@ -30,7 +30,11 @@
   PackagePolicy: CanBeUnpacked
   ScriptInputsHidden:
     debugColliders: false
+    minAboveFloorCm: false
     minPinchColliderCm: false
+    minSpacingCm: false
+    relaxAfterSec: false
+    relaxedSpacingCm: false
     silhouetteColor: false
     silhouetteMaterial: false
     solvedMaterial: false
@@ -52,6 +56,10 @@
       statueFootprintCm: !<float> 20.000000
       minPinchColliderCm: !<float> 12.000000
       debugColliders: false
+      minSpacingCm: !<float> 50.000000
+      relaxedSpacingCm: !<float> 30.000000
+      minAboveFloorCm: !<float> 25.000000
+      relaxAfterSec: !<float> 20.000000
   ScriptTypes:
     -
       {}
@@ -63,3 +71,7 @@
     - // @input float statueFootprintCm = 16
     - // @input float minPinchColliderCm = 12
     - // @input bool debugColliders
+    - '// @input float minSpacingCm = 50 {"hint":"Minimum distance between statues (cm) while looking for raised surfaces"}'
+    - '// @input float relaxedSpacingCm = 30 {"hint":"Minimum distance between statues (cm) once placement is relaxed"}'
+    - '// @input float minAboveFloorCm = 25 {"hint":"A surface must be this far above the floor to count as furniture (cm)"}'
+    - '// @input float relaxAfterSec = 20 {"hint":"After this many seconds, statues may also go on the floor and closer together"}'

@@ -1,0 +1,106 @@
+// ChiselTestUtils.ts — shared helpers for the Chisel LEAF scenarios (test-only).
+// Reads game state through ChiselMain's public test hooks; never mutates game scripts.
+
+import {findSceneObjectByName, sleep, waitUntil} from "Leaf.lspkg/Utils/common/Utils"
+import {findInteractableByName} from "Leaf.lspkg/Interactors/InteractableUtils"
+import {Interactable} from "InteractionKit.lspkg/Components/Interaction/Interactable/Interactable"
+import WorldCameraFinderProvider from "InteractionKit.lspkg/Providers/CameraProvider/WorldCameraFinderProvider"
+import {ChiselMain} from "../Scripts/ChiselMain"
+import {PUZZLES} from "../Scripts/ChiselPuzzleData"
+import {cameraLookDir, cubeIndex} from "../Scripts/ChiselSceneContracts"
+import {ChiselLeafInteractor} from "./ChiselLeafInteractor"
+
+export const TAG = "[ChiselTest]"
+
+export function log(msg: string): void {
+  print(TAG + " " + msg)
+}
+
+export function getMain(): ChiselMain {
+  const so = findSceneObjectByName("ChiselMain")
+  if (!so) throw new Error("Scene object 'ChiselMain' not found")
+  const main = so.getComponent(ChiselMain.getTypeName()) as ChiselMain
+  if (!main) throw new Error("ChiselMain script component not found on 'ChiselMain'")
+  return main
+}
+
+/** Waits until ChiselMain has run onStart (statues pickable, 'ready' logged). */
+export async function waitReady(main: ChiselMain): Promise<void> {
+  await waitUntil(() => (main as any).started === true, 10000, () => "ChiselMain never started")
+  await sleep(500)
+}
+
+export function camPos(): vec3 {
+  return WorldCameraFinderProvider.getInstance().getWorldPosition()
+}
+
+export function camForward(main: ChiselMain): vec3 {
+  return cameraLookDir(main.cameraObject)
+}
+
+export function statueName(i: number): string {
+  return "Statue_" + PUZZLES[i].id
+}
+
+export function interactable(name: string): Interactable {
+  const it = findInteractableByName(name)
+  if (!it) throw new Error(`Interactable "${name}" not found`)
+  return it
+}
+
+/** Real pinch on the statue Interactable; waits for summon + input lock to finish. */
+export async function pickStatue(ix: ChiselLeafInteractor, main: ChiselMain, i: number): Promise<void> {
+  await ix.trigger(interactable(statueName(i)))
+  await waitUntil(() => main.getState().activePuzzle === i, 5000, () => `puzzle ${i} not selected after statue pinch`)
+  await waitUntil(() => !main.blockController.isSummoning(), 5000, () => "block still summoning")
+  await sleep(700) // input lock (0.4 s) after the 0.6 s summon
+}
+
+/** Real pinch on a toolbar UIKit button (Button_<id>). */
+export async function pressButton(ix: ChiselLeafInteractor, id: string): Promise<void> {
+  await ix.trigger(interactable("Button_" + id))
+  await sleep(200)
+}
+
+export function blockInteractable(): Interactable {
+  return interactable("ChiselBlock")
+}
+
+export function cubeState(main: ChiselMain, x: number, y: number, z: number): number {
+  const cubes = (main as any).state.activeCubes() as Uint8Array
+  const n = main.blockController.getSize()
+  return cubes[cubeIndex(x, y, z, n)]
+}
+
+/** Real pinch aimed from the camera at the centre of cube (x,y,z). */
+export async function pinchCube(ix: ChiselLeafInteractor, main: ChiselMain, x: number, y: number, z: number): Promise<void> {
+  await ix.pinchAt(blockInteractable(), main.getCubeWorldPos(x, y, z))
+  await sleep(150)
+}
+
+export function fmt(v: vec3): string {
+  return `(${v.x.toFixed(1)}, ${v.y.toFixed(1)}, ${v.z.toFixed(1)})`
+}
+
+export function angleDeg(a: quat, b: quat): number {
+  const d = Math.abs(a.w * b.w + a.x * b.x + a.y * b.y + a.z * b.z)
+  return (2 * Math.acos(Math.min(1, d)) * 180) / Math.PI
+}
+
+/** Records solve phases by wrapping the solve animator's phase emitter on this instance (test-time only). */
+export function recordSolvePhases(main: ChiselMain): string[] {
+  const phases: string[] = []
+  const anim = main.solveAnimator as any
+  const orig = anim.emit.bind(anim)
+  anim.emit = (p: string) => {
+    phases.push(p)
+    orig(p)
+  }
+  return phases
+}
+
+/** Waits for a solve started by Check to finish (puzzle_solved). */
+export async function waitSolved(main: ChiselMain, i: number, timeoutMs: number = 15000): Promise<void> {
+  await waitUntil(() => main.isBusy(), 3000, () => "solve did not start (not busy after Check)")
+  await waitUntil(() => !main.isBusy() && main.getState().statueSolved[i] === true, timeoutMs, () => "solve did not finish")
+}

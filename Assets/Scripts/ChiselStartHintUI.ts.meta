@@ -1,0 +1,65 @@
+- !<AssetImportMetadata/87715c46-ad4d-45b8-b65f-3359bb5254df>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 6fd64f9d-f51f-4c58-9325-fdf2a12d239b
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 6fd64f9d-f51f-4c58-9325-fdf2a12d239b
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 2501fe5c-42b6-4b8e-b4f4-394855a11b52
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/2501fe5c-42b6-4b8e-b4f4-394855a11b52>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: f219baad-b53b-4230-b649-d21f06a902f5
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    faceCamera: false
+    heightCm: false
+    hintText: false
+    panelColor: false
+    textColor: false
+    textSize: false
+    widthCm: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - hintText: Pinch a grey statue to start a puzzle
+      widthCm: !<float> 30.000000
+      heightCm: !<float> 6.000000
+      textSize: !<float> 40.000000
+      faceCamera: true
+      panelColor: !<Vec4> {x: 0.980000, y: 0.930000, z: 0.820000, w: 0.400000}
+      textColor: !<Vec4> {x: 1.000000, y: 0.990000, z: 0.950000, w: 1.000000}
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input string hintText = "Pinch a grey statue to start a puzzle" {"hint":"Hint text"}'
+    - '// @input float widthCm = 30 {"hint":"Card width (cm)"}'
+    - '// @input float heightCm = 6 {"hint":"Card height (cm)"}'
+    - '// @input float textSize = 40 {"hint":"Text size (font units, not cm)"}'
+    - '// @input bool faceCamera = true {"hint":"Yaw the card toward the user every frame while visible"}'
+    - '// @input vec4 panelColor = {0.98,0.93,0.82,0.4} {"widget":"color"}'
+    - '// @input vec4 textColor = {1,0.99,0.95,1} {"widget":"color"}'

@@ -1,0 +1,117 @@
+// UIKitHelpers.ts — project-local composition helpers for the Chisel UI modules.
+// Written against UIKit 4.0.1 + InteractionKit 4.0 (migrated from the legacy 2.0 line)
+// (Lens Studio 5.25.1). The checked-in 4.0 helper snapshot was NOT copied (version gate mismatch).
+// Non-component module: no @component here.
+
+import {RoundedRectangle} from "UIKit.lspkg/Scripts/Visuals/RoundedRectangle/RoundedRectangle"
+import {setTextRect} from "UIKit.lspkg/Scripts/Utility/UIKitUtilities"
+import WorldCameraFinderProvider from "InteractionKit.lspkg/Providers/CameraProvider/WorldCameraFinderProvider"
+
+/** UIKit 4.0 theme name (System 3.0). */
+export const UI_THEME = "System3"
+
+/** Small absolute +Z lift that starts each stacked coplanar layer (cm). */
+export const Z_LIFT = 0.1
+
+/** Light, additive-friendly palette (no dark tones: black renders transparent on Specs). */
+export const UIColors = {
+  text: new vec4(1.0, 0.99, 0.95, 1.0),
+  panel: new vec4(0.62, 0.74, 0.88, 0.38), // soft sky blue, translucent
+  active: new vec4(0.45, 1.0, 0.78, 1.0), // vibrant mint selection ring
+  physicsOn: new vec4(1.0, 0.85, 0.45, 1.0), // warm gold ring for the physics toggle
+  ok: new vec4(0.55, 0.95, 0.78, 0.55), // mint toast
+  wrong: new vec4(1.0, 0.62, 0.55, 0.5), // warm coral toast
+  hint: new vec4(0.98, 0.93, 0.82, 0.4) // warm cream hint
+}
+
+/** Create a child SceneObject that inherits the parent's render layer (no SceneUtilities helper in UIKit 2.0). */
+export function createChild(name: string, parent: SceneObject, zLift: number = 0): SceneObject {
+  const obj = global.scene.createSceneObject(name)
+  obj.setParent(parent)
+  obj.layer = parent.layer
+  const t = obj.getTransform()
+  t.setLocalPosition(new vec3(0, 0, zLift))
+  t.setLocalRotation(quat.quatIdentity())
+  t.setLocalScale(vec3.one())
+  return obj
+}
+
+/** Add + initialize a UIKit RoundedRectangle surface on `obj`. Configure-before-initialize. */
+export function addRoundedRect(
+  obj: SceneObject,
+  size: vec2,
+  cornerRadius: number,
+  fill: vec4,
+  renderOrder: number,
+  border?: {size: number; color: vec4}
+): RoundedRectangle {
+  const rr = obj.createComponent(RoundedRectangle.getTypeName()) as RoundedRectangle
+  rr.size = size
+  rr.cornerRadius = cornerRadius
+  rr.backgroundColor = fill
+  rr.blendMode = 1 // Normal (alpha blended) so translucency and fades work
+  rr.renderOrder = renderOrder
+  if (border) {
+    rr.border = true
+    rr.borderSize = border.size
+    rr.borderColor = border.color
+  }
+  rr.initialize()
+  return rr
+}
+
+/** Raw Text for live / coloured / fading text (ElementContent has no colour setter). */
+export function addText(
+  obj: SceneObject,
+  text: string,
+  size: number,
+  rectW: number,
+  rectH: number,
+  color: vec4,
+  renderOrder: number
+): Text {
+  const t = obj.createComponent("Component.Text") as Text
+  t.text = text
+  t.size = size
+  t.horizontalAlignment = HorizontalAlignment.Center
+  t.verticalAlignment = VerticalAlignment.Center
+  t.horizontalOverflow = HorizontalOverflow.Wrap
+  t.verticalOverflow = VerticalOverflow.Shrink
+  t.textFill.color = color
+  t.renderOrder = renderOrder
+  setTextRect(t, obj, rectW, rectH)
+  return t
+}
+
+/** World position of the active world camera, or null if none is found yet. */
+export function getCameraWorldPos(): vec3 | null {
+  try {
+    const cam = WorldCameraFinderProvider.getInstance()
+    return cam ? cam.getWorldPosition() : null
+  } catch (e) {
+    return null
+  }
+}
+
+/** Yaw-only, world-up rotation that makes local +Z (the UI's readable face) point at the camera. */
+export function yawTowardCamera(fromWorld: vec3, camWorld: vec3 | null): quat {
+  if (!camWorld) {
+    return quat.quatIdentity()
+  }
+  const d = camWorld.sub(fromWorld)
+  const flat = new vec3(d.x, 0, d.z)
+  if (flat.length < 1e-4) {
+    return quat.quatIdentity()
+  }
+  return quat.lookAt(flat.normalize(), vec3.up())
+}
+
+/** Horizontal unit vector from `fromWorld` toward the camera (zero if unknown). */
+export function towardCameraFlat(fromWorld: vec3, camWorld: vec3 | null): vec3 {
+  if (!camWorld) {
+    return new vec3(0, 0, 1)
+  }
+  const d = camWorld.sub(fromWorld)
+  const flat = new vec3(d.x, 0, d.z)
+  return flat.length < 1e-4 ? new vec3(0, 0, 1) : flat.normalize()
+}

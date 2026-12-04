@@ -1,0 +1,65 @@
+- !<AssetImportMetadata/6f469247-5309-4e11-9592-546ff77540c8>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 3fb34918-c45d-42ca-ada0-68dc9a4f418d
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 3fb34918-c45d-42ca-ada0-68dc9a4f418d
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 0de10a28-bf89-4817-8898-6f0e764ca58f
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/0de10a28-bf89-4817-8898-6f0e764ca58f>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 0a68990c-0b0e-43a9-9073-f3740af50ee4
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    debugColliders: false
+    minPinchColliderCm: false
+    silhouetteColor: false
+    silhouetteMaterial: false
+    solvedMaterial: false
+    statueCubeMaxCm: false
+    statueFootprintCm: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - silhouetteMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      solvedMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      silhouetteColor: !<Vec4> {x: 0.820000, y: 0.840000, z: 0.880000, w: 0.600000}
+      statueCubeMaxCm: 1.600000
+      statueFootprintCm: !<float> 20.000000
+      minPinchColliderCm: !<float> 12.000000
+      debugColliders: false
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - // @input Asset.Material silhouetteMaterial
+    - // @input Asset.Material solvedMaterial
+    - '// @input vec4 silhouetteColor = {0.82,0.84,0.88,0.6} {"widget":"color"}'
+    - // @input float statueCubeMaxCm = 5
+    - // @input float statueFootprintCm = 16
+    - // @input float minPinchColliderCm = 12
+    - // @input bool debugColliders

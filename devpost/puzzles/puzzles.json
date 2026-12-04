@@ -1,0 +1,240 @@
+[
+ {
+  "id": "house",
+  "name": "Little House",
+  "size": 3,
+  "voxels": "wwwrwr.r.wwwrwr.r.wdwrwr.r.",
+  "palette": {
+   "w": [
+    0.98,
+    0.93,
+    0.8
+   ],
+   "r": [
+    0.92,
+    0.33,
+    0.3
+   ],
+   "d": [
+    0.72,
+    0.5,
+    0.33
+   ]
+  },
+  "slot": 0,
+  "frontYawDeg": 0,
+  "solver": {
+   "id": "house",
+   "size": 3,
+   "cubes": 21,
+   "unique_by_logic": true,
+   "undetermined": 0,
+   "passes": 2,
+   "contradiction": false
+  }
+ },
+ {
+  "id": "apple",
+  "name": "Apple",
+  "size": 4,
+  "voxels": ".....rr..rr......rr.rrrrrrrr.bg..rr.rrrrrrrr..g......rr..rr.....",
+  "palette": {
+   "r": [
+    0.93,
+    0.27,
+    0.27
+   ],
+   "b": [
+    0.66,
+    0.45,
+    0.28
+   ],
+   "g": [
+    0.45,
+    0.82,
+    0.36
+   ]
+  },
+  "slot": 1,
+  "frontYawDeg": 0,
+  "solver": {
+   "id": "apple",
+   "size": 4,
+   "cubes": 31,
+   "unique_by_logic": true,
+   "undetermined": 0,
+   "passes": 2,
+   "contradiction": false
+  }
+ },
+ {
+  "id": "mushroom",
+  "name": "Mushroom",
+  "size": 4,
+  "voxels": ".........rw......cc..cc.rrrw.rw..cc..cc.wrrr.rr..........wr.....",
+  "palette": {
+   "r": [
+    0.94,
+    0.3,
+    0.3
+   ],
+   "w": [
+    1.0,
+    0.98,
+    0.95
+   ],
+   "c": [
+    0.97,
+    0.9,
+    0.75
+   ]
+  },
+  "slot": 2,
+  "frontYawDeg": 0,
+  "solver": {
+   "id": "mushroom",
+   "size": 4,
+   "cubes": 24,
+   "unique_by_logic": true,
+   "undetermined": 0,
+   "passes": 2,
+   "contradiction": false
+  }
+ },
+ {
+  "id": "duck",
+  "name": "Duck",
+  "size": 5,
+  "voxels": "..........................yyy..yyy...yy...yyo......yyy.yyyyyy.yy...yyo..yy..yyy..yyy...yy...yyo..............................",
+  "palette": {
+   "y": [
+    1.0,
+    0.86,
+    0.3
+   ],
+   "o": [
+    1.0,
+    0.55,
+    0.15
+   ]
+  },
+  "slot": 3,
+  "frontYawDeg": 0,
+  "solver": {
+   "id": "duck",
+   "size": 5,
+   "cubes": 38,
+   "unique_by_logic": true,
+   "undetermined": 0,
+   "passes": 2,
+   "contradiction": false
+  }
+ },
+ {
+  "id": "cactus",
+  "name": "Potted Cactus",
+  "size": 6,
+  "voxels": ".......tttt..........................tttt.tttttt.........................tttt.tttttt..gg..gggg..g.gg....pg...tttt.tttttt..gg....gg....gggg..gg.g.tttt.tttttt...............................tttt.........................",
+  "palette": {
+   "g": [
+    0.4,
+    0.78,
+    0.42
+   ],
+   "t": [
+    0.88,
+    0.5,
+    0.33
+   ],
+   "p": [
+    1.0,
+    0.55,
+    0.75
+   ]
+  },
+  "slot": 4,
+  "frontYawDeg": 0,
+  "solver": {
+   "id": "cactus",
+   "size": 6,
+   "cubes": 70,
+   "unique_by_logic": true,
+   "undetermined": 0,
+   "passes": 3,
+   "contradiction": false
+  }
+ },
+ {
+  "id": "cat",
+  "name": "Sitting Cat",
+  "size": 8,
+  "voxels": "......oo..........................................................oooooo..oooo....oooo....oooo...oooooo..oooooo...oooo............oooo.o..oooo.o..oooo....oooo...oooooo..oooooo..oooooo..o....o...oooo....oooo....oooo....oooo...oooooo..oooooo..oooooo..o....o...oooo....owwo....owwo....owwo...oooooo..oeooeo...oooo............wwww.............................ww......pp...................................................................................................................................................",
+  "palette": {
+   "o": [
+    1.0,
+    0.62,
+    0.25
+   ],
+   "w": [
+    1.0,
+    0.97,
+    0.92
+   ],
+   "p": [
+    1.0,
+    0.62,
+    0.7
+   ],
+   "e": [
+    0.55,
+    0.85,
+    0.45
+   ]
+  },
+  "slot": 5,
+  "frontYawDeg": 0,
+  "solver": {
+   "id": "cat",
+   "size": 8,
+   "cubes": 150,
+   "unique_by_logic": true,
+   "undetermined": 0,
+   "passes": 3,
+   "contradiction": false
+  }
+ },
+ {
+  "id": "elephant",
+  "name": "Elephant",
+  "size": 10,
+  "voxels": "..................................................................................................................................................k........kk........kk........kk.........k..............gg..gg....gg..gg....gg..gg....gggggg...ggggggg...ggggggg....gggggg..................................gg..gg....gg..gg....gg..gg...ggggggg...ggggggg.ttggggggggg.ggggggggg........gg........gg..............................gg........gggggggg..gggggggg..ggggggggggggggggggggg.......gg........gg..............................g.........gggggggg..gggggggg..ggggggggggggggggggggg.......gg........gg............gg..gg....gg..gg....gg..gg...ggggggg...ggggggg.ttggggggggg.ggggggggg........gg........gg............gg..gg....gg..gg....gg..gg....gggggg...ggggggg...ggggggg....gggggg...............................................................................k........kk........kk........kk.........k.................................................................................................................",
+  "palette": {
+   "g": [
+    0.72,
+    0.74,
+    0.8
+   ],
+   "k": [
+    0.8,
+    0.76,
+    0.84
+   ],
+   "t": [
+    1.0,
+    0.98,
+    0.93
+   ]
+  },
+  "slot": 6,
+  "frontYawDeg": 0,
+  "solver": {
+   "id": "elephant",
+   "size": 10,
+   "cubes": 277,
+   "unique_by_logic": true,
+   "undetermined": 0,
+   "passes": 3,
+   "contradiction": false
+  }
+ }
+]

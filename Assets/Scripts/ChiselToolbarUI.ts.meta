@@ -1,0 +1,74 @@
+- !<AssetImportMetadata/06c57e5a-f6de-4bda-b82e-272758c2def9>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> c5fcd71a-e324-46a6-87a1-58aad9cbf22f
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> c5fcd71a-e324-46a6-87a1-58aad9cbf22f
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 76f434bb-9128-4dcd-bd4b-9eaec004bbab
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/76f434bb-9128-4dcd-bd4b-9eaec004bbab>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 23a9b6de-fe6f-4b63-a4f3-7e4b656bce98
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    activeColor: false
+    buttonGapCm: false
+    followOffsetCm: false
+    iconSizeCm: false
+    labelTextSize: false
+    panelColor: false
+    panelPaddingCm: false
+    physicsOnColor: false
+    toolbarButtonCm: false
+    towardCameraCm: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - toolbarButtonCm: 4.800000
+      buttonGapCm: 0.600000
+      panelPaddingCm: !<float> 1.000000
+      followOffsetCm: 5.500000
+      towardCameraCm: !<float> 5.000000
+      activeColor: !<Vec4> {x: 0.450000, y: 1.000000, z: 0.780000, w: 1.000000}
+      physicsOnColor: !<Vec4> {x: 1.000000, y: 0.850000, z: 0.450000, w: 1.000000}
+      panelColor: !<Vec4> {x: 0.620000, y: 0.740000, z: 0.880000, w: 0.380000}
+      labelTextSize: !<float> 22.000000
+      iconSizeCm: 1.900000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input float toolbarButtonCm = 4.8 {"hint":"Square button cell size (cm). Buttons are big pinch targets."}'
+    - '// @input float buttonGapCm = 0.6 {"hint":"Gap between button cells (cm)"}'
+    - '// @input float panelPaddingCm = 1 {"hint":"Panel padding around the row (cm)"}'
+    - '// @input float followOffsetCm = 5.5 {"hint":"Vertical gap between block bottom and toolbar centre, added to the block half extent (cm)"}'
+    - '// @input float towardCameraCm = 5 {"hint":"Horizontal offset toward the camera from the block centre (cm)"}'
+    - '// @input vec4 activeColor = {0.45,1,0.78,1} {"hint":"Ring colour marking the current mode", "widget":"color"}'
+    - '// @input vec4 physicsOnColor = {1,0.85,0.45,1} {"hint":"Ring colour marking Physics ON", "widget":"color"}'
+    - '// @input vec4 panelColor = {0.62,0.74,0.88,0.38} {"hint":"Translucent panel backing colour (keep it light: dark renders transparent on Specs)", "widget":"color"}'
+    - '// @input float labelTextSize = 22 {"hint":"Label text size (font units, not cm)"}'
+    - '// @input float iconSizeCm = 1.9 {"hint":"Icon size (cm)"}'

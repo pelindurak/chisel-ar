@@ -1,0 +1,74 @@
+- !<AssetImportMetadata/7cbc6d43-eba6-47d5-9092-55a9b54f7bdb>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> a7a483f4-f733-47f4-89c6-ac0276627339
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> a7a483f4-f733-47f4-89c6-ac0276627339
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> ff50e94a-0397-45df-8c55-ec9c5c101615
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/ff50e94a-0397-45df-8c55-ec9c5c101615>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 0a95e55f-0668-4b9e-a00a-b616dee33ea7
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    displaySeconds: false
+    fadeSeconds: false
+    followOffsetCm: false
+    heightCm: false
+    okColor: false
+    textColor: false
+    textSize: false
+    towardCameraCm: false
+    widthCm: false
+    wrongColor: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - displaySeconds: !<float> 3.000000
+      fadeSeconds: 0.600000
+      widthCm: !<float> 22.000000
+      heightCm: !<float> 6.000000
+      followOffsetCm: !<float> 5.000000
+      towardCameraCm: !<float> 2.000000
+      textSize: !<float> 44.000000
+      okColor: !<Vec4> {x: 0.550000, y: 0.950000, z: 0.780000, w: 0.550000}
+      wrongColor: !<Vec4> {x: 1.000000, y: 0.620000, z: 0.550000, w: 0.500000}
+      textColor: !<Vec4> {x: 1.000000, y: 0.990000, z: 0.950000, w: 1.000000}
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input float displaySeconds = 3 {"hint":"Seconds the message stays fully visible"}'
+    - '// @input float fadeSeconds = 0.6 {"hint":"Fade-out duration (s)"}'
+    - '// @input float widthCm = 22 {"hint":"Card width (cm)"}'
+    - '// @input float heightCm = 6 {"hint":"Card height (cm)"}'
+    - '// @input float followOffsetCm = 5 {"hint":"Gap above the block top, added to the block half extent (cm)"}'
+    - '// @input float towardCameraCm = 2 {"hint":"Horizontal offset toward the camera from the block centre (cm)"}'
+    - '// @input float textSize = 44 {"hint":"Message text size (font units, not cm)"}'
+    - '// @input vec4 okColor = {0.55,0.95,0.78,0.55} {"widget":"color"}'
+    - '// @input vec4 wrongColor = {1,0.62,0.55,0.5} {"widget":"color"}'
+    - '// @input vec4 textColor = {1,0.99,0.95,1} {"widget":"color"}'

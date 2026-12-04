@@ -1,0 +1,92 @@
+- !<AssetImportMetadata/3dfdc90a-c8bf-47cc-bf45-560f8c062bed>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 468b4827-1418-4721-b7e9-bdfc3ee4b036
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 468b4827-1418-4721-b7e9-bdfc3ee4b036
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> e6998f0e-2b29-46d9-a2d7-d226997e41b5
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/e6998f0e-2b29-46d9-a2d7-d226997e41b5>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 45401ba8-1967-4f1f-9063-2482b02df9dd
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    audio: false
+    blockController: false
+    cameraObject: false
+    debugColliders: false
+    inputLockSeconds: false
+    messageSolved: false
+    messageWrongSingular: false
+    messageWrongTemplate: false
+    silhouettes: false
+    solveAnimator: false
+    startHint: false
+    summonDistanceCm: false
+    summonDropCm: false
+    summonSeconds: false
+    toast: false
+    toolbar: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - debugColliders: false
+      cameraObject: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      blockController: !<MappingBased.AssignableType_1> 00000000-0000-0000-0000-000000000000
+      silhouettes: !<MappingBased.AssignableType_2> 00000000-0000-0000-0000-000000000000
+      solveAnimator: !<MappingBased.AssignableType_3> 00000000-0000-0000-0000-000000000000
+      audio: !<MappingBased.AssignableType_4> 00000000-0000-0000-0000-000000000000
+      toolbar: !<MappingBased.AssignableType_5> 00000000-0000-0000-0000-000000000000
+      toast: !<MappingBased.AssignableType_6> 00000000-0000-0000-0000-000000000000
+      startHint: !<MappingBased.AssignableType_7> 00000000-0000-0000-0000-000000000000
+      summonDistanceCm: !<float> 65.000000
+      summonDropCm: !<float> 6.000000
+      summonSeconds: 0.600000
+      inputLockSeconds: 0.400000
+      messageWrongTemplate: "{n} cubes are wrong"
+      messageWrongSingular: 1 cube is wrong
+      messageSolved: Solved!
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input bool debugColliders {"hint":"Flip on to wireframe every collider/body in the scene (takes effect on preview restart)"}'
+    - '// @input SceneObject cameraObject {"hint":"Scene Camera object (summon/solve poses are computed from it)"}'
+    - // @input AssignableType_1 blockController
+    - // @input AssignableType_2 silhouettes
+    - // @input AssignableType_3 solveAnimator
+    - // @input AssignableType_4 audio
+    - // @input AssignableType_5 toolbar
+    - // @input AssignableType_6 toast
+    - // @input AssignableType_7 startHint
+    - '// @input float summonDistanceCm = 65 {"hint":"Distance of the active block centre in front of the eye (cm)"}'
+    - '// @input float summonDropCm = 6 {"hint":"How far below eye height the block hovers (cm)"}'
+    - '// @input float summonSeconds = 0.6 {"hint":"Seconds of the fly-in tween when a puzzle is summoned"}'
+    - '// @input float inputLockSeconds = 0.4 {"hint":"Seconds cube input stays locked after summon"}'
+    - '// @input string messageWrongTemplate = "{n} cubes are wrong"'
+    - '// @input string messageWrongSingular = "1 cube is wrong"'
+    - '// @input string messageSolved = "Solved!"'

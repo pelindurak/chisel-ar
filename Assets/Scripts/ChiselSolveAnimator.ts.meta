@@ -1,0 +1,59 @@
+- !<AssetImportMetadata/a0ed8e7f-96c6-4b18-b0bc-39ed05e27517>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> d49e47cf-7617-41f9-863f-c644d5e0c1b5
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> d49e47cf-7617-41f9-863f-c644d5e0c1b5
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> eda84873-a93d-4ea0-bfd8-3f63145ad242
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/eda84873-a93d-4ea0-bfd8-3f63145ad242>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 0db23fc6-c95a-40d4-91e6-e2e6dfcdc88a
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    flySeconds: false
+    mergeRebuildInterval: false
+    mergeSeconds: false
+    riseSeconds: false
+    uprightSeconds: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - riseSeconds: !<float> 1.000000
+      uprightSeconds: 1.400000
+      mergeSeconds: !<float> 1.000000
+      flySeconds: 1.600000
+      mergeRebuildInterval: 0.080000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input float riseSeconds = 1 {"hint":"Seconds to rise from the current pose to the hover position"}'
+    - '// @input float uprightSeconds = 1.4 {"hint":"Seconds to rotate to the upright orientation"}'
+    - '// @input float mergeSeconds = 1 {"hint":"Seconds to blend face colours into the solution palette"}'
+    - '// @input float flySeconds = 1.6 {"hint":"Seconds to fly to the statue slot"}'
+    - '// @input float mergeRebuildInterval = 0.08 {"hint":"Minimum seconds between mesh rebuilds during the merge phase"}'

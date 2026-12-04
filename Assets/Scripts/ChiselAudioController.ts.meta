@@ -1,0 +1,50 @@
+- !<AssetImportMetadata/0d089ddb-9012-47c2-8f9a-c8a3092c1c23>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> dbc03a54-627a-427b-9886-a37377759fd2
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> dbc03a54-627a-427b-9886-a37377759fd2
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> b8c7c23a-8b0e-4c37-84f0-cdd61cdc55cc
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/b8c7c23a-8b0e-4c37-84f0-cdd61cdc55cc>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: b16e85c7-808f-4eb1-8ce6-ff6d108972d6
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    musicVolume: false
+    sfxVolume: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - sfxVolume: 0.900000
+      musicVolume: 0.250000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input float sfxVolume = 0.9 {"hint":"Volume for one-shot sound effects (0..1)"}'
+    - '// @input float musicVolume = 0.25 {"hint":"Volume for the looping background music (0..1)"}'

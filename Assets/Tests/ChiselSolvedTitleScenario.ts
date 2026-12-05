@@ -1,6 +1,6 @@
 // ChiselSolvedTitleScenario.ts — the bouncing 3D "Solved!" title.
 // Auto-solves a puzzle (applySolution hook), presses Check with a real pinch, then checks that the title
-// replaces the flat message, sits above the block facing the user and on screen, bounces, and hides
+// replaces the flat message, sits under the block (in the toolbar's place) facing the user and on screen, bounces, and hides
 // when the statue flies home.
 
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
@@ -25,6 +25,9 @@ export class ChiselSolvedTitleScenario extends Scenario {
     expect(main.getState().solvedTitleVisible).toBe(false)
 
     await pickStatue(ix, main, i)
+    await sleep(800) // summon done; the toolbar follows the (unmoved) block
+    const tb = main.toolbar.getTransform().getWorldPosition()
+    log(`S1 toolbar before Check: world=${fmt(tb)} block=${fmt(main.getState().blockWorldPos)}`)
     const phases = recordSolvePhases(main)
     main.applySolution(0) // HOOK: auto-solve the block
     await sleep(100)
@@ -36,7 +39,8 @@ export class ChiselSolvedTitleScenario extends Scenario {
     log(`S1 toast showing=${main.toast.isShowing()} text="${main.toast.getText()}"`)
     expect(main.toast.isShowing()).toBe(false)
 
-    // Above the block, facing the user, on screen.
+    // In the toolbar's place under the block (the toolbar is hidden), facing the user.
+    // Like the toolbar, it sits below a straight-ahead view: the screen position is logged, and only x is checked.
     const t = title.getTransform()
     const p = t.getWorldPosition()
     const block = main.getState().blockWorldPos
@@ -48,13 +52,16 @@ export class ChiselSolvedTitleScenario extends Scenario {
     const lft = cam.worldSpaceToScreenSpace(p.add(new vec3(-size.x / 2, 0, 0)))
     const rgt = cam.worldSpaceToScreenSpace(p.add(new vec3(size.x / 2, 0, 0)))
     log(
-      `S1 title=${fmt(p)} size=${size.x.toFixed(1)}x${size.y.toFixed(1)}cm block=${fmt(block)} above=${(p.y - block.y).toFixed(1)}cm ` +
+      `S1 title=${fmt(p)} size=${size.x.toFixed(1)}x${size.y.toFixed(1)}cm block=${fmt(block)} below=${(block.y - p.y).toFixed(1)}cm ` +
         `faceErr=${face.toFixed(1)}deg screen centre=(${sc.x.toFixed(2)}, ${sc.y.toFixed(2)}) topY=${top.y.toFixed(2)} ` +
         `leftX=${lft.x.toFixed(2)} rightX=${rgt.x.toFixed(2)} (0..1 = on screen, y=0 top)`
     )
-    expect(p.y > block.y).toBe(true)
+    expect(p.y < block.y).toBe(true)
+    expect(main.toolbar.isVisible()).toBe(false)
     expect(face < 5).toBe(true)
-    expect(sc.x > 0 && sc.x < 1 && sc.y > 0 && sc.y < 1).toBe(true)
+    log(`S1 title to toolbar spot: ${p.distance(tb).toFixed(2)}cm`)
+    expect(p.distance(tb) < 1).toBe(true)
+    expect(lft.x > 0 && rgt.x < 1).toBe(true)
 
     // Bounces: letter heights change over time and stay within a 1.4-cube hop.
     const letters = (title as any).letterTs as Transform[]

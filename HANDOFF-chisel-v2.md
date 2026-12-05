@@ -2,12 +2,15 @@
 
 _Written 2026-12-05 · updated 2026-12-05 after step 1_
 
+Read `HANDOFF.md` too: it holds the project's working rules (commit style, branch), environment and repo layout. This file covers the v2 redesign only.
+
 ## Goal
 
 Build the approved-for-review v2 visual design of **Chisel** (a 3D nonogram for Snap Specs, Lens Studio, UIKit 4.0 + InteractionKit 4.0) into the existing Lens Studio project. The game already works end to end; only the look changes. Hackathon deadline: **Dec 7, 2026** (Learn AR with SPECS, Devpost).
 
 ## Current state
 
+- **Git:** branch `dev`, everything committed. Lens Studio rewrites a script's `.meta` file when it compiles; commit a changed `.meta` together with its script.
 - Design is finished on a Claude design canvas (link below).
 - **Step 1 is built** (commits on `dev`): v2 assets are in the project, cubes use the new shader and atlas, and the C1–C6 looks are in. Steps 2–6 are not started.
 - **Restore now brings back a whole line** (gameplay change after the design): pinching a ghost restores every popped cube on the line you point along. The tutorial's Restore step teaches it.
@@ -30,6 +33,11 @@ Build the approved-for-review v2 visual design of **Chisel** (a 3D nonogram for 
 - A bright marble/paper slab panel (carving theme): covers the room, tiring, and loses contrast on bright walls.
 - The original dark ink backplate system on the canvas's first board ("Chisel design system"): invisible on Specs. Ignore that board's colours.
 - Grape #B49CFF and Bubble #FF8FC7 were too dim on glass; replaced (values below).
+- Keeping `uber_unlit` for cubes: it multiplies texture × vertex colour, which can't give mix(colour, ink, alpha) with a white-on-transparent atlas. Hence the custom `ChiselCube` shader.
+- Open gaps between cubes (only exposed faces drawn): each gap became a slot through the block, and at an angle you saw white bevel slivers inside it. Fixed with black plugs.
+- Setting shader params by assigning them in `ExecuteEditorCode` (e.g. `pass.inkColor = ...`): values came out wrong or didn't bind. Use `asset-graphql setProperty` on `passInfos.0.<param>` (VEC4 / REFERENCE) instead.
+- After adding a parameter to `ChiselCube.graphShader`, the existing materials don't see it until the pass is re-applied (`PassInfo.setPassConfiguration` with the same pass, keeping blend/depth settings), then set the value via asset-graphql.
+- Relying on `ScriptInputsDefault: true` for changed colour defaults: `Scene.scene` still stored the old values, so the new ones were written explicitly with `scene-graphql setProperty` on the `ChiselBlockController` component.
 
 ## Build spec (the numbers to implement)
 
@@ -72,15 +80,18 @@ Material: colour = mix(vertexColour, numberInk, atlasAlpha).
 ## User preferences
 - Plain, quickly readable copy; sentence case; no clever or AI-sounding phrasing.
 - Sans-serif fonts. Never use filled-bar skill-level visuals.
-- No Specs device: testing is in the Lens Studio preview, so judge contrast in both preview and (simulated) glasses view.
+- No Specs device: testing is in the Lens Studio preview, so judge contrast in both preview and (simulated) glasses view. The user's visible panel is **Preview 1**.
+- Commit each small working step to `dev`, one-line message, no `Co-Authored-By` line (full rules in `HANDOFF.md`).
+- When a request is ambiguous in a way that changes the build (e.g. which "row" Restore uses), ask with concrete options rather than guess.
 
 ## Open questions
 - User review of the v2 design is still pending.
+- `devpost/design-brief.md` is out of date: lines 68, 78 and 95 still say Restore brings back one cube. `HANDOFF.md` says the brief is kept current, so it needs updating (not yet asked for).
 - Real statue palettes in puzzles.json need the L* 60 lift checked.
 - Confirm the sound notes by ear (they were judged by name only).
 
 ## Next steps
-1. ~~Unzip the assets into Assets; set up the cube material and apply C1–C6.~~ Done. Still to eyeball in the preview: C2 hover, C3 marked, C5 ghosts, C6 pulse, and the tutorial Restore plate.
+1. ~~Unzip the assets into Assets; set up the cube material and apply C1–C6.~~ Done. First, eyeball in Preview 1 what tests pass but no one has looked at: C2 hover, C3 marked, C5 ghosts (cream numbers), C6 gold ring pulse, and the tutorial Restore plate (step 3). `util_show_block` (LEAF) leaves a block summoned for screenshots. Ask the user whether to update `devpost/design-brief.md` for line Restore.
 2. Build the shared panel 9-slice + tint material; restyle U1–U5 with it; move the logo to 3 cm above the hint card, outline off.
 3. Restyle the toolbar and B1–B7 states with the new icons and mode colours.
 4. Statue materials (grey/hover/solved), plinth mesh, trophy grey/gold.

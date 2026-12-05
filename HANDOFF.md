@@ -6,6 +6,8 @@ Chisel is a 3D nonogram for Specs, built in Lens Studio. Grey statues appear on 
 
 State on 2026-12-04: everything in the brief is built, and all six done-criteria LEAF tests pass in the Lens Studio preview. It has never run on a Specs device.
 
+**Since 2026-12-05: the v2 visual redesign is in progress. Its status, spec and next steps are in `HANDOFF-chisel-v2.md`; read that next.** Two gameplay changes there are not yet in the brief: Restore brings back the whole line you point along (not one cube), and hovered cubes no longer move.
+
 ---
 
 ## Working rules (from the user)

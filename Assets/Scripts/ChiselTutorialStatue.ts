@@ -14,7 +14,7 @@ import { getClues } from "./ChiselClues";
 import { buildStatueMesh } from "./ChiselBlockMesh";
 import { PuzzleClues, StatuePose, TILE_FLAT, chiselLog, statueCubeCmFor, yawQuat } from "./ChiselSceneContracts";
 import { TUTORIAL_PUZZLE_TROPHY } from "./ChiselTutorial";
-import { addRoundedRect, addText, createChild, getCameraWorldPos, yawTowardCamera, Z_LIFT } from "./UIKitHelpers";
+import { addGlassPanel, addText, createChild, getCameraWorldPos, PanelTints, yawTowardCamera, Z_LIFT } from "./UIKitHelpers";
 
 // Down-pointing arrow in the XY plane (rows top to bottom), one cube thick.
 const ARROW_ROWS = ["...#...", "...#...", "...#...", "#######", ".#####.", "..###..", "...#..."];
@@ -46,9 +46,6 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
   @input
   @hint("Label text size (font units, not cm)")
   labelTextSize: number = 60;
-  @input
-  @widget(new ColorWidget())
-  labelPanelColor: vec4 = new vec4(1.0, 0.8, 0.45, 0.55);
   @input
   @widget(new ColorWidget())
   labelTextColor: vec4 = new vec4(1.0, 0.99, 0.95, 1.0);
@@ -115,7 +112,7 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
 
     // Floating label above the arrow.
     this.labelObj = createChild("TutorialLabel", root);
-    addRoundedRect(this.labelObj, new vec2(13, LABEL_HALF_H * 2), 1.4, this.labelPanelColor, 0);
+    addGlassPanel(this.labelObj, new vec2(13, LABEL_HALF_H * 2), PanelTints.gold, 0, -1);
     const textObj = createChild("TutorialLabelText", this.labelObj, Z_LIFT);
     addText(textObj, this.labelText, this.labelTextSize, 12, 4.5, this.labelTextColor, 1);
 

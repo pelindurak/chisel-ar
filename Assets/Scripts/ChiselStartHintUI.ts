@@ -4,7 +4,7 @@
 // it moves to spawnForwardCm ahead of the user (level, along the look direction) and spawnUpCm up, turned to face
 // the user, then stays there without moving or turning.
 
-import {addRoundedRect, addText, createChild, yawTowardCamera, Z_LIFT} from "./UIKitHelpers"
+import {addGlassPanel, addText, createChild, PanelTints, yawTowardCamera, Z_LIFT} from "./UIKitHelpers"
 import {ChiselBlockTitle} from "./ChiselBlockTitle"
 import {chiselLog} from "./ChiselSceneContracts"
 import WorldCameraFinderProvider from "InteractionKit.lspkg/Providers/CameraProvider/WorldCameraFinderProvider"
@@ -33,10 +33,6 @@ export class ChiselStartHintUI extends BaseScriptComponent {
 
   @input
   @widget(new ColorWidget())
-  panelColor: vec4 = new vec4(0.62, 0.74, 0.88, 0.65)
-
-  @input
-  @widget(new ColorWidget())
   textColor: vec4 = new vec4(1.0, 0.99, 0.95, 1.0)
 
   @input
@@ -58,7 +54,7 @@ export class ChiselStartHintUI extends BaseScriptComponent {
   onAwake(): void {
     const content = createChild("HintContent", this.getSceneObject())
     this.content = content
-    addRoundedRect(content, new vec2(this.widthCm, this.heightCm), 1.4, this.panelColor, 0)
+    addGlassPanel(content, new vec2(this.widthCm, this.heightCm), PanelTints.info, 0)
     const textObj = createChild("HintText", content, Z_LIFT)
     this.text = addText(textObj, this.lookText + "\n" + this.hintText, this.textSize, this.widthCm - 2, this.heightCm - 1, this.textColor, 1)
     this.createEvent("UpdateEvent").bind(() => this.onUpdate())

@@ -9,10 +9,11 @@ import {Button} from "UIKit.lspkg/Scripts/Components/Button/Button"
 import {addContentToElement} from "UIKit.lspkg/Scripts/Components/Content/ElementContentFactory"
 import {TextAlignment} from "UIKit.lspkg/Scripts/Components/Content/ElementContent"
 import {
-  addRoundedRect,
+  addGlassPanel,
   addText,
   createChild,
   getCameraWorldPos,
+  PanelTints,
   towardCameraFlat,
   UI_THEME,
   yawTowardCamera,
@@ -49,10 +50,6 @@ export class ChiselTutorialCardUI extends BaseScriptComponent {
 
   @input
   @widget(new ColorWidget())
-  panelColor: vec4 = new vec4(0.62, 0.74, 0.88, 0.65)
-
-  @input
-  @widget(new ColorWidget())
   titleColor: vec4 = new vec4(1.0, 0.86, 0.55, 1.0)
 
   @input
@@ -76,7 +73,7 @@ export class ChiselTutorialCardUI extends BaseScriptComponent {
     const h = this.heightCm
     const content = createChild("TutorialCardContent", this.getSceneObject())
     this.content = content
-    addRoundedRect(content, new vec2(w, h), 1.4, this.panelColor, 0)
+    addGlassPanel(content, new vec2(w, h), PanelTints.tutorial, 0)
 
     const titleObj = createChild("TutorialTitle", content, Z_LIFT)
     titleObj.getTransform().setLocalPosition(new vec3(0, h / 2 - 1.6, Z_LIFT))

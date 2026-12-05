@@ -23,6 +23,74 @@ export const UIColors = {
   hint: new vec4(0.98, 0.93, 0.82, 0.4) // warm cream hint
 }
 
+/** v2 panel tints ("light on glass"): faint tinted fill, bright rim, faint outer glow in the rim colour. */
+export type PanelTint = {fill: vec4; rim: vec4}
+
+function hex(h: string, a: number): vec4 {
+  const n = parseInt(h.replace("#", ""), 16)
+  return new vec4(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255, a)
+}
+
+export const PanelTints: Record<"info" | "wrong" | "success" | "tutorial" | "toolbar" | "gold", PanelTint> = {
+  info: {fill: hex("#8E9CF5", 0.32), rim: hex("#FFF4E0", 0.9)},
+  wrong: {fill: hex("#FF7A63", 0.38), rim: hex("#FFD0C6", 0.9)},
+  success: {fill: hex("#5EE0A0", 0.36), rim: hex("#C8FFE4", 0.9)},
+  tutorial: {fill: hex("#8E9CF5", 0.32), rim: hex("#FFD36B", 0.9)},
+  toolbar: {fill: hex("#8E9CF5", 0.24), rim: hex("#FFF4E0", 0.75)},
+  gold: {fill: hex("#FFD36B", 0.32), rim: hex("#FFD36B", 0.9)}
+}
+
+/** v2 text colours. */
+export const TextColors = {
+  primary: hex("#FFFAF0", 1),
+  secondary: hex("#D9E0FF", 1),
+  gold: hex("#FFD36B", 1),
+  ink: hex("#2E2550", 1)
+}
+
+export const PANEL_RIM_CM = 0.35
+export const PANEL_GLOW_CM = 0.8
+export const PANEL_GLOW_ALPHA = 0.22
+export const PANEL_RADIUS_CM = 2.2
+
+/** One v2 glass panel: glow band (outside), fill + rim. Tint and opacity can change later. */
+export class GlassPanel {
+  constructor(
+    public readonly body: RoundedRectangle,
+    public readonly glow: RoundedRectangle
+  ) {}
+
+  setTint(t: PanelTint): void {
+    this.body.backgroundColor = t.fill
+    this.body.borderColor = t.rim
+    this.glow.borderColor = new vec4(t.rim.x, t.rim.y, t.rim.z, PANEL_GLOW_ALPHA)
+  }
+
+  setOpacity(a: number): void {
+    this.body.opacity = a
+    this.glow.opacity = a
+  }
+}
+
+/**
+ * Add a v2 glass panel on `obj` (centred, facing +Z). The glow is a border-only rounded rect 2 × glow larger,
+ * so its band sits just outside the rim. radius < 0 = pill (half the height).
+ */
+export function addGlassPanel(obj: SceneObject, size: vec2, tint: PanelTint, renderOrder: number, radius: number = PANEL_RADIUS_CM): GlassPanel {
+  const r = radius < 0 ? size.y / 2 : Math.min(radius, size.y / 2)
+  const glowObj = createChild(obj.name + "_Glow", obj, -Z_LIFT / 2)
+  const glow = addRoundedRect(
+    glowObj,
+    new vec2(size.x + 2 * PANEL_GLOW_CM, size.y + 2 * PANEL_GLOW_CM),
+    r + PANEL_GLOW_CM,
+    new vec4(0, 0, 0, 0),
+    renderOrder,
+    {size: PANEL_GLOW_CM, color: new vec4(tint.rim.x, tint.rim.y, tint.rim.z, PANEL_GLOW_ALPHA)}
+  )
+  const body = addRoundedRect(obj, size, r, tint.fill, renderOrder, {size: PANEL_RIM_CM, color: tint.rim})
+  return new GlassPanel(body, glow)
+}
+
 /** Create a child SceneObject that inherits the parent's render layer (no SceneUtilities helper in UIKit 2.0). */
 export function createChild(name: string, parent: SceneObject, zLift: number = 0): SceneObject {
   const obj = global.scene.createSceneObject(name)

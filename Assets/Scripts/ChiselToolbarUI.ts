@@ -18,9 +18,11 @@ import {FlexAlign, FlexDirection, FlexJustify} from "UIKit.lspkg/Scripts/Compone
 import {RoundedRectangle} from "UIKit.lspkg/Scripts/Visuals/RoundedRectangle/RoundedRectangle"
 import {ChiselMode} from "./ChiselSceneContracts"
 import {
+  addGlassPanel,
   addRoundedRect,
   createChild,
   getCameraWorldPos,
+  PanelTints,
   towardCameraFlat,
   UI_THEME,
   yawTowardCamera,
@@ -68,11 +70,6 @@ export class ChiselToolbarUI extends BaseScriptComponent {
   @widget(new ColorWidget())
   @hint("Ring colour marking the current mode")
   activeColor: vec4 = new vec4(0.45, 1.0, 0.78, 1.0)
-
-  @input
-  @widget(new ColorWidget())
-  @hint("Translucent panel backing colour (keep it light: dark renders transparent on Specs)")
-  panelColor: vec4 = new vec4(0.62, 0.74, 0.88, 0.38)
 
   @input
   @hint("Label text size (font units, not cm)")
@@ -182,7 +179,7 @@ export class ChiselToolbarUI extends BaseScriptComponent {
     // One host carries the backing AND the content, so setVisible toggles a single object.
     const content = createChild("ToolbarContent", this.getSceneObject())
     this.content = content
-    addRoundedRect(content, new vec2(panelW, panelH), 1.2, this.panelColor, 0)
+    addGlassPanel(content, new vec2(panelW, panelH), PanelTints.toolbar, 0, -1)
 
     // Row layout: Flex, never hand-placed X/Y.
     const row = content.createComponent(FlexLayout.getTypeName()) as FlexLayout

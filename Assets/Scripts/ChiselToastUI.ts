@@ -3,12 +3,13 @@
 // Installed line: UIKit 4.0.1 (RoundedRectangle backing) + raw Text for live coloured text.
 // Host: scene-root authored SceneObject 'ChiselToast' carrying this script.
 
-import {RoundedRectangle} from "UIKit.lspkg/Scripts/Visuals/RoundedRectangle/RoundedRectangle"
 import {
-  addRoundedRect,
+  addGlassPanel,
   addText,
   createChild,
   getCameraWorldPos,
+  GlassPanel,
+  PanelTints,
   towardCameraFlat,
   yawTowardCamera,
   Z_LIFT
@@ -46,18 +47,10 @@ export class ChiselToastUI extends BaseScriptComponent {
 
   @input
   @widget(new ColorWidget())
-  okColor: vec4 = new vec4(0.55, 0.95, 0.78, 0.55)
-
-  @input
-  @widget(new ColorWidget())
-  wrongColor: vec4 = new vec4(1.0, 0.62, 0.55, 0.5)
-
-  @input
-  @widget(new ColorWidget())
   textColor: vec4 = new vec4(1.0, 0.99, 0.95, 1.0)
 
   private content: SceneObject | null = null
-  private backing: RoundedRectangle | null = null
+  private backing: GlassPanel | null = null
   private label: Text | null = null
   private currentText: string = ""
   private showing: boolean = false
@@ -77,8 +70,7 @@ export class ChiselToastUI extends BaseScriptComponent {
     }
     this.currentText = text
     this.label.text = text
-    const fill = ok ? this.okColor : this.wrongColor
-    this.backing.backgroundColor = fill
+    this.backing.setTint(ok ? PanelTints.success : PanelTints.wrong)
     this.baseAlpha = 1
     this.applyAlpha(1)
     this.elapsed = 0
@@ -119,7 +111,7 @@ export class ChiselToastUI extends BaseScriptComponent {
   private build(): void {
     const content = createChild("ToastContent", this.getSceneObject())
     this.content = content
-    this.backing = addRoundedRect(content, new vec2(this.widthCm, this.heightCm), 1.4, this.okColor, 0)
+    this.backing = addGlassPanel(content, new vec2(this.widthCm, this.heightCm), PanelTints.success, 0, -1)
     const textObj = createChild("ToastText", content, Z_LIFT)
     this.label = addText(textObj, "", this.textSize, this.widthCm - 1.6, this.heightCm - 1.0, this.textColor, 1)
     content.enabled = false
@@ -145,7 +137,7 @@ export class ChiselToastUI extends BaseScriptComponent {
 
   private applyAlpha(a: number): void {
     if (this.backing) {
-      this.backing.opacity = a * this.baseAlpha
+      this.backing.setOpacity(a * this.baseAlpha)
     }
     if (this.label) {
       const c = this.textColor

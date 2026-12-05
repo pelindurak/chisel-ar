@@ -43,6 +43,8 @@
     noSurfaceAfterSec: false
     silhouettes: false
     solveAnimator: false
+    solvedTitle: false
+    solvedTitleGapCm: false
     startHint: false
     summonDistanceCm: false
     summonDropCm: false
@@ -72,6 +74,8 @@
       startHint: !<MappingBased.AssignableType_7> 00000000-0000-0000-0000-000000000000
       tutorialCard: !<MappingBased.AssignableType_8> 00000000-0000-0000-0000-000000000000
       tutorialStatue: !<MappingBased.AssignableType_9> 00000000-0000-0000-0000-000000000000
+      solvedTitle: !<MappingBased.AssignableType_10> 00000000-0000-0000-0000-000000000000
+      solvedTitleGapCm: !<float> 2.000000
       summonDistanceCm: !<float> 65.000000
       summonDropCm: !<float> 6.000000
       summonSeconds: 0.600000
@@ -99,6 +103,8 @@
     - // @input AssignableType_7 startHint
     - // @input AssignableType_8 tutorialCard
     - // @input AssignableType_9 tutorialStatue
+    - "// @input AssignableType_10 solvedTitle {\"hint\":\"3D bouncing 'Solved!' title, shown above the block while it rises and merges (replaces the Solved message)\"}"
+    - '// @input float solvedTitleGapCm = 2 {"hint":"Gap between the top of the block and the bottom of the Solved title (cm)"}'
     - '// @input float summonDistanceCm = 65 {"hint":"Distance of the active block centre in front of the eye (cm)"}'
     - '// @input float summonDropCm = 6 {"hint":"How far below eye height the block hovers (cm)"}'
     - '// @input float summonSeconds = 0.6 {"hint":"Seconds of the fly-in tween when a puzzle is summoned"}'

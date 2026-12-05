@@ -33,6 +33,7 @@ import { ChiselToastUI } from "./ChiselToastUI";
 import { ChiselStartHintUI } from "./ChiselStartHintUI";
 import { ChiselTutorialCardUI } from "./ChiselTutorialCardUI";
 import { ChiselTutorialStatue } from "./ChiselTutorialStatue";
+import { ChiselBlockTitle } from "./ChiselBlockTitle";
 import { TUTORIAL_STEPS, TUTORIAL_ROTATE_DEG, tutorialGoalMet } from "./ChiselTutorial";
 import { getClues } from "./ChiselClues";
 
@@ -55,6 +56,15 @@ export class ChiselMain extends BaseScriptComponent {
   @input startHint!: ChiselStartHintUI;
   @input tutorialCard!: ChiselTutorialCardUI;
   @input tutorialStatue!: ChiselTutorialStatue;
+
+  @input
+  @allowUndefined
+  @hint("3D bouncing 'Solved!' title, shown above the block while it rises and merges (replaces the Solved message)")
+  solvedTitle: ChiselBlockTitle;
+
+  @input
+  @hint("Gap between the top of the block and the bottom of the Solved title (cm)")
+  solvedTitleGapCm: number = 2;
 
   @input
   @hint("Distance of the active block centre in front of the eye (cm)")
@@ -324,7 +334,8 @@ export class ChiselMain extends BaseScriptComponent {
     const n = r.wrong.length;
     chiselLog("check_result", { puzzle: st.activePuzzle, wrong: n, solved: r.solved, cubes: r.wrong.slice(0, 40), tutorial: this.inTutorial() });
     if (r.solved) {
-      this.toast.showCheckResult(this.messageSolved, true);
+      if (this.solvedTitle) this.toast.hideCheckResult();
+      else this.toast.showCheckResult(this.messageSolved, true);
       this.blockController.setWrongSet(null);
       this.startSolve();
     } else {
@@ -362,19 +373,40 @@ export class ChiselMain extends BaseScriptComponent {
       targetRot: statue.rot,
       targetScale: statue.cubeCm / this.blockController.getCubeCm(),
     };
+    this.showSolvedTitle(hover.pos, def.size * this.blockController.getCubeCm());
     this.solveAnimator.play(
       this.blockController,
       targets,
       (phase: string) => {
         if (phase === "merged") {
           this.audio.playSolveFanfare();
+          this.hideSolvedTitle(); // the statue flies home now
         }
       },
       () => (tutorial ? this.finishTutorial() : this.finishSolve(i))
     );
   }
 
+  /** Bouncing "Solved!" centred above where the block hovers during the solve. */
+  private showSolvedTitle(hoverPos: vec3, blockCm: number): void {
+    if (!this.solvedTitle) return;
+    const h = this.solvedTitle.getSizeCm().y;
+    // Half the block's diagonal clears it at any turn while it rises upright.
+    const y = hoverPos.y + blockCm * 0.71 + this.solvedTitleGapCm + h / 2;
+    this.solvedTitle.getTransform().setWorldPosition(new vec3(hoverPos.x, y, hoverPos.z));
+    this.solvedTitle.show();
+    chiselLog("solved_title_shown", { y: y });
+  }
+
+  private hideSolvedTitle(): void {
+    if (this.solvedTitle && this.solvedTitle.isShowing()) {
+      this.solvedTitle.hide();
+      chiselLog("solved_title_hidden", {});
+    }
+  }
+
   private finishSolve(i: number): void {
+    this.hideSolvedTitle();
     this.silhouettes.setSolved(i, true);
     this.blockController.setVisible(false);
     this.blockController.resetScale();
@@ -560,6 +592,7 @@ export class ChiselMain extends BaseScriptComponent {
 
   /** The trophy flew back: it stays as a gold statue; the tutorial can be replayed. */
   private finishTutorial(): void {
+    this.hideSolvedTitle();
     this.tutStep = -1;
     this.tutDone = true;
     this.tutGen++;
@@ -646,6 +679,8 @@ export class ChiselMain extends BaseScriptComponent {
     tutorialCardText: string;
     tutorialArrowVisible: boolean;
     tutorialStatueSolved: boolean;
+    solvedTitleVisible: boolean;
+    logoVisible: boolean;
   } {
     const st = this.state ? this.cur() : null;
     const counts = st ? st.counts() : { present: 0, chiselled: 0, marked: 0 };
@@ -681,6 +716,8 @@ export class ChiselMain extends BaseScriptComponent {
       tutorialCardText: ready ? this.tutorialCard.getText() : "",
       tutorialArrowVisible: ready ? this.tutorialStatue.isArrowVisible() : false,
       tutorialStatueSolved: ready ? this.tutorialStatue.isSolved() : false,
+      solvedTitleVisible: this.solvedTitle ? this.solvedTitle.isShowing() : false,
+      logoVisible: this.startHint ? this.startHint.isLogoShowing() : false,
     };
   }
 

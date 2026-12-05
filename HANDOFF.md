@@ -50,7 +50,7 @@ tempAssetGen/     scripts that generated the sounds/music (delete before going p
 | `ChiselBlockMesh.ts`, `ChiselClues.ts`, `ChiselVoxelPick.ts` | Pure helpers: meshes, clues, ray-to-voxel picking. |
 | `ChiselToolbarUI.ts`, `ChiselToastUI.ts`, `ChiselStartHintUI.ts`, `UIKitHelpers.ts` | UI built with UIKit 4.0: mode and Check buttons, the Check result message, the two-line start hint. |
 | `ChiselTutorial.ts` | Tutorial steps: card text, which tutorial block, glowing cubes, start state, goal (`cubes` / `solve` / `rotate` / `check`). Pure data. |
-| `ChiselTutorialStatue.ts` | The grey trophy "Tutorial" statue: spawns in front of the user at start, floating label, bobbing voxel arrow, turns gold when finished. |
+| `ChiselTutorialStatue.ts` | The grey trophy "Tutorial" statue: placed on the first real surface found (`placeAt`, before any puzzle statue), floating label, bobbing voxel arrow, turns gold when finished. |
 | `ChiselTutorialCardUI.ts` | Step card above the block: "Step n of 11: title", text, Skip step / Exit tutorial buttons. |
 | `ChiselBlockTitle.ts`, `ChiselTitleMesh.ts` | 3D block-letter titles: the "Chisel" logo above the start hint and the bouncing "Solved!" (see "Title design"). |
 | `ChiselAudioController.ts` | Sound effects and music. |
@@ -67,8 +67,8 @@ tempAssetGen/     scripts that generated the sounds/music (delete before going p
   - flat: 4 vertical rays around the footprint all land within 2.5 cm of the spot's height;
   - at least 50 cm from other statues.
 - **Relaxing:** after 20 s the floor also counts and the spacing drops to 30 cm.
-- **Placing:** statues are placed in `PUZZLES` order and turned to face the user. The finder stops when all 7 are placed.
-- **Hit tests only see what the camera sees** (depth-based, in the preview and on device). From the Sunlit Room start view, only the TV sideboard is visible, so about 3 statues appear there. The rest appear as the user looks around.
+- **Placing:** the first accepted spot goes to the tutorial trophy (`onTutorialSpot`, passed on by ChiselMain to `ChiselTutorialStatue.placeAt`); then statues are placed in `PUZZLES` order. All face the user. The "No surface found" line shows only while neither the trophy nor any statue is placed. The finder stops once the trophy and all 7 statues are placed.
+- **Hit tests only see what the camera sees** (depth-based, in the preview and on device). From the Sunlit Room start view, only the TV sideboard is visible, so the trophy and about 3 statues appear there. The rest appear as the user looks around.
 - Session options use `filter = false`. The default smoothing filter can return nothing for fresh rays.
 
 ### Move mode: real-object grab (`ChiselBlockController.beginGrab / applyGrab`)
@@ -87,7 +87,7 @@ tempAssetGen/     scripts that generated the sounds/music (delete before going p
 - **Known trade-off:** with a *far* (ray) pinch the grip is on the block's front face, about 12 cm from its centre. A twist then swings the centre (about 9 cm at 45°, 17 cm at 90°). The user was offered "far pinches twist around the centre" and hasn't decided.
 
 ### Start hint
-One card with two lines. On the first frame the camera is known it is placed in front of the user, like the tutorial statue: `spawnForwardCm` (80) ahead along the level look direction and `spawnUpCm` (6) up (raised from -8 so the tutorial statue's label and arrow sit clear below-right of it). It is turned to face the user once, at spawn; after that it neither moves nor turns. The "Chisel" logo is its child, so it comes along. Logs `start_hint_spawned`. Lines: "Look around to find the grey statues" / "Pinch a grey statue to start solving". Text size 80 on a 36 × 9 cm card, toolbar blue at 0.65 opacity. Shown until a puzzle is picked, and again after a solve.
+One card with two lines. On the first frame the camera is known it is placed in front of the user, `spawnForwardCm` (80) ahead along the level look direction and `spawnUpCm` (-6) up, so the logo and card together are centred on the eyeline (they span about ±10 cm, ±7°). It is turned to face the user once, at spawn; after that it neither moves nor turns. The "Chisel" logo is its child, so it comes along. Logs `start_hint_spawned`. Lines: "Look around to find the grey statues" / "Pinch a grey statue to start solving". Text size 80 on a 36 × 9 cm card, toolbar blue at 0.65 opacity. Shown until a puzzle is picked, and again after a solve.
 If no statue is placed within 30 s (`ChiselMain.noSurfaceAfterSec`), the first line becomes "No surface found. Look at a table" (`messageNoSurface`) until the first statue is placed (log event `no_surface_hint`).
 
 ### Tutorial
@@ -118,6 +118,7 @@ Scenarios live in `Assets/Tests/` and are registered in `LeafIndex.ts`. Each `cN
 - **Reset the Preview 1 camera first** (`MovePreviewCamera` action `reset`). A moved camera breaks c1 and c6.
 - **"The operation timed out":** the preview usually reset while the test was launching, and the test never started (no `RUNS:` line in the log). Run it again.
 - **Results:** read the Lens Studio log under `%LOCALAPPDATA%/Snap/Lens Studio/logs/` and grep for `RUNS:`, `PASSED`, `FAILED` and the `C1`…`C6` lines the tests print.
+- **The tutorial trophy** waits for the surface finder too: `ensureTutorialPlaced()` in `ChiselTutorialScenario.ts` falls back to `placeAt` in front of the camera after 8 s (logged `FALLBACK`).
 - **Tests can't turn the camera,** so statues outside the start view are placed by `ensurePlaced()` in `ChiselTestUtils.ts` via `placeStatueAt`. Each such placement is logged as `FALLBACK`. c4 also has a logged fallback (`setPose`) if its grab doesn't carry the block far enough.
 - **For the user:** in the LEAF panel, click New Session → **+** → choose a scenario → ▶. "Not Connected" is device-only and greyed out; that's normal.
 

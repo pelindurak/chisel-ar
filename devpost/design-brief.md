@@ -72,7 +72,7 @@ Testing the puzzles (CLAD's job, before building them into the Lens):
 - Voice: none.
 
 ## Tutorial
-- When the Lens starts, a grey trophy statue spawns in front of the user, to the right of the start hint, with a floating "Tutorial" label above it and a bobbing arrow pointing down at it. Pinch it to start the tutorial.
+- A grey trophy statue goes on the first real surface found, before any puzzle statue, with a floating "Tutorial" label above it and a bobbing arrow pointing down at it. Pinch it to start the tutorial.
 - The tutorial is optional and can be abandoned at any point with "Exit tutorial" on the step card. Abandoning resets its progress, so the next start is step 1. Picking a puzzle statue also abandons it. "Skip step" skips one step.
 - A step card above the block shows "Step n of 11", the step's title and one or two sentences. Each step moves on by itself once its goal is done ("Nice!").
 - Steps: 1 Chisel (pop the glowing cubes), 2 Mark, 3 Restore (bring back a ghost), 4 a 0 (pop the whole row), 5 a full row (mark all), 6 a plain number (one group: mark the middle 3 of a 4 in 5), 7 a circled number (two groups), 8 a squared number (three or more groups), 9 Move/Rotate (turn the block to read numbers on its edges), 10 lines cross (solve a flat 3×3 using rows and columns; blank faces have no hint), 11 Check (solve a trophy and press Check).
@@ -97,7 +97,7 @@ Each one can be checked in Lens Studio's preview.
 4. Completing a puzzle and pressing Check plays the solve, even if the block was moved away: it rises to hover in front of me, numbers disappear, it turns upright to the solution's orientation while the edges round, cubes merge into a smooth coloured model, and it flies back to its spot, where it replaces the grey silhouette.
 5. Puzzles of different sizes (at least a small one like 3×3×3 or 4×4×4 and a larger one) can be picked and solved, and their numbers are readable from where I stand.
 6. Grey silhouettes appear on the room's real level surfaces (no Lens-made furniture), spaced apart, each has exactly one solution from its numbers (solver check), and each solved statue clearly reads as its thing in its colours.
-7. A "Tutorial" statue with a label and an arrow is in view at the start. Pinching it starts an 11-step tutorial that can be completed step by step (ending with a gold trophy statue), skipped a step at a time, or abandoned at any point, after which it starts again from step 1.
+7. A "Tutorial" statue with a label and an arrow appears on the first real surface found in view at the start. Pinching it starts an 11-step tutorial that can be completed step by step (ending with a gold trophy statue), skipped a step at a time, or abandoned at any point, after which it starts again from step 1.
 
 ## Out of scope
 - Saving progress between sessions.

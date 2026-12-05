@@ -67,6 +67,7 @@ export class ChiselTutorialScenario extends Scenario {
     await ensureTutorialPlaced(main) // the trophy, label and arrow show once it is on a surface
     let s = main.getState()
     expect(main.tutorialStatue.getLabelText()).toBe("Tutorial")
+    expect(main.tutorialStatue.isLabelVisible()).toBe(true)
     expect(s.tutorialArrowVisible).toBe(true)
     await startTutorial(ix, main)
     s = main.getState()
@@ -133,6 +134,7 @@ export class ChiselTutorialScenario extends Scenario {
     expect(s.tutorialActive).toBe(false)
     expect(s.tutorialStatueSolved).toBe(true)
     expect(s.tutorialArrowVisible).toBe(false)
+    expect(main.tutorialStatue.isLabelVisible()).toBe(false)
     expect(s.tutorialCardVisible).toBe(false)
     expect(main.startHint.isShowing()).toBe(true)
   }

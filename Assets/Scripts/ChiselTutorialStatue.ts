@@ -2,7 +2,7 @@
 // Owns: a grey trophy silhouette placed on the first real surface the statue finder accepts (before any
 //   puzzle statue; placeAt, called by ChiselMain), its box collider and
 //   IK Interactable (pinch to start the tutorial), a floating "Tutorial" label above it and a bobbing voxel
-//   arrow pointing down at it. When the tutorial is finished the trophy turns gold.
+//   arrow pointing down at it. When the tutorial is finished the trophy turns gold and the label and arrow go.
 // Host: scene-root authored SceneObject 'ChiselTutorialStatue' carrying this script.
 // @inputs: silhouetteMaterial, solvedMaterial, silhouetteColor, arrowColor, labelText.
 // Must NOT: run the tutorial itself (it only reports picks) or subscribe IK events in onAwake.
@@ -131,7 +131,7 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
 
   private setChildrenEnabled(on: boolean): void {
     this.statueObj.enabled = on;
-    this.labelObj.enabled = on && !this.active;
+    this.labelObj.enabled = on && !this.active && !this.solved;
     this.arrowObj.enabled = on && !this.active && !this.solved;
   }
 
@@ -210,7 +210,7 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
     this.applyPickable();
   }
 
-  /** Finished: the trophy turns gold and the arrow goes away (the label stays, for a replay). */
+  /** Finished: the trophy turns gold and the label and arrow go away (the trophy stays pinchable, for a replay). */
   public setSolved(solved: boolean): void {
     this.solved = solved;
     this.applyLook();
@@ -227,6 +227,10 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
 
   public isArrowVisible(): boolean {
     return this.arrowObj.enabled;
+  }
+
+  public isLabelVisible(): boolean {
+    return this.labelObj.enabled;
   }
 
   public getLabelText(): string {

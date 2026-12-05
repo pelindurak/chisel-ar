@@ -39,7 +39,7 @@ const BUTTONS: ButtonSpec[] = [
   {id: "chisel", label: "Chisel", icon: "../Icons/carpenter.png", style: "Primary"},
   {id: "mark", label: "Mark", icon: "../Icons/pin_drop.png", style: "Primary"},
   {id: "restore", label: "Restore", icon: "../Icons/settings_backup_restore.png", style: "Primary"},
-  {id: "move", label: "Move/Rotate", icon: "../Icons/open_with.png", style: "Primary"},
+  {id: "move", label: "Move\nRotate", icon: "../Icons/open_with.png", style: "Primary"},
   {id: "check", label: "Check", icon: "../Icons/task_alt.png", style: "Prism"}
 ]
 
@@ -74,7 +74,7 @@ export class ChiselToolbarUI extends BaseScriptComponent {
 
   @input
   @hint("Label text size (font units, not cm)")
-  labelTextSize: number = 22
+  labelTextSize: number = 32
 
   @input
   @hint("Icon size (cm)")
@@ -238,6 +238,13 @@ export class ChiselToolbarUI extends BaseScriptComponent {
       spacing: 0.25
     })
     applyContentFont(content, "button")
+    if (spec.label.indexOf("\n") >= 0) {
+      // Two-line label: UIKit gives the text a one-line slot and truncates; let the second line show.
+      content.onInitialized.add(() => {
+        const t = content.textComponent
+        if (t) t.verticalOverflow = VerticalOverflow.Overflow
+      })
+    }
     if (icon) {
       content.leadingIconSize = this.iconSizeCm
     }

@@ -910,7 +910,6 @@
     followOffsetCm: true
     towardCameraCm: true
     activeColor: true
-    labelTextSize: true
     iconSizeCm: true
   ScriptTypesDefault:
     {}
@@ -922,7 +921,7 @@
       followOffsetCm: 5.500000
       towardCameraCm: !<float> 5.000000
       activeColor: !<Vec4> {x: 0.450000, y: 1.000000, z: 0.780000, w: 1.000000}
-      labelTextSize: !<float> 22.000000
+      labelTextSize: !<float> 32.000000
       iconSizeCm: 1.900000
   ScriptTypes:
     "":

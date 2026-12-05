@@ -64,5 +64,5 @@
     - '// @input float followOffsetCm = 5.5 {"hint":"Vertical gap between block bottom and toolbar centre, added to the block half extent (cm)"}'
     - '// @input float towardCameraCm = 5 {"hint":"Horizontal offset toward the camera from the block centre (cm)"}'
     - '// @input vec4 activeColor = {0.45,1,0.78,1} {"hint":"Ring colour marking the current mode", "widget":"color"}'
-    - '// @input float labelTextSize = 22 {"hint":"Label text size (font units, not cm)"}'
+    - '// @input float labelTextSize = 32 {"hint":"Label text size (font units, not cm)"}'
     - '// @input float iconSizeCm = 1.9 {"hint":"Icon size (cm)"}'

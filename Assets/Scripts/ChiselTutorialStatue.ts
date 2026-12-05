@@ -59,10 +59,10 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
   @hint("Arrow cube size (cm)")
   arrowCubeCm: number = 1.0;
   @input
-  @hint("Distance (cm) at which the label is its authored size; farther away it grows to look the same size")
+  @hint("Distance (cm) at which the label and arrow are their authored size; farther away they grow to look the same size")
   labelRefDistanceCm: number = 70;
   @input
-  @hint("Largest label scale (caps the growth far away)")
+  @hint("Largest label/arrow scale (caps the growth far away)")
   labelMaxScale: number = 10;
 
   private pickedEvent: Event<void> = new Event<void>();
@@ -156,22 +156,25 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
     const cam = getCameraWorldPos();
     const top = base.y + this.extent / 2;
     const arrowH = ARROW_ROWS.length * this.arrowCubeCm;
-    const bob = 1.2 * Math.sin(this.time * 3);
-    const arrowPos = new vec3(base.x, top + 2.5 + arrowH / 2 + bob, base.z);
+    // Arrow + label keep a constant on-screen size: one scale (never below 1) from the distance to the
+    // marker, applied to the arrow, the label, the gaps and the bob, so the stack grows up from the trophy top.
+    let s = 1;
+    if (cam && this.labelRefDistanceCm > 0) {
+      const anchor = new vec3(base.x, top + arrowH, base.z);
+      s = Math.min(Math.max(1, cam.distance(anchor) / this.labelRefDistanceCm), Math.max(1, this.labelMaxScale));
+    }
+    const scale = new vec3(s, s, s);
+    const bob = 1.2 * s * Math.sin(this.time * 3);
+    const arrowPos = new vec3(base.x, top + (2.5 + arrowH / 2) * s + bob, base.z);
     const at = this.arrowObj.getTransform();
     at.setWorldPosition(arrowPos);
     at.setWorldRotation(yawTowardCamera(arrowPos, cam));
-    // Label: constant on-screen size — scale with distance (never below 1), bottom edge kept above the arrow.
+    at.setLocalScale(scale);
+    const labelPos = new vec3(base.x, top + (2.5 + arrowH + 3.5 + LABEL_HALF_H) * s, base.z);
     const lt = this.labelObj.getTransform();
-    const anchor = new vec3(base.x, top + 2.5 + arrowH + 6, base.z);
-    let s = 1;
-    if (cam && this.labelRefDistanceCm > 0) {
-      s = Math.min(Math.max(1, cam.distance(anchor) / this.labelRefDistanceCm), Math.max(1, this.labelMaxScale));
-    }
-    const labelPos = new vec3(base.x, top + 2.5 + arrowH + 3.5 + LABEL_HALF_H * s, base.z);
     lt.setWorldPosition(labelPos);
     lt.setWorldRotation(yawTowardCamera(labelPos, cam));
-    lt.setLocalScale(new vec3(s, s, s));
+    lt.setLocalScale(scale);
   }
 
   private applyLook(): void {

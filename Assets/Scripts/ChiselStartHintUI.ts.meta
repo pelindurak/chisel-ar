@@ -70,5 +70,5 @@
     - '// @input vec4 panelColor = {0.62,0.74,0.88,0.65} {"widget":"color"}'
     - '// @input vec4 textColor = {1,0.99,0.95,1} {"widget":"color"}'
     - '// @input float spawnForwardCm = 80 {"hint":"Spawn point relative to the user at Lens start: forward along the level look direction, and up (cm)"}'
-    - // @input float spawnUpCm = 6
+    - // @input float spawnUpCm = -6
     - '// @input AssignableType_1 logo {"hint":"3D logo shown above the card while the hint shows (a child of this object)"}'

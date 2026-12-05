@@ -31,7 +31,9 @@
   ScriptInputsHidden:
     arrowColor: false
     arrowCubeCm: false
+    labelMaxScale: false
     labelPanelColor: false
+    labelRefDistanceCm: false
     labelText: false
     labelTextColor: false
     labelTextSize: false
@@ -62,6 +64,8 @@
       statueFootprintCm: !<float> 16.000000
       minPinchColliderCm: !<float> 14.000000
       arrowCubeCm: 1.300000
+      labelRefDistanceCm: !<float> 70.000000
+      labelMaxScale: !<float> 10.000000
   ScriptTypes:
     -
       {}
@@ -78,3 +82,5 @@
     - // @input float statueFootprintCm = 12
     - // @input float minPinchColliderCm = 14
     - '// @input float arrowCubeCm = 1 {"hint":"Arrow cube size (cm)"}'
+    - '// @input float labelRefDistanceCm = 70 {"hint":"Distance (cm) at which the label and arrow are their authored size; farther away they grow to look the same size"}'
+    - '// @input float labelMaxScale = 10 {"hint":"Largest label/arrow scale (caps the growth far away)"}'

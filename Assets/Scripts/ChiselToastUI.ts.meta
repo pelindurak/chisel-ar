@@ -33,12 +33,10 @@
     fadeSeconds: false
     followOffsetCm: false
     heightCm: false
-    okColor: false
     textColor: false
     textSize: false
     towardCameraCm: false
     widthCm: false
-    wrongColor: false
   ScriptTypesHidden:
     {}
   ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
@@ -55,8 +53,6 @@
       followOffsetCm: !<float> 5.000000
       towardCameraCm: !<float> 2.000000
       textSize: !<float> 44.000000
-      okColor: !<Vec4> {x: 0.550000, y: 0.950000, z: 0.780000, w: 0.550000}
-      wrongColor: !<Vec4> {x: 1.000000, y: 0.620000, z: 0.550000, w: 0.500000}
       textColor: !<Vec4> {x: 1.000000, y: 0.990000, z: 0.950000, w: 1.000000}
   ScriptTypes:
     -
@@ -69,6 +65,4 @@
     - '// @input float followOffsetCm = 5 {"hint":"Gap above the block top, added to the block half extent (cm)"}'
     - '// @input float towardCameraCm = 2 {"hint":"Horizontal offset toward the camera from the block centre (cm)"}'
     - '// @input float textSize = 44 {"hint":"Message text size (font units, not cm)"}'
-    - '// @input vec4 okColor = {0.55,0.95,0.78,0.55} {"widget":"color"}'
-    - '// @input vec4 wrongColor = {1,0.62,0.55,0.5} {"widget":"color"}'
     - '// @input vec4 textColor = {1,0.99,0.95,1} {"widget":"color"}'

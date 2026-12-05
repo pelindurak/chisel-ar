@@ -33,7 +33,6 @@
     buttonTextSize: false
     followOffsetCm: false
     heightCm: false
-    panelColor: false
     textColor: false
     titleColor: false
     titleTextSize: false
@@ -53,7 +52,6 @@
       titleTextSize: !<float> 40.000000
       bodyTextSize: !<float> 34.000000
       buttonTextSize: !<float> 26.000000
-      panelColor: !<Vec4> {x: 0.620000, y: 0.740000, z: 0.880000, w: 0.650000}
       titleColor: !<Vec4> {x: 1.000000, y: 0.860000, z: 0.550000, w: 1.000000}
       textColor: !<Vec4> {x: 1.000000, y: 0.990000, z: 0.950000, w: 1.000000}
   ScriptTypes:
@@ -66,6 +64,5 @@
     - '// @input float titleTextSize = 34 {"hint":"Title text size (font units, not cm)"}'
     - '// @input float bodyTextSize = 28 {"hint":"Body text size (font units, not cm)"}'
     - '// @input float buttonTextSize = 24 {"hint":"Button label text size (font units, not cm)"}'
-    - '// @input vec4 panelColor = {0.62,0.74,0.88,0.65} {"widget":"color"}'
     - '// @input vec4 titleColor = {1,0.86,0.55,1} {"widget":"color"}'
     - '// @input vec4 textColor = {1,0.99,0.95,1} {"widget":"color"}'

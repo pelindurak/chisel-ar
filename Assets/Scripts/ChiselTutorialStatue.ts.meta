@@ -32,7 +32,6 @@
     arrowColor: false
     arrowCubeCm: false
     labelMaxScale: false
-    labelPanelColor: false
     labelRefDistanceCm: false
     labelText: false
     labelTextColor: false
@@ -58,7 +57,6 @@
       arrowColor: !<Vec4> {x: 1.000000, y: 0.800000, z: 0.450000, w: 1.000000}
       labelText: Tutorial
       labelTextSize: !<float> 60.000000
-      labelPanelColor: !<Vec4> {x: 1.000000, y: 0.800000, z: 0.450000, w: 0.550000}
       labelTextColor: !<Vec4> {x: 1.000000, y: 0.990000, z: 0.950000, w: 1.000000}
       statueCubeMaxCm: !<float> 5.000000
       statueFootprintCm: !<float> 16.000000
@@ -76,7 +74,6 @@
     - '// @input vec4 arrowColor = {1,0.8,0.45,1} {"widget":"color"}'
     - '// @input string labelText = "Tutorial"'
     - '// @input float labelTextSize = 60 {"hint":"Label text size (font units, not cm)"}'
-    - '// @input vec4 labelPanelColor = {1,0.8,0.45,0.55} {"widget":"color"}'
     - '// @input vec4 labelTextColor = {1,0.99,0.95,1} {"widget":"color"}'
     - // @input float statueCubeMaxCm = 5
     - // @input float statueFootprintCm = 12

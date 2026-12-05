@@ -1,0 +1,89 @@
+- !<AssetImportMetadata/73662515-023d-4ebd-a8df-c1f9bea125ab>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 3f7fa9d3-548d-47aa-ad56-b7bf7cb66761
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 3f7fa9d3-548d-47aa-ad56-b7bf7cb66761
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 770474f6-024a-4a1f-8ff4-029caadfed98
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/770474f6-024a-4a1f-8ff4-029caadfed98>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 54739094-097c-462f-be5c-95a7439dea52
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    bounce: false
+    cellCm: false
+    color: false
+    colorMode: false
+    depthCubes: false
+    faceCamera: false
+    inkColor: false
+    kern: false
+    material: false
+    pitchDeg: false
+    stagger: false
+    startVisible: false
+    tallL: false
+    text: false
+    yawDeg: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - material: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      text: Chisel
+      cellCm: 0.700000
+      depthCubes: !<float> 3.000000
+      colorMode: marble
+      color: !<Vec4> {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}
+      inkColor: !<Vec4> {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}
+      kern: !<float> 0.000000
+      tallL: !<float> 3.000000
+      stagger: !<float> 1.000000
+      yawDeg: !<float> 18.000000
+      pitchDeg: !<float> 12.000000
+      bounce: false
+      faceCamera: false
+      startVisible: false
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input Asset.Material material {"hint":"Unlit vertex-colour material (ChiselAtlasUnlit)"}'
+    - '// @input string text = "Chisel"'
+    - '// @input float cellCm = 0.7 {"hint":"Size of one cube of a letter (cm)"}'
+    - '// @input float depthCubes = 3 {"hint":"Extrusion depth, in cubes"}'
+    - '// @input string colorMode = "marble" {"widget":"combobox", "values":[{"label":"Marble fronts, colour on the sides", "value":"marble"}, {"label":"One colour", "value":"single"}, {"label":"Rainbow", "value":"rainbow"}]}'
+    - '// @input vec4 color = {1,0.788,0.235,1} {"widget":"color"}'
+    - '// @input vec4 inkColor = {0.118,0.125,0.212,1} {"widget":"color"}'
+    - '// @input float kern {"hint":"Empty cubes between letters"}'
+    - '// @input float tallL = 3 {"hint":"Extra cubes on top of each l (0 = off)"}'
+    - '// @input float stagger = 1 {"hint":"Every other letter sits this many cubes further back"}'
+    - '// @input float yawDeg = 18 {"hint":"Turn of the letters, to show their left sides (degrees)"}'
+    - '// @input float pitchDeg = 12 {"hint":"Tip of the letters toward the viewer, to show their tops (degrees)"}'
+    - '// @input bool bounce {"hint":"Letters hop in a wave along the word"}'
+    - '// @input bool faceCamera {"hint":"Yaw toward the user every frame while visible (off when the parent already does)"}'
+    - // @input bool startVisible

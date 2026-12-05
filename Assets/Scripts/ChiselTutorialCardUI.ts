@@ -14,6 +14,7 @@ import {
   addText,
   createChild,
   getCameraWorldPos,
+  GlassPanel,
   PanelTints,
   TextColors,
   towardCameraFlat,
@@ -68,6 +69,8 @@ export class ChiselTutorialCardUI extends BaseScriptComponent {
   public readonly onExit: PublicApi<void> = this.onExitEvent.publicApi()
 
   private content: SceneObject | null = null
+  private panel: GlassPanel | null = null
+  private success = false
   private counter: Text | null = null
   private title: Text | null = null
   private body: Text | null = null
@@ -81,7 +84,7 @@ export class ChiselTutorialCardUI extends BaseScriptComponent {
     const inner = w - 2 * PAD_X
     const content = createChild("TutorialCardContent", this.getSceneObject())
     this.content = content
-    addGlassPanel(content, new vec2(w, h), PanelTints.tutorial, 0)
+    this.panel = addGlassPanel(content, new vec2(w, h), PanelTints.tutorial, 0)
 
     // Top to bottom: counter, gold title, body, then the two buttons along the bottom edge.
     let y = h / 2 - PAD_Y
@@ -137,6 +140,7 @@ export class ChiselTutorialCardUI extends BaseScriptComponent {
 
   public showStep(step: number, total: number, title: string, text: string): void {
     this.stepLine = "Step " + step + " of " + total + ": " + title
+    this.setSuccessLook(false)
     if (this.counter) this.counter.text = "Step " + step + " of " + total
     if (this.title) this.title.text = title
     if (this.body) this.body.text = text
@@ -145,6 +149,23 @@ export class ChiselTutorialCardUI extends BaseScriptComponent {
 
   public hide(): void {
     if (this.content) this.content.enabled = false
+  }
+
+  /** Step done: the card turns mint and its title reads `message` (e.g. "Nice!") until the next showStep. */
+  public showSuccess(message: string): void {
+    this.setSuccessLook(true)
+    if (this.title) this.title.text = message
+    if (this.body) this.body.text = ""
+  }
+
+  public isSuccessShowing(): boolean {
+    return this.success && this.isShowing()
+  }
+
+  private setSuccessLook(on: boolean): void {
+    this.success = on
+    if (this.panel) this.panel.setTint(on ? PanelTints.success : PanelTints.tutorial)
+    if (this.title) this.title.textFill.color = on ? TextColors.primary : TextColors.gold
   }
 
   public isShowing(): boolean {

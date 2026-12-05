@@ -109,7 +109,7 @@
     - '// @input string messageWrongTemplate = "{n} cubes are wrong"'
     - '// @input string messageWrongSingular = "1 cube is wrong"'
     - '// @input string messageSolved = "Solved!"'
-    - '// @input string messageStepDone = "Nice!" {"hint":"Toast when a tutorial step is done"}'
+    - '// @input string messageStepDone = "Nice!" {"hint":"Tutorial card title when a step is done (the card turns mint until the next step)"}'
     - "// @input string messageTutorialCheckEarly = \"Follow the card above the block\" {\"hint\":\"Toast when Check is pressed before the tutorial's last step\"}"
     - '// @input float tutorialStepDelaySec = 1.1 {"hint":"Seconds between finishing a tutorial step and the next one"}'
     - '// @input float noSurfaceAfterSec = 30 {"hint":"If no statue is placed after this many seconds, the hint asks the user to look at a surface"}'

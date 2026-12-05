@@ -89,7 +89,7 @@ export class ChiselMain extends BaseScriptComponent {
   messageSolved: string = "Solved!";
 
   @input
-  @hint("Toast when a tutorial step is done")
+  @hint("Tutorial card title when a step is done (the card turns mint until the next step)")
   messageStepDone: string = "Nice!";
 
   @input
@@ -568,7 +568,8 @@ export class ChiselMain extends BaseScriptComponent {
 
   private completeTutorialStep(): void {
     this.tutAdvancing = true;
-    this.toast.showCheckResult(this.messageStepDone, true);
+    this.toast.hideCheckResult(); // e.g. an early-Check toast still showing
+    this.tutorialCard.showSuccess(this.messageStepDone);
     this.audio.playMarkTick();
     chiselLog("tutorial_step_done", { step: this.tutStep + 1 });
     this.tutDelayGen = this.tutGen;

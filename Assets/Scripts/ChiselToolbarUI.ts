@@ -122,14 +122,16 @@ export class ChiselToolbarUI extends BaseScriptComponent {
     }
   }
 
+  /** Where the row's centre goes for a block: below it, in front of its front face (big blocks would otherwise hide the row). */
+  public anchorPoint(blockCenterWorld: vec3, blockHalfExtentCm: number): vec3 {
+    const toward = towardCameraFlat(blockCenterWorld, getCameraWorldPos())
+    const dy = -(blockHalfExtentCm + this.followOffsetCm)
+    return blockCenterWorld.add(new vec3(0, dy, 0)).add(toward.uniformScale(blockHalfExtentCm + 1))
+  }
+
   public setAnchor(blockCenterWorld: vec3, blockHalfExtentCm: number): void {
     const cam = getCameraWorldPos()
-    const toward = towardCameraFlat(blockCenterWorld, cam)
-    // Below the block, in front of its front face (big blocks would otherwise hide the row).
-    const dy = -(blockHalfExtentCm + this.followOffsetCm)
-    const pos = blockCenterWorld
-      .add(new vec3(0, dy, 0))
-      .add(toward.uniformScale(blockHalfExtentCm + 1))
+    const pos = this.anchorPoint(blockCenterWorld, blockHalfExtentCm)
     const t = this.getTransform()
     t.setWorldPosition(pos)
     // Keep the row's apparent size constant (as if it were 60 cm away) whatever the block size.

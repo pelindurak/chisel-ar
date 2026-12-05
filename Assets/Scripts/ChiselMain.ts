@@ -59,12 +59,8 @@ export class ChiselMain extends BaseScriptComponent {
 
   @input
   @allowUndefined
-  @hint("3D bouncing 'Solved!' title, shown above the block while it rises and merges (replaces the Solved message)")
+  @hint("3D bouncing 'Solved!' title, shown where the toolbar was while the block rises and merges (replaces the Solved message)")
   solvedTitle: ChiselBlockTitle;
-
-  @input
-  @hint("Gap between the top of the block and the bottom of the Solved title (cm)")
-  solvedTitleGapCm: number = 2;
 
   @input
   @hint("Distance of the active block centre in front of the eye (cm)")
@@ -373,7 +369,7 @@ export class ChiselMain extends BaseScriptComponent {
       targetRot: statue.rot,
       targetScale: statue.cubeCm / this.blockController.getCubeCm(),
     };
-    this.showSolvedTitle(hover.pos, def.size * this.blockController.getCubeCm());
+    this.showSolvedTitle(hover.pos);
     this.solveAnimator.play(
       this.blockController,
       targets,
@@ -387,15 +383,13 @@ export class ChiselMain extends BaseScriptComponent {
     );
   }
 
-  /** Bouncing "Solved!" centred above where the block hovers during the solve. */
-  private showSolvedTitle(hoverPos: vec3, blockCm: number): void {
+  /** Bouncing "Solved!" in the toolbar's place under the block, at the point where the block hovers during the solve. */
+  private showSolvedTitle(hoverPos: vec3): void {
     if (!this.solvedTitle) return;
-    const h = this.solvedTitle.getSizeCm().y;
-    // Half the block's diagonal clears it at any turn while it rises upright.
-    const y = hoverPos.y + blockCm * 0.71 + this.solvedTitleGapCm + h / 2;
-    this.solvedTitle.getTransform().setWorldPosition(new vec3(hoverPos.x, y, hoverPos.z));
+    const pos = this.toolbar.anchorPoint(hoverPos, this.blockController.getHalfExtentCm());
+    this.solvedTitle.getTransform().setWorldPosition(pos);
     this.solvedTitle.show();
-    chiselLog("solved_title_shown", { y: y });
+    chiselLog("solved_title_shown", { x: pos.x, y: pos.y, z: pos.z });
   }
 
   private hideSolvedTitle(): void {

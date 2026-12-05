@@ -1,9 +1,10 @@
 // ChiselStartHintUI.ts — passive two-line start-hint card, visible until the user picks a puzzle.
 // Installed line: UIKit 4.0.1 (RoundedRectangle backing) + raw Text.
 // Host: scene-root authored SceneObject 'ChiselStartHint' carrying this script. On the first frame the camera is known
-// it moves to spawnForwardCm ahead of the user (level, along the look direction) and spawnUpCm up, then stays there.
+// it moves to spawnForwardCm ahead of the user (level, along the look direction) and spawnUpCm up, turned to face
+// the user, then stays there without moving or turning.
 
-import {addRoundedRect, addText, createChild, getCameraWorldPos, yawTowardCamera, Z_LIFT} from "./UIKitHelpers"
+import {addRoundedRect, addText, createChild, yawTowardCamera, Z_LIFT} from "./UIKitHelpers"
 import {ChiselBlockTitle} from "./ChiselBlockTitle"
 import {chiselLog} from "./ChiselSceneContracts"
 import WorldCameraFinderProvider from "InteractionKit.lspkg/Providers/CameraProvider/WorldCameraFinderProvider"
@@ -29,10 +30,6 @@ export class ChiselStartHintUI extends BaseScriptComponent {
   @input
   @hint("Text size (font units, not cm)")
   textSize: number = 80
-
-  @input
-  @hint("Yaw the card toward the user every frame while visible")
-  faceCamera: boolean = true
 
   @input
   @widget(new ColorWidget())
@@ -117,7 +114,9 @@ export class ChiselStartHintUI extends BaseScriptComponent {
     let f = new vec3(look.x, 0, look.z)
     f = f.length < 1e-4 ? new vec3(0, 0, -1) : f.normalize()
     const pos = cam.add(f.uniformScale(this.spawnForwardCm)).add(new vec3(0, this.spawnUpCm, 0))
-    this.getTransform().setWorldPosition(pos)
+    const t = this.getTransform()
+    t.setWorldPosition(pos)
+    t.setWorldRotation(yawTowardCamera(pos, cam)) // faces the user once; fixed after that
     this.spawned = true
     chiselLog("start_hint_spawned", {x: pos.x, y: pos.y, z: pos.z})
   }
@@ -130,10 +129,5 @@ export class ChiselStartHintUI extends BaseScriptComponent {
     if (!this.spawned) {
       this.spawn()
     }
-    if (!this.faceCamera || !this.content || !this.content.enabled) {
-      return
-    }
-    const t = this.getTransform()
-    t.setWorldRotation(yawTowardCamera(t.getWorldPosition(), getCameraWorldPos()))
   }
 }

@@ -29,12 +29,13 @@
   ExportUid: 00000000-0000-0000-0000-000000000000
   PackagePolicy: CanBeUnpacked
   ScriptInputsHidden:
-    faceCamera: false
     heightCm: false
     hintText: false
     logo: false
     lookText: false
     panelColor: false
+    spawnForwardCm: false
+    spawnUpCm: false
     textColor: false
     textSize: false
     widthCm: false
@@ -52,9 +53,10 @@
       widthCm: !<float> 30.000000
       heightCm: !<float> 6.000000
       textSize: !<float> 40.000000
-      faceCamera: true
       panelColor: !<Vec4> {x: 0.980000, y: 0.930000, z: 0.820000, w: 0.400000}
       textColor: !<Vec4> {x: 1.000000, y: 0.990000, z: 0.950000, w: 1.000000}
+      spawnForwardCm: !<float> 80.000000
+      spawnUpCm: !<float> 6.000000
       logo: !<MappingBased.AssignableType_1> 00000000-0000-0000-0000-000000000000
   ScriptTypes:
     -
@@ -65,7 +67,8 @@
     - '// @input float widthCm = 36 {"hint":"Card width (cm)"}'
     - '// @input float heightCm = 9 {"hint":"Card height (cm)"}'
     - '// @input float textSize = 80 {"hint":"Text size (font units, not cm)"}'
-    - '// @input bool faceCamera = true {"hint":"Yaw the card toward the user every frame while visible"}'
     - '// @input vec4 panelColor = {0.62,0.74,0.88,0.65} {"widget":"color"}'
     - '// @input vec4 textColor = {1,0.99,0.95,1} {"widget":"color"}'
+    - '// @input float spawnForwardCm = 80 {"hint":"Spawn point relative to the user at Lens start: forward along the level look direction, and up (cm)"}'
+    - // @input float spawnUpCm = 6
     - '// @input AssignableType_1 logo {"hint":"3D logo shown above the card while the hint shows (a child of this object)"}'

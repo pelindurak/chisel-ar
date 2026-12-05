@@ -1074,8 +1074,9 @@
   ScriptAsset: !<reference> 6fd64f9d-f51f-4c58-9325-fdf2a12d239b
   ScriptInputsDefault:
     lookText: true
-    faceCamera: true
     textColor: true
+    spawnForwardCm: true
+    spawnUpCm: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -1085,9 +1086,10 @@
       widthCm: !<float> 36.000000
       heightCm: !<float> 9.000000
       textSize: !<float> 80.000000
-      faceCamera: true
       panelColor: !<Vec4> {x: 0.620000, y: 0.740000, z: 0.880000, w: 0.650000}
       textColor: !<Vec4> {x: 1.000000, y: 0.990000, z: 0.950000, w: 1.000000}
+      spawnForwardCm: !<float> 80.000000
+      spawnUpCm: !<float> 6.000000
       logo: !<MappingBased.AssignableType_1> 5f7b0629-834e-423d-a3e0-f41f10bb2948
   ScriptTypes:
     "":

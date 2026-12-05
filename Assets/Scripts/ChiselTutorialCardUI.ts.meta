@@ -31,10 +31,9 @@
   ScriptInputsHidden:
     bodyTextSize: false
     buttonTextSize: false
+    counterTextSize: false
     followOffsetCm: false
     heightCm: false
-    textColor: false
-    titleColor: false
     titleTextSize: false
     widthCm: false
   ScriptTypesHidden:
@@ -49,20 +48,18 @@
     - widthCm: !<float> 34.000000
       heightCm: !<float> 15.000000
       followOffsetCm: !<float> 3.000000
+      counterTextSize: !<float> 66.000000
       titleTextSize: !<float> 40.000000
       bodyTextSize: !<float> 34.000000
       buttonTextSize: !<float> 26.000000
-      titleColor: !<Vec4> {x: 1.000000, y: 0.860000, z: 0.550000, w: 1.000000}
-      textColor: !<Vec4> {x: 1.000000, y: 0.990000, z: 0.950000, w: 1.000000}
   ScriptTypes:
     -
       {}
   InputLines:
-    - '// @input float widthCm = 30 {"hint":"Card width (cm)"}'
-    - '// @input float heightCm = 11 {"hint":"Card height (cm)"}'
-    - '// @input float followOffsetCm = 1.5 {"hint":"Gap between the block top and the card bottom, added to the block half extent (cm)"}'
-    - '// @input float titleTextSize = 34 {"hint":"Title text size (font units, not cm)"}'
-    - '// @input float bodyTextSize = 28 {"hint":"Body text size (font units, not cm)"}'
-    - '// @input float buttonTextSize = 24 {"hint":"Button label text size (font units, not cm)"}'
-    - '// @input vec4 titleColor = {1,0.86,0.55,1} {"widget":"color"}'
-    - '// @input vec4 textColor = {1,0.99,0.95,1} {"widget":"color"}'
+    - '// @input float widthCm = 22 {"hint":"Card width (cm)"}'
+    - '// @input float heightCm = 18 {"hint":"Card height (cm)"}'
+    - '// @input float followOffsetCm = 8 {"hint":"Gap between the block top and the card bottom, added to the block half extent (cm)"}'
+    - '// @input float counterTextSize = 66 {"hint":"Step counter text size (font units, not cm): about 0.95 cm caps"}'
+    - '// @input float titleTextSize = 105 {"hint":"Step title text size (font units, not cm): about 1.5 cm caps"}'
+    - '// @input float bodyTextSize = 77 {"hint":"Body text size (font units, not cm): about 1.1 cm caps"}'
+    - '// @input float buttonTextSize = 56 {"hint":"Button label text size (font units, not cm)"}'

@@ -698,20 +698,18 @@
   Enabled: true
   ScriptAsset: !<reference> 132bf5d7-be85-4146-9081-d605a9ca101a
   ScriptInputsDefault:
-    titleColor: true
-    textColor: true
+    counterTextSize: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
     "":
-      widthCm: !<float> 30.000000
-      heightCm: !<float> 11.000000
-      followOffsetCm: 1.500000
-      titleTextSize: !<float> 34.000000
-      bodyTextSize: !<float> 28.000000
-      buttonTextSize: !<float> 24.000000
-      titleColor: !<Vec4> {x: 1.000000, y: 0.860000, z: 0.550000, w: 1.000000}
-      textColor: !<Vec4> {x: 1.000000, y: 0.990000, z: 0.950000, w: 1.000000}
+      widthCm: !<float> 22.000000
+      heightCm: !<float> 18.000000
+      followOffsetCm: !<float> 8.000000
+      counterTextSize: !<float> 66.000000
+      titleTextSize: !<float> 105.000000
+      bodyTextSize: !<float> 77.000000
+      buttonTextSize: !<float> 56.000000
   ScriptTypes:
     "":
       {}

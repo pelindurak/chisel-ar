@@ -1,5 +1,6 @@
 // ChiselTutorialCardUI.ts — passive tutorial step card shown above the active block.
-// Shows "Step n of N: title", the step text, and two buttons: Skip step and Exit tutorial.
+// v2 U4: gold-rim glass card, 22 x 18 cm: "Step n of N" counter, gold step title, body, and two buttons
+// along the bottom: Skip step and Exit tutorial.
 // Follows the block via setAnchor() (yaw-only billboard, world-up), like the toolbar. Starts hidden.
 // Installed line: UIKit 4.0.1 (RoundedRectangle backing, Button) + raw Text.
 // Host: scene-root authored SceneObject 'ChiselTutorialCard' carrying this script.
@@ -14,6 +15,7 @@ import {
   createChild,
   getCameraWorldPos,
   PanelTints,
+  TextColors,
   towardCameraFlat,
   UI_THEME,
   yawTowardCamera,
@@ -22,39 +24,42 @@ import {
 
 export type TutorialCardButtonId = "skip" | "exit"
 
+const PAD_X = 2.0 // card padding left/right (cm)
+const PAD_Y = 1.6 // card padding top/bottom (cm)
+const COUNTER_H = 1.6 // counter line height (cm)
+const TITLE_H = 2.4 // title line height (cm)
+const BUTTON_W = 8 // B6/B7 (cm)
+const BUTTON_H = 4
+
 @component
 export class ChiselTutorialCardUI extends BaseScriptComponent {
   @input
   @hint("Card width (cm)")
-  widthCm: number = 30
+  widthCm: number = 22
 
   @input
   @hint("Card height (cm)")
-  heightCm: number = 11
+  heightCm: number = 18
 
   @input
   @hint("Gap between the block top and the card bottom, added to the block half extent (cm)")
-  followOffsetCm: number = 1.5
+  followOffsetCm: number = 8
 
   @input
-  @hint("Title text size (font units, not cm)")
-  titleTextSize: number = 34
+  @hint("Step counter text size (font units, not cm): about 0.95 cm caps")
+  counterTextSize: number = 66
 
   @input
-  @hint("Body text size (font units, not cm)")
-  bodyTextSize: number = 28
+  @hint("Step title text size (font units, not cm): about 1.5 cm caps")
+  titleTextSize: number = 105
+
+  @input
+  @hint("Body text size (font units, not cm): about 1.1 cm caps")
+  bodyTextSize: number = 77
 
   @input
   @hint("Button label text size (font units, not cm)")
-  buttonTextSize: number = 24
-
-  @input
-  @widget(new ColorWidget())
-  titleColor: vec4 = new vec4(1.0, 0.86, 0.55, 1.0)
-
-  @input
-  @widget(new ColorWidget())
-  textColor: vec4 = new vec4(1.0, 0.99, 0.95, 1.0)
+  buttonTextSize: number = 56
 
   private onSkipEvent = new Event<void>()
   public readonly onSkip: PublicApi<void> = this.onSkipEvent.publicApi()
@@ -63,28 +68,47 @@ export class ChiselTutorialCardUI extends BaseScriptComponent {
   public readonly onExit: PublicApi<void> = this.onExitEvent.publicApi()
 
   private content: SceneObject | null = null
+  private counter: Text | null = null
   private title: Text | null = null
   private body: Text | null = null
+  private stepLine = ""
   private buttons: Partial<Record<TutorialCardButtonId, Button>> = {}
   private enabledState = true
 
   onAwake(): void {
     const w = this.widthCm
     const h = this.heightCm
+    const inner = w - 2 * PAD_X
     const content = createChild("TutorialCardContent", this.getSceneObject())
     this.content = content
     addGlassPanel(content, new vec2(w, h), PanelTints.tutorial, 0)
 
+    // Top to bottom: counter, gold title, body, then the two buttons along the bottom edge.
+    let y = h / 2 - PAD_Y
+    const counterObj = createChild("TutorialCounter", content, Z_LIFT)
+    counterObj.getTransform().setLocalPosition(new vec3(0, y - COUNTER_H / 2, Z_LIFT))
+    this.counter = addText(counterObj, "", this.counterTextSize, inner, COUNTER_H, TextColors.secondary, 1)
+    this.counter.horizontalAlignment = HorizontalAlignment.Left
+    y -= COUNTER_H
+
     const titleObj = createChild("TutorialTitle", content, Z_LIFT)
-    titleObj.getTransform().setLocalPosition(new vec3(0, h / 2 - 1.6, Z_LIFT))
-    this.title = addText(titleObj, "", this.titleTextSize, w - 2, 2.4, this.titleColor, 1)
+    titleObj.getTransform().setLocalPosition(new vec3(0, y - TITLE_H / 2, Z_LIFT))
+    this.title = addText(titleObj, "", this.titleTextSize, inner, TITLE_H, TextColors.gold, 1)
+    this.title.horizontalAlignment = HorizontalAlignment.Left
+    y -= TITLE_H + 0.4
 
+    const bottom = -h / 2 + PAD_Y
+    const bodyTop = y
+    const bodyBottom = bottom + BUTTON_H + 0.6
     const bodyObj = createChild("TutorialBody", content, Z_LIFT)
-    bodyObj.getTransform().setLocalPosition(new vec3(0, 0.6, Z_LIFT))
-    this.body = addText(bodyObj, "", this.bodyTextSize, w - 2, h - 6.4, this.textColor, 1)
+    bodyObj.getTransform().setLocalPosition(new vec3(0, (bodyTop + bodyBottom) / 2, Z_LIFT))
+    this.body = addText(bodyObj, "", this.bodyTextSize, inner, bodyTop - bodyBottom, TextColors.primary, 1)
+    this.body.horizontalAlignment = HorizontalAlignment.Left
+    this.body.verticalAlignment = VerticalAlignment.Top
 
-    this.buildButton(content, "skip", "Skip step", new vec3(-w / 4, -h / 2 + 2.0, Z_LIFT))
-    this.buildButton(content, "exit", "Exit tutorial", new vec3(w / 4, -h / 2 + 2.0, Z_LIFT))
+    const by = bottom + BUTTON_H / 2
+    this.buildButton(content, "skip", "Skip step", new vec3(-w / 2 + PAD_X + BUTTON_W / 2, by, Z_LIFT))
+    this.buildButton(content, "exit", "Exit tutorial", new vec3(-w / 2 + PAD_X + BUTTON_W * 1.5 + 0.8, by, Z_LIFT))
     content.enabled = false
   }
 
@@ -93,7 +117,7 @@ export class ChiselTutorialCardUI extends BaseScriptComponent {
     obj.getTransform().setLocalPosition(pos)
     const button = obj.createComponent(Button.getTypeName()) as Button
     button.setVariant({theme: UI_THEME, shape: "Rectangle", style: id === "skip" ? "Primary" : "Secondary"})
-    button.size = new vec3(12, 3, 1)
+    button.size = new vec3(BUTTON_W, BUTTON_H, 1)
     button.renderOrder = 2
     button.initialize()
     button.onTriggerUp.add(() => this.handlePress(id))
@@ -112,7 +136,9 @@ export class ChiselTutorialCardUI extends BaseScriptComponent {
   // ---------------------------------------------------------------- public API
 
   public showStep(step: number, total: number, title: string, text: string): void {
-    if (this.title) this.title.text = "Step " + step + " of " + total + ": " + title
+    this.stepLine = "Step " + step + " of " + total + ": " + title
+    if (this.counter) this.counter.text = "Step " + step + " of " + total
+    if (this.title) this.title.text = title
     if (this.body) this.body.text = text
     if (this.content) this.content.enabled = true
   }
@@ -126,7 +152,8 @@ export class ChiselTutorialCardUI extends BaseScriptComponent {
   }
 
   public getText(): string {
-    return (this.title ? this.title.text : "") + "\n" + (this.body ? this.body.text : "")
+    // Same form as before the v2 layout ("Step n of N: title"), which the tutorial tests match.
+    return this.stepLine + "\n" + (this.body ? this.body.text : "")
   }
 
   public setEnabled(enabled: boolean): void {

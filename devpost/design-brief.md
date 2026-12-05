@@ -51,7 +51,7 @@ Testing the puzzles (CLAD's job, before building them into the Lens):
 - Marked cubes: a soft, vibrant tint (default).
 - Solved models: smooth, merged shapes in soft, vibrant colours suited to each object or animal.
 - Title: "Chisel" in chunky 3D block letters, after `References/title-1.png`. Strokes are 2 cubes wide with a deep extrusion and thick ink outlines, and the l stands taller than the rest. The letter fronts are uncarved marble, and each letter's cube colour shows only on its cut sides (tomato, clay, sun, leaf, sky, grape). It floats above the start hint and shows and hides with it.
-- "Solved!" in the same block letters, sun yellow, its letters bouncing in a wave, above the block from Check until the statue flies home. It replaces the flat "Solved!" message. No flying chips.
+- "Solved!" in the same block letters, sun yellow, its letters bouncing in a wave, in the toolbar's place under the block (the toolbar hides during the solve) from Check until the statue flies home. It replaces the flat "Solved!" message. No flying chips.
 
 ## Where things live
 - Where the user is looking during the main task: at the active puzzle block in front of them.

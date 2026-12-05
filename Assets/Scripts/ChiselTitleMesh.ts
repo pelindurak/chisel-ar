@@ -73,6 +73,7 @@ export interface TitleOpts {
 export interface TitleLetter {
   ch: string;
   index: number; // among drawn letters (spaces skipped)
+  rows: string[]; // the glyph bitmap the mesh was built from (row 0 = top)
   mesh: RenderMesh | null;
   centre: vec3; // letter centre, in title space (title centred on 0,0)
   widthCm: number;
@@ -247,6 +248,94 @@ function buildLetterMesh(rows: string[], ch: string, side: vec4, front: vec4, o:
   return q.build(ch);
 }
 
+/**
+ * A flat glow around one letter's front outline, centred like the letter mesh, in the plane just behind its front face.
+ * A vertex grid (a quarter cube apart) around the glyph: each vertex is `color` scaled by how close it is to the
+ * outline (full at the edge, 0 at glowCm out, eased), so the vertex colours give a smooth falloff. Meant for an
+ * additive material, where the colour's brightness is the glow's strength. Cells inside the letter are skipped.
+ */
+export function buildGlowMesh(rows: string[], cellCm: number, depthCubes: number, glowCm: number, color: vec4): RenderMesh | null {
+  const c = cellCm;
+  const h = rows.length;
+  const w = rows[0].length;
+  const has = (x: number, y: number): boolean => y >= 0 && y < h && x >= 0 && x < w && rows[y].charAt(x) === "#";
+  const s = c / 4;
+  const pad = Math.ceil(glowCm / s);
+  const nx = w * 4 + 2 * pad;
+  const ny = h * 4 + 2 * pad;
+  const ox = (-w * c) / 2; // letter's left edge
+  const oy = (h * c) / 2; // letter's top edge
+  const z = (depthCubes * c) / 2 - 0.02;
+  const uv = tileUV(TILE_FLAT);
+  const u = (uv.u0 + uv.u1) / 2;
+  const v = (uv.v0 + uv.v1) / 2;
+
+  // Distance from a point to the glyph (0 inside), in cm. Only cubes within the glow's reach can matter.
+  const reach = Math.ceil(glowCm / c) + 1;
+  const dist = (px: number, py: number): number => {
+    let best = Infinity;
+    const cx = Math.floor((px - ox) / c);
+    const cy = Math.floor((oy - py) / c);
+    for (let y = Math.max(0, cy - reach); y <= Math.min(h - 1, cy + reach); y++) {
+      for (let x = Math.max(0, cx - reach); x <= Math.min(w - 1, cx + reach); x++) {
+        if (!has(x, y)) continue;
+        const x0 = ox + x * c;
+        const y1 = oy - y * c;
+        const dx = Math.max(x0 - px, 0, px - (x0 + c));
+        const dy = Math.max(y1 - c - py, 0, py - y1);
+        const d = Math.sqrt(dx * dx + dy * dy);
+        if (d < best) best = d;
+      }
+    }
+    return best;
+  };
+
+  const verts: number[] = [];
+  const level: number[] = [];
+  for (let j = 0; j <= ny; j++) {
+    for (let i = 0; i <= nx; i++) {
+      const px = ox + (i - pad) * s;
+      const py = oy - (j - pad) * s;
+      const d = dist(px, py);
+      const k = d <= 0 ? 1 : Math.max(0, 1 - d / glowCm);
+      const f = k * k; // eased falloff
+      level.push(d <= 0 ? -1 : f);
+      verts.push(px, py, z, 0, 0, 1, u, v, color.x * f, color.y * f, color.z * f, 1);
+    }
+  }
+  const indices: number[] = [];
+  const at = (i: number, j: number): number => j * (nx + 1) + i;
+  for (let j = 0; j < ny; j++) {
+    for (let i = 0; i < nx; i++) {
+      const a = at(i, j + 1); // bottom-left
+      const b = at(i + 1, j + 1);
+      const cc = at(i + 1, j);
+      const d = at(i, j);
+      const ls = [level[a], level[b], level[cc], level[d]];
+      if (ls.every((l) => l < 0)) continue; // inside the letter
+      if (ls.every((l) => l <= 0)) continue; // no glow here
+      indices.push(a, b, cc, a, cc, d);
+    }
+  }
+  if (indices.length === 0) return null;
+  const builder = new MeshBuilder([
+    { name: "position", components: 3 },
+    { name: "normal", components: 3, normalized: true },
+    { name: "texture0", components: 2 },
+    { name: "color", components: 4 },
+  ]);
+  builder.topology = MeshTopology.Triangles;
+  builder.indexType = MeshIndexType.UInt16;
+  builder.appendVerticesInterleaved(verts);
+  builder.appendIndices(indices);
+  if (!builder.isValid()) {
+    chiselLog("title_glow_invalid", { verts: verts.length / 12 });
+    return null;
+  }
+  builder.updateMesh();
+  return builder.getMesh();
+}
+
 /** Lay out and build every letter of `text`. Spaces leave a gap and produce no letter. */
 export function buildTitle(text: string, o: TitleOpts): TitleLayout {
   const c = o.cellCm;
@@ -297,6 +386,7 @@ export function buildTitle(text: string, o: TitleOpts): TitleLayout {
     return {
       ch: p.ch,
       index: p.index,
+      rows: p.g,
       mesh: buildLetterMesh(p.g, p.ch, side, front, o),
       centre: new vec3(cx, cy, 0),
       widthCm: w,

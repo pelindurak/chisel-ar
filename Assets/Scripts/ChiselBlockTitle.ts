@@ -5,7 +5,7 @@
 // @inputs: material (ChiselAtlasUnlit), text, sizes, colour mode, tilt, bounce, faceCamera.
 // Must NOT: decide when it shows (ChiselMain / ChiselStartHintUI do that).
 
-import { buildTitle, TitleColorMode } from "./ChiselTitleMesh";
+import { buildGlowMesh, buildTitle, TitleColorMode } from "./ChiselTitleMesh";
 import { chiselLog, DEG2RAD } from "./ChiselSceneContracts";
 import { createChild, getCameraWorldPos, yawTowardCamera } from "./UIKitHelpers";
 
@@ -40,6 +40,27 @@ export class ChiselBlockTitle extends BaseScriptComponent {
   @input
   @hint("Ink outlines on the cube faces (off for the logo: ink is see-through on Specs)")
   outline: boolean = true;
+
+  @input
+  @hint("Soft glow around each letter's front outline (on for the logo)")
+  glow: boolean = false;
+
+  @input
+  @allowUndefined
+  @hint("Additive unlit material for the glow (ChiselTitleGlow)")
+  glowMaterial: Material;
+
+  @input
+  @hint("How far the glow reaches past the outline (cm)")
+  glowCm: number = 0.4;
+
+  @input
+  @widget(new ColorWidget())
+  glowColor: vec4 = new vec4(1.0, 0.957, 0.878, 1.0); // cream #FFF4E0
+
+  @input
+  @hint("Glow brightness at the outline (0-1; additive)")
+  glowStrength: number = 0.5;
 
   @input
   @hint("Empty cubes between letters")
@@ -103,6 +124,17 @@ export class ChiselBlockTitle extends BaseScriptComponent {
       const vis = obj.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
       if (L.mesh) vis.mesh = L.mesh;
       if (this.material) vis.mainMaterial = this.material;
+      if (this.glow && this.glowMaterial) {
+        const k = this.glowStrength;
+        const gc = new vec4(this.glowColor.x * k, this.glowColor.y * k, this.glowColor.z * k, 1);
+        const glowMesh = buildGlowMesh(L.rows, this.cellCm, this.depthCubes, this.glowCm, gc);
+        if (glowMesh) {
+          const gv = createChild("Glow", obj).createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
+          gv.mesh = glowMesh;
+          gv.mainMaterial = this.glowMaterial;
+          gv.setRenderOrder(1); // after the letters, so their depth hides the glow behind them
+        }
+      }
       this.letterTs.push(t);
       this.rest.push(pos);
     }

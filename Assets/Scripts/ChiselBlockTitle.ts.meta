@@ -35,6 +35,11 @@
     colorMode: false
     depthCubes: false
     faceCamera: false
+    glow: false
+    glowCm: false
+    glowColor: false
+    glowMaterial: false
+    glowStrength: false
     inkColor: false
     kern: false
     material: false
@@ -62,6 +67,11 @@
       color: !<Vec4> {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}
       inkColor: !<Vec4> {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}
       outline: true
+      glow: false
+      glowMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      glowCm: 0.400000
+      glowColor: !<Vec4> {x: 1.000000, y: 0.957000, z: 0.878000, w: 1.000000}
+      glowStrength: 0.500000
       kern: !<float> 0.000000
       tallL: !<float> 3.000000
       stagger: !<float> 1.000000
@@ -82,6 +92,11 @@
     - '// @input vec4 color = {1,0.788,0.235,1} {"widget":"color"}'
     - '// @input vec4 inkColor = {0.118,0.125,0.212,1} {"widget":"color"}'
     - '// @input bool outline = true {"hint":"Ink outlines on the cube faces (off for the logo: ink is see-through on Specs)"}'
+    - "// @input bool glow {\"hint\":\"Soft glow around each letter's front outline (on for the logo)\"}"
+    - '// @input Asset.Material glowMaterial {"hint":"Additive unlit material for the glow (ChiselTitleGlow)"}'
+    - '// @input float glowCm = 0.4 {"hint":"How far the glow reaches past the outline (cm)"}'
+    - '// @input vec4 glowColor = {1,0.957,0.878,1} {"widget":"color"}'
+    - '// @input float glowStrength = 0.5 {"hint":"Glow brightness at the outline (0-1; additive)"}'
     - '// @input float kern {"hint":"Empty cubes between letters"}'
     - '// @input float tallL = 3 {"hint":"Extra cubes on top of each l (0 = off)"}'
     - '// @input float stagger = 1 {"hint":"Every other letter sits this many cubes further back"}'

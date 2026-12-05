@@ -214,6 +214,11 @@
   ScriptInputsDefault:
     depthCubes: true
     outline: true
+    glow: true
+    glowMaterial: true
+    glowCm: true
+    glowColor: true
+    glowStrength: true
     stagger: true
     yawDeg: true
     startVisible: true
@@ -229,6 +234,11 @@
       color: !<Vec4> {x: 1.000000, y: 0.788000, z: 0.235000, w: 1.000000}
       inkColor: !<Vec4> {x: 0.118000, y: 0.125000, z: 0.212000, w: 1.000000}
       outline: true
+      glow: false
+      glowMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      glowCm: 0.400000
+      glowColor: !<Vec4> {x: 1.000000, y: 0.957000, z: 0.878000, w: 1.000000}
+      glowStrength: 0.500000
       kern: !<float> 1.000000
       tallL: !<float> 0.000000
       stagger: !<float> 1.000000
@@ -553,6 +563,9 @@
     cellCm: true
     depthCubes: true
     colorMode: true
+    glowCm: true
+    glowColor: true
+    glowStrength: true
     kern: true
     tallL: true
     stagger: true
@@ -571,6 +584,11 @@
       color: !<Vec4> {x: 1.000000, y: 0.788000, z: 0.235000, w: 1.000000}
       inkColor: !<Vec4> {x: 0.118000, y: 0.125000, z: 0.212000, w: 1.000000}
       outline: false
+      glow: true
+      glowMaterial: !<reference.Material> 46d933e2-fbb7-4c28-96f1-12ab4042b567
+      glowCm: 0.400000
+      glowColor: !<Vec4> {x: 1.000000, y: 0.957000, z: 0.878000, w: 1.000000}
+      glowStrength: 0.500000
       kern: !<float> 0.000000
       tallL: !<float> 3.000000
       stagger: !<float> 1.000000

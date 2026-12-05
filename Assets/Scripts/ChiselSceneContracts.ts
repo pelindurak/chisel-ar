@@ -39,19 +39,24 @@ export function indexToXYZ(index: number, size: number): { x: number; y: number;
 }
 
 // ---------------------------------------------------------------- atlas tiles
-/** Assets/Textures/ChiselNumbers.png: 1024x1024, 8x8 tiles of 128 px, row 0 at the TOP. */
-export const ATLAS_COLS = 8;
-export const ATLAS_ROWS = 8;
-export const ATLAS_INSET = 1.5 / 1024;
-export const TILE_BLANK = 39; // bevelled blank face (numbers hidden)
-export const TILE_FLAT = 40; // flat blank (merged / statue look)
-export const MAX_CLUE = 12;
+/**
+ * Assets/Textures/chisel-numbers-atlas.png: 1536x1024, white on transparent, 6 cols x 4 rows of
+ * 256 px, row 0 at the TOP. Row 0 plain 0-5, row 1 circled 0-5, row 2 squared 0-5, row 3 blank.
+ * The ChiselCube shader draws colour = mix(vertexColour, inkColor, atlasAlpha).
+ */
+export const ATLAS_COLS = 6;
+export const ATLAS_ROWS = 4;
+export const ATLAS_INSET_U = 1.5 / 1536;
+export const ATLAS_INSET_V = 1.5 / 1024;
+export const TILE_BLANK = 18; // numbers hidden (bevelled cube, no number)
+export const TILE_FLAT = 19; // flat merged look (solve merge, statues, title): no bevel
+export const MAX_CLUE = 5;
 
 /** style 0 = plain (0 or 1 group), 1 = circle (2 groups), 2 = square (3+ groups). */
 export function tileFor(clue: number, groups: number): number {
   const style = groups <= 1 ? 0 : groups === 2 ? 1 : 2;
   const c = Math.max(0, Math.min(MAX_CLUE, clue));
-  return c * 3 + style;
+  return style * ATLAS_COLS + c;
 }
 
 /** UV rect of a tile, inset to avoid bleeding. v is flipped (row 0 is the top of the image). */
@@ -59,10 +64,10 @@ export function tileUV(tile: number): { u0: number; v0: number; u1: number; v1: 
   const col = tile % ATLAS_COLS;
   const row = Math.floor(tile / ATLAS_COLS);
   return {
-    u0: col / ATLAS_COLS + ATLAS_INSET,
-    u1: (col + 1) / ATLAS_COLS - ATLAS_INSET,
-    v1: 1 - row / ATLAS_ROWS - ATLAS_INSET, // top edge of tile
-    v0: 1 - (row + 1) / ATLAS_ROWS + ATLAS_INSET, // bottom edge of tile
+    u0: col / ATLAS_COLS + ATLAS_INSET_U,
+    u1: (col + 1) / ATLAS_COLS - ATLAS_INSET_U,
+    v1: 1 - row / ATLAS_ROWS - ATLAS_INSET_V, // top edge of tile
+    v0: 1 - (row + 1) / ATLAS_ROWS + ATLAS_INSET_V, // bottom edge of tile
   };
 }
 
@@ -91,24 +96,43 @@ export interface PickResult {
   face: number;
 }
 
+/** One cube state's look: face colour (shaded per face) and bevel ring colours (inner edge -> outer edge). */
+export interface CubeLook {
+  face: vec4;
+  ringIn: vec4;
+  ringOut: vec4;
+}
+
 /** Options for ChiselBlockMesh.buildBlockMesh. */
 export interface BlockMeshOpts {
   cubeCm: number;
-  /** -1 = per-face clue tiles; otherwise a fixed tile for every face (TILE_BLANK / TILE_FLAT). */
+  /** -1 = per-face clue tiles; otherwise a fixed tile for every face (TILE_BLANK / TILE_FLAT). TILE_FLAT also drops bevels and gaps. */
   fixedTile: number;
-  baseColor: vec4;
-  markedColor: vec4;
-  wrongColor: vec4;
-  hoverColor: vec4;
+  base: CubeLook; // C1 marble
+  marked: CubeLook; // C3
+  wrong: CubeLook; // C4
+  /** C2: hovered cube's face goes this far toward white (0..1); its ring takes hoverRing. */
+  hoverWhiten: number;
+  hoverRing: vec4;
+  /** C2: hovered cube is drawn this far (local cm) along hoverLiftDir. */
+  hoverLiftCm: number;
+  /** Grid-local unit direction for the hover lift (the face the ray entered through), or null. */
+  hoverLiftDir: vec3 | null;
   /** Voxel index under the hover ray, -1 = none. */
   hoverIndex: number;
   /** Voxel indices highlighted as wrong after Check, or null. */
   wrongSet: Set<number> | null;
-  /** Voxel indices that glow to show the tutorial's target cubes, or null. */
+  /** C6: cubes a tutorial step points at get this ring colour (and go in the pulsing ring overlay), or null. */
   highlightSet?: Set<number> | null;
-  highlightColor?: vec4;
+  highlightRing?: vec4;
   /** 0 = state colours, 1 = solution palette colours (lerped per vertex). */
   solutionColorT: number;
+}
+
+/** buildBlockMesh output: the block, plus the bevel rings of highlighted cubes for the pulsing overlay. */
+export interface BlockMeshes {
+  block: RenderMesh | null;
+  highlightRings: RenderMesh | null;
 }
 
 /** World pose of a statue's grid CENTRE, and the cube size it is displayed at. */

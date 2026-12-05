@@ -34,12 +34,6 @@
     - Port_RayOrigin_N004:
         typeIdx: 4
         value: {x: 0.000000, y: 0.000000, z: 0.000000}
-    - Port_Value3_N010:
-        typeIdx: 1
-        value: 0.000000
-    - Port_Value4_N010:
-        typeIdx: 1
-        value: 0.000000
     - Port_WorldNormal_N004:
         typeIdx: 4
         value: {x: 0.000000, y: 1.000000, z: 0.000000}
@@ -61,25 +55,19 @@
   FrustumCullPad: 0.000000
   InstanceCount: 1
   Defines:
-    - NODE_13_DROPLIST_ITEM 0
-    - NODE_27_DROPLIST_ITEM 0
-    - NODE_49_DROPLIST_ITEM 0
-    - NODE_69_DROPLIST_ITEM 0
-    - NODE_76_DROPLIST_ITEM 0
-    - ENABLE_BASE_TEX
-    - NODE_38_DROPLIST_ITEM 1
+    []
   BlendMode: Disabled
   Properties:
     PreviewEnabled:
       typeIdx: 0
       value: 0
-    baseColor:
+    inkColor:
       typeIdx: 5
-      value: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
-    baseTex:
+      value: {x: 0.180390, y: 0.145100, z: 0.313730, w: 1.000000}
+    numberAtlas:
       typeIdx: 9
       value:
-        id: 5702f702-5d60-47c6-8736-7f74b8fc224d
+        id: e6426be4-d207-4e37-b86d-099e8ca1d16a
         sampler:
           filteringMode: Trilinear
           wrapModeU: Repeat
@@ -88,16 +76,7 @@
           borderColor: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
           mipmaps: false
         type: Texture2D
-    uv2Offset:
-      typeIdx: 3
-      value: {x: 0.000000, y: 0.000000}
-    uv2Scale:
-      typeIdx: 3
-      value: {x: 1.000000, y: 1.000000}
-    uv3Offset:
-      typeIdx: 3
-      value: {x: 0.000000, y: 0.000000}
-    uv3Scale:
-      typeIdx: 3
-      value: {x: 1.000000, y: 1.000000}
-  Pass: !<reference> c6e2b138-d960-460f-adf8-d5c7fd9ede2c
+    tint:
+      typeIdx: 5
+      value: {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+  Pass: !<reference> d16710f9-ce10-4c8f-a892-255393aed5db

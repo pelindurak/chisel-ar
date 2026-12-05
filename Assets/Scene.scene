@@ -15,8 +15,8 @@
     - !<own> f673014f-e5ae-486c-be0a-f9faf08ab7f9
     - !<own> c0e37a09-a4e9-4275-924d-a64c4d5cdbcb
     - !<own> 6146e78d-7bfb-4315-8250-4c822997ec93
-    - !<own> abc66dab-5319-4917-aee9-af9cb3d2b91b
     - !<own> 3f9ef679-698c-44c5-b7a9-95ca47fe68bf
+    - !<own> d80e9145-4a9f-4044-93c3-dbc744b227d8
   layers: !<Layers/267ee9a7-aff2-4f9d-9a49-f71214747d03>
     userLayers:
       - id: 1
@@ -281,13 +281,15 @@
   ScriptInputsDefault:
     baseBlockWidthCm: true
     minCubeCm: true
-    unsolvedColor: true
-    markedColor: true
-    wrongColor: true
-    hoverColor: true
-    ghostColor: true
-    ghostHoverColor: true
-    highlightColor: true
+    unsolvedRing: true
+    markedRingIn: true
+    markedRingOut: true
+    wrongRing: true
+    hoverWhiten: true
+    hoverRing: true
+    hoverLiftCm: true
+    highlightPulseSec: true
+    highlightPulseMin: true
     debugColliders: true
   ScriptTypesDefault:
     {}
@@ -297,13 +299,21 @@
       ghostMaterial: !<reference.Material> 1dc2574d-fb12-41bd-bd0d-b5b18b21ad6d
       baseBlockWidthCm: !<float> 24.000000
       minCubeCm: !<float> 4.000000
-      unsolvedColor: !<Vec4> {x: 0.980000, y: 0.950000, z: 0.880000, w: 1.000000}
-      markedColor: !<Vec4> {x: 0.450000, y: 0.850000, z: 0.950000, w: 1.000000}
-      wrongColor: !<Vec4> {x: 1.000000, y: 0.500000, z: 0.420000, w: 1.000000}
-      hoverColor: !<Vec4> {x: 1.000000, y: 0.970000, z: 0.700000, w: 1.000000}
-      ghostColor: !<Vec4> {x: 0.700000, y: 0.850000, z: 1.000000, w: 0.280000}
-      ghostHoverColor: !<Vec4> {x: 0.850000, y: 0.950000, z: 1.000000, w: 0.600000}
-      highlightColor: !<Vec4> {x: 1.000000, y: 0.800000, z: 0.450000, w: 1.000000}
+      unsolvedColor: !<Vec4> {x: 1.000000, y: 0.937000, z: 0.824000, w: 1.000000}
+      unsolvedRing: !<Vec4> {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+      markedColor: !<Vec4> {x: 0.373000, y: 0.827000, z: 0.953000, w: 1.000000}
+      markedRingIn: !<Vec4> {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+      markedRingOut: !<Vec4> {x: 0.741000, y: 0.941000, z: 1.000000, w: 1.000000}
+      wrongColor: !<Vec4> {x: 1.000000, y: 0.478000, z: 0.388000, w: 1.000000}
+      wrongRing: !<Vec4> {x: 1.000000, y: 0.816000, z: 0.776000, w: 1.000000}
+      hoverWhiten: 0.350000
+      hoverRing: !<Vec4> {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+      hoverLiftCm: 0.400000
+      ghostColor: !<Vec4> {x: 0.788000, y: 0.722000, z: 1.000000, w: 0.260000}
+      ghostHoverColor: !<Vec4> {x: 0.788000, y: 0.722000, z: 1.000000, w: 0.600000}
+      highlightColor: !<Vec4> {x: 1.000000, y: 0.827000, z: 0.420000, w: 1.000000}
+      highlightPulseSec: 1.200000
+      highlightPulseMin: 0.400000
       debugColliders: false
   ScriptTypes:
     "":
@@ -511,6 +521,8 @@
     labelTextColor: true
     statueCubeMaxCm: true
     minPinchColliderCm: true
+    labelRefDistanceCm: true
+    labelMaxScale: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -527,6 +539,8 @@
       statueFootprintCm: !<float> 12.000000
       minPinchColliderCm: !<float> 14.000000
       arrowCubeCm: !<float> 1.000000
+      labelRefDistanceCm: !<float> 70.000000
+      labelMaxScale: !<float> 10.000000
   ScriptTypes:
     "":
       {}
@@ -662,6 +676,22 @@
   Components:
     - !<own> b1a8c50d-de94-4e07-a005-642e3b67aab0
     - !<own> a3ebee35-35e4-4835-8914-99648e106d64
+- !<ScriptComponent/84f0f60c-a45a-473b-bb31-bb3734ab7d96>
+  PrefabRemaps:
+    []
+  Name: MessagingBridge
+  Enabled: true
+  ScriptAsset: !<reference> 9aa407db-2872-4afc-a162-cf7faf2a0f29
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      {}
+  ScriptTypes:
+    "":
+      {}
 - !<ScriptComponent/8560a7e2-59ab-40ed-a999-d40529b73093>
   PrefabRemaps:
     []
@@ -919,21 +949,6 @@
     []
   Components:
     - !<own> 09335813-3950-489d-93cc-1258eebd264d
-- !<SceneObject/abc66dab-5319-4917-aee9-af9cb3d2b91b>
-  PrefabRemaps:
-    []
-  Name: LEAF Plugin Bridge
-  Enabled: true
-  Layers: 1
-  LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
-    HasSegmentScaleCompensation: false
-  Children:
-    []
-  Components:
-    - !<own> ee0f4299-b151-4ef7-b606-3bc0e68ea542
 - !<ScriptComponent/ae03550c-8a65-41f3-bf31-3dd13d48608b>
   PrefabRemaps:
     []
@@ -1117,6 +1132,21 @@
   ScriptTypes:
     "":
       {}
+- !<SceneObject/d80e9145-4a9f-4044-93c3-dbc744b227d8>
+  PrefabRemaps:
+    []
+  Name: LEAF Plugin Bridge
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 84f0f60c-a45a-473b-bb31-bb3734ab7d96
 - !<ScriptComponent/db59a37b-b1af-4816-845c-3de926ca6ab1>
   PrefabRemaps:
     []
@@ -1185,22 +1215,6 @@
     []
   Components:
     - !<own> d36308d5-5af7-46fe-80d0-fad1ead26787
-- !<ScriptComponent/ee0f4299-b151-4ef7-b606-3bc0e68ea542>
-  PrefabRemaps:
-    []
-  Name: MessagingBridge
-  Enabled: true
-  ScriptAsset: !<reference> 9aa407db-2872-4afc-a162-cf7faf2a0f29
-  ScriptInputsDefault:
-    {}
-  ScriptTypesDefault:
-    {}
-  ScriptInputs:
-    "":
-      {}
-  ScriptTypes:
-    "":
-      {}
 - !<SceneObject/f673014f-e5ae-486c-be0a-f9faf08ab7f9>
   PrefabRemaps:
     []

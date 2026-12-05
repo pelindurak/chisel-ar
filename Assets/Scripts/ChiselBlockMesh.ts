@@ -1,53 +1,99 @@
 // ChiselBlockMesh.ts — MeshBuilder geometry for Chisel (3D nonogram).
-// Owns: building the voxel block mesh (exposed faces, clue tiles, state colours),
-// the chiselled-ghost mesh, and the solved-statue mesh. Pure functions: a new
-// MeshBuilder per call, returns RenderMesh (or null when there is nothing to draw).
+// Owns: building the voxel block mesh (bevelled cubes, clue tiles, state colours), the pulsing
+// highlight-ring overlay, the chiselled-ghost mesh, and the solved-statue mesh. Pure functions:
+// a new MeshBuilder per call, returns RenderMesh (or null when there is nothing to draw).
 // Must NOT: be a @component, touch the scene, hold runtime state, or mutate inputs.
 //
 // Geometry: mesh centred on the grid centre. Voxel (x,y,z) centre (local cm) =
 // ((x+0.5-size/2)*cubeCm, (y+0.5-size/2)*cubeCm, (z+0.5-size/2)*cubeCm).
 // index = x + y*size + z*size*size; y up; +Z is the front (toward the viewer).
 // Vertex layout: position(3), normal(3), texture0(2), color(4). Triangles, UInt16 indices.
+//
+// v2 cube (spec at a 4 cm cube): 0.25 cm gap between cubes, 0.3 cm bevel. Only exposed faces are
+// drawn; each is an inner quad carrying the clue tile plus a ring of 4 bevel trapezoids that slope
+// down to half the bevel depth, so neighbouring rings of one cube meet and close the shape. The ring
+// has its own vertex colours (inner edge -> outer edge). Material: ChiselCube shader,
+// colour = mix(vertexColour, inkColor, atlasAlpha).
 
-import { PuzzleClues, BlockMeshOpts, CUBE_CHISELLED, CUBE_MARKED, CUBE_VOID, TILE_FLAT, tileUV, chiselLog } from "./ChiselSceneContracts";
+import {
+  PuzzleClues,
+  BlockMeshOpts,
+  BlockMeshes,
+  CubeLook,
+  CUBE_CHISELLED,
+  CUBE_MARKED,
+  CUBE_VOID,
+  TILE_BLANK,
+  TILE_FLAT,
+  tileUV,
+  chiselLog,
+} from "./ChiselSceneContracts";
 import { PuzzleDef } from "./ChiselPuzzleData";
 
 const FLOATS_PER_VERT = 12;
 const MAX_VERTS = 65532; // UInt16 index limit, multiple of 4
+
+/** Gap between neighbouring cubes as a fraction of the grid pitch (0.25 cm at a 4 cm cube). */
+export const CUBE_GAP_FRAC = 0.25 / 4.25;
+/** Bevel width as a fraction of the drawn cube (0.3 cm on a 4 cm cube). */
+export const CUBE_BEVEL_FRAC = 0.3 / 4;
+
+type V3 = [number, number, number];
 
 /** Face table: normal n, texture-up `up`, texture-right r = cross(up, n), per-face shade. */
 interface FaceDef {
   dx: number;
   dy: number;
   dz: number;
-  n: [number, number, number];
-  up: [number, number, number];
-  r: [number, number, number];
+  n: V3;
+  up: V3;
+  r: V3;
   shade: number;
 }
 
-function cross3(a: [number, number, number], b: [number, number, number]): [number, number, number] {
+function cross3(a: V3, b: V3): V3 {
   return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 }
 
-function makeFace(n: [number, number, number], up: [number, number, number], shade: number): FaceDef {
+function makeFace(n: V3, up: V3, shade: number): FaceDef {
   return { dx: n[0], dy: n[1], dz: n[2], n: n, up: up, r: cross3(up, n), shade: shade };
 }
 
 // Order matches PickResult.face: 0 +X, 1 -X, 2 +Y, 3 -Y, 4 +Z, 5 -Z.
+// Shade (v2): top 100%, front/back 86%, sides 74%, bottom 70%.
 const FACES: FaceDef[] = [
-  makeFace([1, 0, 0], [0, 1, 0], 0.9),
-  makeFace([-1, 0, 0], [0, 1, 0], 0.9),
+  makeFace([1, 0, 0], [0, 1, 0], 0.74),
+  makeFace([-1, 0, 0], [0, 1, 0], 0.74),
   makeFace([0, 1, 0], [0, 0, -1], 1.0),
-  makeFace([0, -1, 0], [0, 0, -1], 0.8),
-  makeFace([0, 0, 1], [0, 1, 0], 0.95),
-  makeFace([0, 0, -1], [0, 1, 0], 0.95),
+  makeFace([0, -1, 0], [0, 0, -1], 0.7),
+  makeFace([0, 0, 1], [0, 1, 0], 0.86),
+  makeFace([0, 0, -1], [0, 1, 0], 0.86),
 ];
+
+/** Grid-local outward normal of a PickResult face (0..5), or null. */
+export function faceNormal(face: number): vec3 | null {
+  if (face < 0 || face >= FACES.length) return null;
+  const n = FACES[face].n;
+  return new vec3(n[0], n[1], n[2]);
+}
 
 /** Linear blend of two colours (all four channels). */
 export function lerpColor(a: vec4, b: vec4, t: number): vec4 {
   const k = Math.max(0, Math.min(1, t));
   return new vec4(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, a.z + (b.z - a.z) * k, a.w + (b.w - a.w) * k);
+}
+
+const WHITE = new vec4(1, 1, 1, 1);
+/** Gap plug colour: black reads as see-through on Specs, but still hides what is behind the gap. */
+const PLUG = new vec4(0, 0, 0, 1);
+
+function shaded(c: vec4, s: number): vec4 {
+  return new vec4(c.x * s, c.y * s, c.z * s, c.w);
+}
+
+function blankUV(): [number, number] {
+  const uv = tileUV(TILE_BLANK);
+  return [(uv.u0 + uv.u1) / 2, (uv.v0 + uv.v1) / 2];
 }
 
 /** Accumulates interleaved vertices + indices, then builds a RenderMesh. */
@@ -58,46 +104,75 @@ class FaceBatch {
   overflow = false;
 
   /**
-   * Emit one quad. Corners c + n*h ± r*h ± up*h. Order (-r-up),(+r-up),(+r+up),(-r+up) with
-   * triangles (0,1,2)(0,2,3): (v1-v0) x (v2-v0) ∝ r x up = n, so CCW seen from outside.
+   * Emit one quad p0..p3 (a loop around its edge). Winding is fixed up so the front side faces `nrm`.
+   * uvs: 8 numbers (u,v per corner); cols: 4 colours.
    */
-  addFace(cx: number, cy: number, cz: number, h: number, f: FaceDef, tile: number, r: number, g: number, b: number, a: number): void {
+  quad(p: V3[], nrm: V3, uvs: number[], cols: vec4[]): void {
     if (this.vertCount + 4 > MAX_VERTS) {
       this.overflow = true;
       return;
     }
+    for (let i = 0; i < 4; i++) {
+      const c = cols[i];
+      this.verts.push(p[i][0], p[i][1], p[i][2], nrm[0], nrm[1], nrm[2], uvs[i * 2], uvs[i * 2 + 1], c.x, c.y, c.z, c.w);
+    }
+    const e1: V3 = [p[1][0] - p[0][0], p[1][1] - p[0][1], p[1][2] - p[0][2]];
+    const e2: V3 = [p[2][0] - p[0][0], p[2][1] - p[0][1], p[2][2] - p[0][2]];
+    const cr = cross3(e1, e2);
+    const b = this.vertCount;
+    if (cr[0] * nrm[0] + cr[1] * nrm[1] + cr[2] * nrm[2] >= 0) {
+      this.indices.push(b, b + 1, b + 2, b, b + 2, b + 3);
+    } else {
+      this.indices.push(b, b + 2, b + 1, b, b + 3, b + 2);
+    }
+    this.vertCount += 4;
+  }
+
+  /** Flat square face of half-size h around cube centre c, one tile, one colour. */
+  flatFace(c: V3, h: number, f: FaceDef, tile: number, col: vec4): void {
     const uv = tileUV(tile);
-    const n = f.n;
-    const rv = f.r;
-    const up = f.up;
-    const fx = cx + n[0] * h;
-    const fy = cy + n[1] * h;
-    const fz = cz + n[2] * h;
     const sr = [-1, 1, 1, -1];
     const su = [-1, -1, 1, 1];
-    const us = [uv.u0, uv.u1, uv.u1, uv.u0];
-    const vs = [uv.v0, uv.v0, uv.v1, uv.v1];
-    for (let i = 0; i < 4; i++) {
-      const kr = sr[i] * h;
-      const ku = su[i] * h;
-      this.verts.push(
-        fx + rv[0] * kr + up[0] * ku,
-        fy + rv[1] * kr + up[1] * ku,
-        fz + rv[2] * kr + up[2] * ku,
-        n[0],
-        n[1],
-        n[2],
-        us[i],
-        vs[i],
-        r,
-        g,
-        b,
-        a
-      );
+    const pts: V3[] = [];
+    for (let i = 0; i < 4; i++) pts.push(facePoint(c, f, h, sr[i] * h, su[i] * h));
+    this.quad(pts, f.n, [uv.u0, uv.v0, uv.u1, uv.v0, uv.u1, uv.v1, uv.u0, uv.v1], [col, col, col, col]);
+  }
+
+  /**
+   * Bevelled face: inner quad (tile, faceCol) at the face plane inset by b, plus 4 ring trapezoids
+   * sloping to the outline at depth b/2 inset b/2. ringOnly = emit just the ring (overlay).
+   */
+  bevelFace(c: V3, h: number, b: number, f: FaceDef, tile: number, faceCol: vec4, ringIn: vec4, ringOut: vec4, ringOnly: boolean): void {
+    const hi = h - b; // inner half-size, on the face plane
+    const ho = h - b / 2; // outer half-size, at depth b/2
+    if (!ringOnly) {
+      const uv = tileUV(tile);
+      const sr = [-1, 1, 1, -1];
+      const su = [-1, -1, 1, 1];
+      const pts: V3[] = [];
+      for (let i = 0; i < 4; i++) pts.push(facePoint(c, f, h, sr[i] * hi, su[i] * hi));
+      this.quad(pts, f.n, [uv.u0, uv.v0, uv.u1, uv.v0, uv.u1, uv.v1, uv.u0, uv.v1], [faceCol, faceCol, faceCol, faceCol]);
     }
-    const base = this.vertCount;
-    this.indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
-    this.vertCount += 4;
+    const buv = blankUV();
+    const ruv = [buv[0], buv[1], buv[0], buv[1], buv[0], buv[1], buv[0], buv[1]];
+    const cols = [ringIn, ringIn, ringOut, ringOut];
+    // Edges: (side along r or up, sign). d = edge direction in the face plane, t = along the edge.
+    for (let e = 0; e < 4; e++) {
+      const alongR = e % 2 === 0;
+      const sgn = e < 2 ? 1 : -1;
+      const pts: V3[] = [
+        edgePoint(c, f, h, alongR, sgn, hi, -hi),
+        edgePoint(c, f, h, alongR, sgn, hi, hi),
+        edgePoint(c, f, h - b / 2, alongR, sgn, ho, ho),
+        edgePoint(c, f, h - b / 2, alongR, sgn, ho, -ho),
+      ];
+      const d = alongR ? f.r : f.up;
+      const nx = f.n[0] + d[0] * sgn;
+      const ny = f.n[1] + d[1] * sgn;
+      const nz = f.n[2] + d[2] * sgn;
+      const len = Math.sqrt(nx * nx + ny * ny + nz * nz);
+      this.quad(pts, [nx / len, ny / len, nz / len], ruv, cols);
+    }
   }
 
   build(label: string): RenderMesh | null {
@@ -117,13 +192,46 @@ class FaceBatch {
     builder.indexType = MeshIndexType.UInt16;
     builder.appendVerticesInterleaved(this.verts);
     builder.appendIndices(this.indices);
-    if (!builder.isValid()) {
+    if (!builder.isValid() || this.verts.length !== this.vertCount * FLOATS_PER_VERT) {
       chiselLog("mesh_invalid", { mesh: label, verts: this.vertCount });
       return null;
     }
     builder.updateMesh();
     return builder.getMesh();
   }
+}
+
+/**
+ * Black, two-sided plug on the boundary between two present cubes (face f of the cube at c), so the
+ * 0.25 cm gap does not show geometry from deeper in the block at an angle. ext[0..3] = half-extent
+ * toward -r, +r, -up, +up.
+ */
+function addPlug(batch: FaceBatch, c: V3, f: FaceDef, depth: number, ext: number[]): void {
+  const buv = blankUV();
+  const uvs = [buv[0], buv[1], buv[0], buv[1], buv[0], buv[1], buv[0], buv[1]];
+  const pts: V3[] = [
+    facePoint(c, f, depth, -ext[0], -ext[2]),
+    facePoint(c, f, depth, ext[1], -ext[2]),
+    facePoint(c, f, depth, ext[1], ext[3]),
+    facePoint(c, f, depth, -ext[0], ext[3]),
+  ];
+  const cols = [PLUG, PLUG, PLUG, PLUG];
+  batch.quad(pts, f.n, uvs, cols);
+  batch.quad(pts, [-f.n[0], -f.n[1], -f.n[2]], uvs, cols);
+}
+
+/** c + n*depth + r*kr + up*ku. */
+function facePoint(c: V3, f: FaceDef, depth: number, kr: number, ku: number): V3 {
+  return [
+    c[0] + f.n[0] * depth + f.r[0] * kr + f.up[0] * ku,
+    c[1] + f.n[1] * depth + f.r[1] * kr + f.up[1] * ku,
+    c[2] + f.n[2] * depth + f.r[2] * kr + f.up[2] * ku,
+  ];
+}
+
+/** Point on a face edge: `across` along the edge's side axis (r or up, signed), `along` on the other axis. */
+function edgePoint(c: V3, f: FaceDef, depth: number, alongR: boolean, sgn: number, across: number, along: number): V3 {
+  return alongR ? facePoint(c, f, depth, sgn * across, along) : facePoint(c, f, depth, along, sgn * across);
 }
 
 function voxelCentre(i: number, size: number, cubeCm: number): number {
@@ -136,16 +244,30 @@ function faceTile(f: FaceDef, x: number, y: number, z: number, size: number, clu
   return clues.tileZ[x + y * size];
 }
 
+function towardSolution(c: vec4, sc: number[], t: number): vec4 {
+  if (t <= 0) return c;
+  return new vec4(c.x + (sc[0] - c.x) * t, c.y + (sc[1] - c.y) * t, c.z + (sc[2] - c.z) * t, c.w + (1 - c.w) * t);
+}
+
 /**
- * Block mesh: every voxel whose state != CUBE_CHISELLED, exposed faces only
- * (neighbour outside the grid or CHISELLED). null if no faces.
+ * Block meshes: every voxel whose state is not CHISELLED/VOID, exposed faces only (neighbour outside
+ * the grid or CHISELLED/VOID). fixedTile TILE_FLAT draws flat, gapless faces (merged solve look);
+ * otherwise cubes are bevelled with gaps. Highlighted cubes' rings also go into highlightRings.
  */
-export function buildBlockMesh(def: PuzzleDef, cubes: Uint8Array, clues: PuzzleClues, opts: BlockMeshOpts): RenderMesh | null {
+export function buildBlockMesh(def: PuzzleDef, cubes: Uint8Array, clues: PuzzleClues, opts: BlockMeshOpts): BlockMeshes {
   const size = def.size;
   const cubeCm = opts.cubeCm;
-  const h = cubeCm / 2;
+  const bevelled = opts.fixedTile !== TILE_FLAT;
+  const h = bevelled ? (cubeCm * (1 - CUBE_GAP_FRAC)) / 2 : cubeCm / 2;
+  const b = h * 2 * CUBE_BEVEL_FRAC;
   const batch = new FaceBatch();
+  const rings = new FaceBatch();
   const solT = Math.max(0, Math.min(1, opts.solutionColorT));
+  const present = (x: number, y: number, z: number): boolean => {
+    if (x < 0 || y < 0 || z < 0 || x >= size || y >= size || z >= size) return false;
+    const st = cubes[x + y * size + z * size * size];
+    return st !== CUBE_CHISELLED && st !== CUBE_VOID;
+  };
 
   for (let z = 0; z < size; z++) {
     for (let y = 0; y < size; y++) {
@@ -154,28 +276,34 @@ export function buildBlockMesh(def: PuzzleDef, cubes: Uint8Array, clues: PuzzleC
         const state = cubes[index];
         if (state === CUBE_CHISELLED || state === CUBE_VOID) continue;
 
-        let c: vec4;
-        if (opts.wrongSet && opts.wrongSet.has(index)) c = opts.wrongColor;
-        else if (index === opts.hoverIndex) c = opts.hoverColor;
-        else if (state === CUBE_MARKED) c = opts.markedColor;
-        else if (opts.highlightSet && opts.highlightColor && opts.highlightSet.has(index)) c = opts.highlightColor;
-        else c = opts.baseColor;
-
-        let r = c.x;
-        let g = c.y;
-        let b = c.z;
-        let a = c.w;
+        const wrong = !!opts.wrongSet && opts.wrongSet.has(index);
+        const hovered = !wrong && index === opts.hoverIndex;
+        const lit = !wrong && !hovered && !!opts.highlightSet && !!opts.highlightRing && opts.highlightSet.has(index);
+        const look: CubeLook = wrong ? opts.wrong : state === CUBE_MARKED ? opts.marked : opts.base;
+        let face = look.face;
+        let ringIn = look.ringIn;
+        let ringOut = look.ringOut;
+        if (hovered) {
+          face = lerpColor(face, WHITE, opts.hoverWhiten);
+          ringIn = opts.hoverRing;
+          ringOut = opts.hoverRing;
+        } else if (lit) {
+          ringIn = opts.highlightRing as vec4;
+          ringOut = opts.highlightRing as vec4;
+        }
         if (solT > 0) {
           const sc = clues.colors[index];
-          r = r + (sc[0] - r) * solT;
-          g = g + (sc[1] - g) * solT;
-          b = b + (sc[2] - b) * solT;
-          a = a + (1 - a) * solT;
+          face = towardSolution(face, sc, solT);
+          ringIn = towardSolution(ringIn, sc, solT);
+          ringOut = towardSolution(ringOut, sc, solT);
         }
 
-        const cx = voxelCentre(x, size, cubeCm);
-        const cy = voxelCentre(y, size, cubeCm);
-        const cz = voxelCentre(z, size, cubeCm);
+        const c: V3 = [voxelCentre(x, size, cubeCm), voxelCentre(y, size, cubeCm), voxelCentre(z, size, cubeCm)];
+        if (hovered && opts.hoverLiftDir && opts.hoverLiftCm > 0) {
+          c[0] += opts.hoverLiftDir.x * opts.hoverLiftCm;
+          c[1] += opts.hoverLiftDir.y * opts.hoverLiftCm;
+          c[2] += opts.hoverLiftDir.z * opts.hoverLiftCm;
+        }
 
         for (let fi = 0; fi < 6; fi++) {
           const f = FACES[fi];
@@ -183,21 +311,49 @@ export function buildBlockMesh(def: PuzzleDef, cubes: Uint8Array, clues: PuzzleC
           const ny = y + f.dy;
           const nz = z + f.dz;
           const outside = nx < 0 || ny < 0 || nz < 0 || nx >= size || ny >= size || nz >= size;
-          if (!outside) {
-            const ns = cubes[nx + ny * size + nz * size * size];
-            if (ns !== CUBE_CHISELLED && ns !== CUBE_VOID) continue;
+          if (!outside && present(nx, ny, nz)) {
+            // Hidden face. Plug the gap once per pair (from the + side), bevelled look only.
+            if (bevelled && (fi === 0 || fi === 2 || fi === 4)) {
+              const half = cubeCm / 2;
+              // Reach across a crossing gap only where the cube continues that way; stop at the surface otherwise.
+              const ext = [
+                present(x - f.r[0], y - f.r[1], z - f.r[2]) ? half : h,
+                present(x + f.r[0], y + f.r[1], z + f.r[2]) ? half : h,
+                present(x - f.up[0], y - f.up[1], z - f.up[2]) ? half : h,
+                present(x + f.up[0], y + f.up[1], z + f.up[2]) ? half : h,
+              ];
+              addPlug(batch, [voxelCentre(x, size, cubeCm), voxelCentre(y, size, cubeCm), voxelCentre(z, size, cubeCm)], f, half, ext);
+            }
+            continue;
           }
           const tile = opts.fixedTile >= 0 ? opts.fixedTile : faceTile(f, x, y, z, size, clues);
-          batch.addFace(cx, cy, cz, h, f, tile, r * f.shade, g * f.shade, b * f.shade, a);
+          const fc = shaded(face, f.shade);
+          if (!bevelled) {
+            batch.flatFace(c, h, f, tile, fc);
+            continue;
+          }
+          batch.bevelFace(c, h, b, f, tile, fc, ringIn, ringOut, false);
+          if (lit) rings.bevelFace(c, h, b, f, tile, fc, ringIn, ringOut, true);
         }
       }
     }
   }
-  return batch.build("block");
+  return { block: batch.build("block"), highlightRings: rings.build("highlight_rings") };
 }
 
-/** Ghost mesh: all 6 faces of every CUBE_CHISELLED voxel, shrunk to 0.92*cubeCm, TILE_FLAT, no shade. */
-export function buildGhostMesh(cubes: Uint8Array, size: number, cubeCm: number, color: vec4, hoverIndex: number, hoverColor: vec4): RenderMesh | null {
+/**
+ * Ghost mesh (C5): all 6 faces of every CUBE_CHISELLED voxel, shrunk to 0.92*cubeCm, no shade.
+ * clues non-null: faces carry their clue tiles (the ghost material inks them cream); null: TILE_FLAT.
+ */
+export function buildGhostMesh(
+  cubes: Uint8Array,
+  size: number,
+  cubeCm: number,
+  color: vec4,
+  hoverIndex: number,
+  hoverColor: vec4,
+  clues: PuzzleClues | null
+): RenderMesh | null {
   const h = (cubeCm * 0.92) / 2;
   const batch = new FaceBatch();
   for (let z = 0; z < size; z++) {
@@ -205,12 +361,11 @@ export function buildGhostMesh(cubes: Uint8Array, size: number, cubeCm: number, 
       for (let x = 0; x < size; x++) {
         const index = x + y * size + z * size * size;
         if (cubes[index] !== CUBE_CHISELLED) continue;
-        const c = index === hoverIndex ? hoverColor : color;
-        const cx = voxelCentre(x, size, cubeCm);
-        const cy = voxelCentre(y, size, cubeCm);
-        const cz = voxelCentre(z, size, cubeCm);
+        const col = index === hoverIndex ? hoverColor : color;
+        const c: V3 = [voxelCentre(x, size, cubeCm), voxelCentre(y, size, cubeCm), voxelCentre(z, size, cubeCm)];
         for (let fi = 0; fi < 6; fi++) {
-          batch.addFace(cx, cy, cz, h, FACES[fi], TILE_FLAT, c.x, c.y, c.z, c.w);
+          const f = FACES[fi];
+          batch.flatFace(c, h, f, clues ? faceTile(f, x, y, z, size, clues) : TILE_FLAT, col);
         }
       }
     }
@@ -232,22 +387,14 @@ export function buildStatueMesh(clues: PuzzleClues, cubeCm: number, color: vec4 
       for (let x = 0; x < size; x++) {
         const index = x + y * size + z * size * size;
         if (sol[index] !== 1) continue;
-        let r: number, g: number, b: number, a: number;
+        let col: vec4;
         if (color) {
-          r = color.x;
-          g = color.y;
-          b = color.z;
-          a = color.w;
+          col = color;
         } else {
           const sc = clues.colors[index];
-          r = sc[0];
-          g = sc[1];
-          b = sc[2];
-          a = 1;
+          col = new vec4(sc[0], sc[1], sc[2], 1);
         }
-        const cx = voxelCentre(x, size, cubeCm);
-        const cy = voxelCentre(y, size, cubeCm);
-        const cz = voxelCentre(z, size, cubeCm);
+        const c: V3 = [voxelCentre(x, size, cubeCm), voxelCentre(y, size, cubeCm), voxelCentre(z, size, cubeCm)];
         for (let fi = 0; fi < 6; fi++) {
           const f = FACES[fi];
           const nx = x + f.dx;
@@ -255,7 +402,7 @@ export function buildStatueMesh(clues: PuzzleClues, cubeCm: number, color: vec4 
           const nz = z + f.dz;
           const outside = nx < 0 || ny < 0 || nz < 0 || nx >= size || ny >= size || nz >= size;
           if (!outside && sol[nx + ny * size + nz * size * size] === 1) continue;
-          batch.addFace(cx, cy, cz, h, f, tile, r * f.shade, g * f.shade, b * f.shade, a);
+          batch.flatFace(c, h, f, tile, shaded(col, f.shade));
         }
       }
     }

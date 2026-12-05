@@ -36,11 +36,19 @@
     ghostHoverColor: false
     ghostMaterial: false
     highlightColor: false
-    hoverColor: false
+    highlightPulseMin: false
+    highlightPulseSec: false
+    hoverLiftCm: false
+    hoverRing: false
+    hoverWhiten: false
     markedColor: false
+    markedRingIn: false
+    markedRingOut: false
     minCubeCm: false
     unsolvedColor: false
+    unsolvedRing: false
     wrongColor: false
+    wrongRing: false
   ScriptTypesHidden:
     {}
   ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
@@ -55,12 +63,20 @@
       baseBlockWidthCm: !<float> 24.000000
       minCubeCm: !<float> 4.000000
       unsolvedColor: !<Vec4> {x: 0.980000, y: 0.950000, z: 0.880000, w: 1.000000}
+      unsolvedRing: !<Vec4> {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
       markedColor: !<Vec4> {x: 0.450000, y: 0.850000, z: 0.950000, w: 1.000000}
+      markedRingIn: !<Vec4> {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+      markedRingOut: !<Vec4> {x: 0.741000, y: 0.941000, z: 1.000000, w: 1.000000}
       wrongColor: !<Vec4> {x: 1.000000, y: 0.500000, z: 0.420000, w: 1.000000}
-      hoverColor: !<Vec4> {x: 1.000000, y: 0.970000, z: 0.700000, w: 1.000000}
+      wrongRing: !<Vec4> {x: 1.000000, y: 0.816000, z: 0.776000, w: 1.000000}
+      hoverWhiten: 0.350000
+      hoverRing: !<Vec4> {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+      hoverLiftCm: 0.400000
       ghostColor: !<Vec4> {x: 0.700000, y: 0.850000, z: 1.000000, w: 0.280000}
       ghostHoverColor: !<Vec4> {x: 0.850000, y: 0.950000, z: 1.000000, w: 0.600000}
       highlightColor: !<Vec4> {x: 1.000000, y: 0.800000, z: 0.450000, w: 1.000000}
+      highlightPulseSec: 1.200000
+      highlightPulseMin: 0.400000
       debugColliders: false
   ScriptTypes:
     -
@@ -70,11 +86,19 @@
     - // @input Asset.Material ghostMaterial
     - // @input float baseBlockWidthCm = 24
     - // @input float minCubeCm = 4
-    - '// @input vec4 unsolvedColor = {0.98,0.95,0.88,1} {"widget":"color"}'
-    - '// @input vec4 markedColor = {0.45,0.85,0.95,1} {"widget":"color"}'
-    - '// @input vec4 wrongColor = {1,0.5,0.42,1} {"widget":"color"}'
-    - '// @input vec4 hoverColor = {1,0.97,0.7,1} {"widget":"color"}'
-    - '// @input vec4 ghostColor = {0.7,0.85,1,0.28} {"widget":"color"}'
-    - '// @input vec4 ghostHoverColor = {0.85,0.95,1,0.6} {"widget":"color"}'
-    - '// @input vec4 highlightColor = {1,0.8,0.45,1} {"hint":"Glow on the cubes a tutorial step points at", "widget":"color"}'
+    - '// @input vec4 unsolvedColor = {1,0.937,0.824,1} {"hint":"C1 marble face", "widget":"color"}'
+    - '// @input vec4 unsolvedRing = {1,1,1,1} {"hint":"C1 bevel ring", "widget":"color"}'
+    - '// @input vec4 markedColor = {0.373,0.827,0.953,1} {"hint":"C3 marked face", "widget":"color"}'
+    - '// @input vec4 markedRingIn = {1,1,1,1} {"hint":"C3 ring, inner edge", "widget":"color"}'
+    - '// @input vec4 markedRingOut = {0.741,0.941,1,1} {"hint":"C3 ring, outer edge", "widget":"color"}'
+    - '// @input vec4 wrongColor = {1,0.478,0.388,1} {"hint":"C4 wrong face", "widget":"color"}'
+    - '// @input vec4 wrongRing = {1,0.816,0.776,1} {"hint":"C4 wrong ring", "widget":"color"}'
+    - '// @input float hoverWhiten = 0.35 {"hint":"C2 hover: how far the face goes toward white (0-1)"}'
+    - '// @input vec4 hoverRing = {1,1,1,1} {"hint":"C2 hover ring", "widget":"color"}'
+    - '// @input float hoverLiftCm = 0.4 {"hint":"C2 hover: lift toward the hand, cm at a 4 cm cube (scales with cube size)"}'
+    - '// @input vec4 ghostColor = {0.788,0.722,1,0.26} {"hint":"C5 ghost (Restore)", "widget":"color"}'
+    - '// @input vec4 ghostHoverColor = {0.788,0.722,1,0.6} {"hint":"C5 ghost under the hand", "widget":"color"}'
+    - '// @input vec4 highlightColor = {1,0.827,0.42,1} {"hint":"C6 ring on the cubes a tutorial step points at", "widget":"color"}'
+    - '// @input float highlightPulseSec = 1.2 {"hint":"C6 ring pulse period, seconds"}'
+    - '// @input float highlightPulseMin = 0.4 {"hint":"C6 ring brightness at the bottom of the pulse (0-1)"}'
     - // @input bool debugColliders

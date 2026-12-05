@@ -1,11 +1,12 @@
 // ChiselBlockController.ts — the active puzzle block (Chisel, 3D nonogram).
 // Size reason: one owner for block transform, picking and manipulation keeps IK event state in one place.
 // Owns: the block root "ChiselBlock" — its RenderMeshVisual children ("ChiselBlockVisual" opaque
-//   atlas block, "ChiselGhosts" alpha ghosts of chiselled cubes), the root ColliderComponent (box),
+//   atlas block, "ChiselHighlightRings" pulsing tutorial rings on a runtime clone of the atlas material,
+//   "ChiselGhosts" alpha ghosts of chiselled cubes), the root ColliderComponent (box),
 //   Interactable + a rigid Move-mode grab (block held at the grip), voxel hover/pick from the interactor ray, the
 //   summon tween, and pose/extent queries.
-// @inputs: atlasMaterial, ghostMaterial, baseBlockWidthCm, minCubeCm, unsolvedColor, markedColor,
-//   wrongColor, hoverColor, ghostColor, ghostHoverColor, debugColliders.
+// @inputs: atlasMaterial, ghostMaterial, baseBlockWidthCm, minCubeCm, cube looks (C1-C6: face + ring
+//   colours per state, hover whiten/lift, highlight ring + pulse), ghostColor, ghostHoverColor, debugColliders.
 // Must NOT: mutate cube states (ChiselState owns the Uint8Array; we only keep its reference and
 //   emit onCubeActed), or call sibling components in onAwake.
 
@@ -19,6 +20,7 @@ import {
   CUBE_CHISELLED,
   CUBE_VOID,
   BlockMeshOpts,
+  CubeLook,
   CubeActEvent,
   PuzzleClues,
   cubeCmFor,
@@ -26,7 +28,7 @@ import {
 } from "./ChiselSceneContracts";
 import { PuzzleDef } from "./ChiselPuzzleData";
 import { getClues } from "./ChiselClues";
-import { buildBlockMesh, buildGhostMesh } from "./ChiselBlockMesh";
+import { buildBlockMesh, buildGhostMesh, faceNormal } from "./ChiselBlockMesh";
 import { pickVoxel, worldRayToGrid } from "./ChiselVoxelPick";
 
 @component
@@ -35,13 +37,22 @@ export class ChiselBlockController extends BaseScriptComponent {
   @input ghostMaterial: Material;
   @input baseBlockWidthCm: number = 24;
   @input minCubeCm: number = 4;
-  @input @widget(new ColorWidget()) unsolvedColor: vec4 = new vec4(0.98, 0.95, 0.88, 1);
-  @input @widget(new ColorWidget()) markedColor: vec4 = new vec4(0.45, 0.85, 0.95, 1);
-  @input @widget(new ColorWidget()) wrongColor: vec4 = new vec4(1.0, 0.5, 0.42, 1);
-  @input @widget(new ColorWidget()) hoverColor: vec4 = new vec4(1.0, 0.97, 0.7, 1);
-  @input @widget(new ColorWidget()) ghostColor: vec4 = new vec4(0.7, 0.85, 1.0, 0.28);
-  @input @widget(new ColorWidget()) ghostHoverColor: vec4 = new vec4(0.85, 0.95, 1.0, 0.6);
-  @input @widget(new ColorWidget()) @hint("Glow on the cubes a tutorial step points at") highlightColor: vec4 = new vec4(1.0, 0.8, 0.45, 1);
+  // Cube looks (v2 spec C1-C6). Face colours are shaded per face in the mesh; rings are not.
+  @input @widget(new ColorWidget()) @hint("C1 marble face") unsolvedColor: vec4 = new vec4(1.0, 0.937, 0.824, 1); // #FFEFD2
+  @input @widget(new ColorWidget()) @hint("C1 bevel ring") unsolvedRing: vec4 = new vec4(1, 1, 1, 1);
+  @input @widget(new ColorWidget()) @hint("C3 marked face") markedColor: vec4 = new vec4(0.373, 0.827, 0.953, 1); // #5FD3F3
+  @input @widget(new ColorWidget()) @hint("C3 ring, inner edge") markedRingIn: vec4 = new vec4(1, 1, 1, 1);
+  @input @widget(new ColorWidget()) @hint("C3 ring, outer edge") markedRingOut: vec4 = new vec4(0.741, 0.941, 1.0, 1); // #BDF0FF
+  @input @widget(new ColorWidget()) @hint("C4 wrong face") wrongColor: vec4 = new vec4(1.0, 0.478, 0.388, 1); // #FF7A63
+  @input @widget(new ColorWidget()) @hint("C4 wrong ring") wrongRing: vec4 = new vec4(1.0, 0.816, 0.776, 1); // #FFD0C6
+  @input @hint("C2 hover: how far the face goes toward white (0-1)") hoverWhiten: number = 0.35;
+  @input @widget(new ColorWidget()) @hint("C2 hover ring") hoverRing: vec4 = new vec4(1, 1, 1, 1);
+  @input @hint("C2 hover: lift toward the hand, cm at a 4 cm cube (scales with cube size)") hoverLiftCm: number = 0.4;
+  @input @widget(new ColorWidget()) @hint("C5 ghost (Restore)") ghostColor: vec4 = new vec4(0.788, 0.722, 1.0, 0.26); // #C9B8FF 26%
+  @input @widget(new ColorWidget()) @hint("C5 ghost under the hand") ghostHoverColor: vec4 = new vec4(0.788, 0.722, 1.0, 0.6);
+  @input @widget(new ColorWidget()) @hint("C6 ring on the cubes a tutorial step points at") highlightColor: vec4 = new vec4(1.0, 0.827, 0.42, 1); // #FFD36B
+  @input @hint("C6 ring pulse period, seconds") highlightPulseSec: number = 1.2;
+  @input @hint("C6 ring brightness at the bottom of the pulse (0-1)") highlightPulseMin: number = 0.4;
   @input debugColliders: boolean = false;
 
   // ------------------------------------------------------------ events
@@ -51,7 +62,11 @@ export class ChiselBlockController extends BaseScriptComponent {
   // ------------------------------------------------------------ own components
   private blockObj: SceneObject;
   private ghostObj: SceneObject;
+  private ringObj: SceneObject;
   private blockVisual: RenderMeshVisual;
+  private ringVisual: RenderMeshVisual;
+  private ringMaterial: Material | null = null;
+  private pulseT = 0;
   private ghostVisual: RenderMeshVisual;
   private body: ColliderComponent;
   private interactable: Interactable;
@@ -64,6 +79,7 @@ export class ChiselBlockController extends BaseScriptComponent {
   private cubeCm = 0;
   private mode: ChiselMode = "chisel";
   private hoverIndex = -1;
+  private hoverFace = -1;
   private wrongSet: Set<number> | null = null;
   private highlightSet: Set<number> | null = null;
   private fixedTile = -1;
@@ -98,6 +114,16 @@ export class ChiselBlockController extends BaseScriptComponent {
     this.blockVisual = this.blockObj.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
     if (this.atlasMaterial) this.blockVisual.mainMaterial = this.atlasMaterial;
 
+    // Drawn after the block (lower sibling), same geometry as the lit rings, so LessEqual depth lets it overlay.
+    this.ringObj = global.scene.createSceneObject("ChiselHighlightRings");
+    this.ringObj.setParent(root);
+    this.ringVisual = this.ringObj.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
+    if (this.atlasMaterial) {
+      this.ringMaterial = this.atlasMaterial.clone();
+      this.ringVisual.mainMaterial = this.ringMaterial;
+    }
+    this.ringVisual.enabled = false;
+
     this.ghostObj = global.scene.createSceneObject("ChiselGhosts");
     this.ghostObj.setParent(root);
     this.ghostVisual = this.ghostObj.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
@@ -131,6 +157,7 @@ export class ChiselBlockController extends BaseScriptComponent {
   }
 
   private onUpdate(): void {
+    this.updatePulse();
     if (this.summoning) {
       this.summonT += getDeltaTime();
       const t = this.summonDur > 0 ? Math.min(1, this.summonT / this.summonDur) : 1;
@@ -148,8 +175,18 @@ export class ChiselBlockController extends BaseScriptComponent {
     }
   }
 
+  /** C6: the highlight-ring overlay's brightness follows a sine between highlightPulseMin and 1. */
+  private updatePulse(): void {
+    if (!this.ringMaterial || !this.ringVisual.enabled) return;
+    const period = Math.max(0.1, this.highlightPulseSec);
+    this.pulseT = (this.pulseT + getDeltaTime()) % period;
+    const k = 0.5 + 0.5 * Math.cos((this.pulseT / period) * Math.PI * 2);
+    const v = this.highlightPulseMin + (1 - this.highlightPulseMin) * k;
+    this.ringMaterial.mainPass.tint = new vec4(v, v, v, 1);
+  }
+
   // ------------------------------------------------------------ picking
-  private pick(e: InteractorEvent): { x: number; y: number; z: number; index: number } | null {
+  private pick(e: InteractorEvent): { x: number; y: number; z: number; index: number; face: number } | null {
     if (!this.cubes || this.size <= 0 || this.mode === "move") return null;
     const it = e && e.interactor;
     if (!it) return null;
@@ -163,7 +200,7 @@ export class ChiselBlockController extends BaseScriptComponent {
     const hit = pickVoxel(ray.origin, ray.dir, this.size, (i: number) =>
       restore ? cubes[i] === CUBE_CHISELLED : cubes[i] !== CUBE_CHISELLED && cubes[i] !== CUBE_VOID
     );
-    return hit ? { x: hit.x, y: hit.y, z: hit.z, index: hit.index } : null;
+    return hit ? { x: hit.x, y: hit.y, z: hit.z, index: hit.index, face: hit.face } : null;
   }
 
   private handleHover(e: InteractorEvent): void {
@@ -173,7 +210,7 @@ export class ChiselBlockController extends BaseScriptComponent {
     }
     if (!e || !e.interactor || !e.interactor.startPoint || !e.interactor.direction) return;
     const hit = this.pick(e);
-    this.setHover(hit ? hit.index : -1);
+    this.setHover(hit ? hit.index : -1, hit ? hit.face : -1);
   }
 
   /**
@@ -252,9 +289,10 @@ export class ChiselBlockController extends BaseScriptComponent {
     this.cubeActedEvent.invoke({ x: hit.x, y: hit.y, z: hit.z, index: hit.index });
   }
 
-  private setHover(index: number): void {
-    if (index === this.hoverIndex) return;
+  private setHover(index: number, face: number = -1): void {
+    if (index === this.hoverIndex && face === this.hoverFace) return;
     this.hoverIndex = index;
+    this.hoverFace = index === -1 ? -1 : face;
     if (this.mode === "restore") this.rebuildGhosts();
     else this.rebuildBlock();
   }
@@ -262,32 +300,43 @@ export class ChiselBlockController extends BaseScriptComponent {
   // ------------------------------------------------------------ mesh rebuild
   private rebuildBlock(): void {
     if (!this.def || !this.cubes || !this.clues) return;
+    const look = (face: vec4, ringIn: vec4, ringOut: vec4): CubeLook => ({ face: face, ringIn: ringIn, ringOut: ringOut });
     const opts: BlockMeshOpts = {
       cubeCm: this.cubeCm,
       fixedTile: this.fixedTile,
-      baseColor: this.unsolvedColor,
-      markedColor: this.markedColor,
-      wrongColor: this.wrongColor,
-      hoverColor: this.hoverColor,
+      base: look(this.unsolvedColor, this.unsolvedRing, this.unsolvedRing),
+      marked: look(this.markedColor, this.markedRingIn, this.markedRingOut),
+      wrong: look(this.wrongColor, this.wrongRing, this.wrongRing),
+      hoverWhiten: this.hoverWhiten,
+      hoverRing: this.hoverRing,
+      hoverLiftCm: (this.hoverLiftCm * this.cubeCm) / 4.25, // spec pitch: 4 cm cube + 0.25 cm gap
+      hoverLiftDir: faceNormal(this.hoverFace),
       hoverIndex: this.mode === "restore" || this.mode === "move" ? -1 : this.hoverIndex,
       wrongSet: this.wrongSet,
       highlightSet: this.fixedTile === -1 ? this.highlightSet : null,
-      highlightColor: this.highlightColor,
+      highlightRing: this.highlightColor,
       solutionColorT: this.solutionColorT,
     };
-    const mesh = buildBlockMesh(this.def, this.cubes, this.clues, opts);
-    if (mesh) {
-      this.blockVisual.mesh = mesh;
+    const meshes = buildBlockMesh(this.def, this.cubes, this.clues, opts);
+    if (meshes.block) {
+      this.blockVisual.mesh = meshes.block;
       this.blockVisual.enabled = true;
     } else {
       this.blockVisual.enabled = false;
+    }
+    if (meshes.highlightRings && this.ringMaterial) {
+      this.ringVisual.mesh = meshes.highlightRings;
+      this.ringVisual.enabled = true;
+    } else {
+      this.ringVisual.enabled = false;
     }
   }
 
   private rebuildGhosts(): void {
     if (!this.cubes || this.size <= 0 || !this.isGhostsVisible()) return;
     const hov = this.mode === "restore" ? this.hoverIndex : -1;
-    const mesh = buildGhostMesh(this.cubes, this.size, this.cubeCm, this.ghostColor, hov, this.ghostHoverColor);
+    const clues = this.fixedTile === -1 ? this.clues : null; // C5: ghosts show their clues, inked cream by the ghost material
+    const mesh = buildGhostMesh(this.cubes, this.size, this.cubeCm, this.ghostColor, hov, this.ghostHoverColor, clues);
     if (mesh) {
       this.ghostVisual.mesh = mesh;
       this.ghostVisual.enabled = true;
@@ -299,6 +348,7 @@ export class ChiselBlockController extends BaseScriptComponent {
   // ------------------------------------------------------------ visibility / input
   private applyVisibility(): void {
     this.blockObj.enabled = this.visible;
+    this.ringObj.enabled = this.visible;
     this.ghostObj.enabled = this.visible && this.mode === "restore";
     this.body.enabled = this.visible;
     this.applyInputState();
@@ -326,6 +376,7 @@ export class ChiselBlockController extends BaseScriptComponent {
     this.fixedTile = -1;
     this.solutionColorT = 0;
     this.hoverIndex = -1;
+    this.hoverFace = -1;
     this.wrongSet = null;
     this.highlightSet = null;
     this.visible = true;

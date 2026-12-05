@@ -29,14 +29,13 @@
   ExportUid: 00000000-0000-0000-0000-000000000000
   PackagePolicy: CanBeUnpacked
   ScriptInputsHidden:
+    charWidthCm: false
     displaySeconds: false
     fadeSeconds: false
     followOffsetCm: false
     heightCm: false
-    textColor: false
     textSize: false
     towardCameraCm: false
-    widthCm: false
   ScriptTypesHidden:
     {}
   ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
@@ -48,21 +47,19 @@
   DefaultScriptInputs:
     - displaySeconds: !<float> 3.000000
       fadeSeconds: 0.600000
-      widthCm: !<float> 22.000000
+      charWidthCm: 0.620000
       heightCm: !<float> 6.000000
       followOffsetCm: !<float> 5.000000
       towardCameraCm: !<float> 2.000000
       textSize: !<float> 44.000000
-      textColor: !<Vec4> {x: 1.000000, y: 0.990000, z: 0.950000, w: 1.000000}
   ScriptTypes:
     -
       {}
   InputLines:
-    - '// @input float displaySeconds = 3 {"hint":"Seconds the message stays fully visible"}'
-    - '// @input float fadeSeconds = 0.6 {"hint":"Fade-out duration (s)"}'
-    - '// @input float widthCm = 22 {"hint":"Card width (cm)"}'
-    - '// @input float heightCm = 6 {"hint":"Card height (cm)"}'
+    - '// @input float displaySeconds = 2.4 {"hint":"Seconds the message stays fully visible"}'
+    - '// @input float fadeSeconds = 0.3 {"hint":"Fade-out duration (s)"}'
+    - "// @input float charWidthCm = 0.85 {\"hint\":\"Average width of one character at textSize (cm): the pill's width follows the text\"}"
+    - '// @input float heightCm = 5.4 {"hint":"Pill height (cm)"}'
     - '// @input float followOffsetCm = 5 {"hint":"Gap above the block top, added to the block half extent (cm)"}'
     - '// @input float towardCameraCm = 2 {"hint":"Horizontal offset toward the camera from the block centre (cm)"}'
-    - '// @input float textSize = 44 {"hint":"Message text size (font units, not cm)"}'
-    - '// @input vec4 textColor = {1,0.99,0.95,1} {"widget":"color"}'
+    - '// @input float textSize = 80 {"hint":"Message text size (font units, not cm)"}'

@@ -1,37 +1,55 @@
-// ChiselToastUI.ts — passive check-result message card shown near the top of the puzzle block.
-// Shows for displaySeconds, then fades out over fadeSeconds. Starts hidden.
+// ChiselToastUI.ts — passive check-result message shown in front of the upper half of the puzzle block.
+// v2 U3: a glass pill (coral wrong / mint right) whose width follows the text, with a light round badge
+// holding the wrong-cube count or a tick. Shows for displaySeconds, then fades out over fadeSeconds. Starts hidden.
 // Installed line: UIKit 4.0.1 (RoundedRectangle backing) + raw Text for live coloured text.
 // Host: scene-root authored SceneObject 'ChiselToast' carrying this script.
 
+import {RoundedRectangle} from "UIKit.lspkg/Scripts/Visuals/RoundedRectangle/RoundedRectangle"
+import {setTextRect} from "UIKit.lspkg/Scripts/Utility/UIKitUtilities"
 import {
   addGlassPanel,
+  addRoundedRect,
   addText,
   createChild,
   getCameraWorldPos,
   GlassPanel,
   PanelTints,
+  TextColors,
   towardCameraFlat,
   yawTowardCamera,
   Z_LIFT
 } from "./UIKitHelpers"
 
+const BADGE_CM = 3.1 // round badge diameter
+const PAD_L = 1.3 // pill padding left of the badge
+const GAP = 1.0 // badge to text
+const PAD_R = 2.1 // pill padding right of the text
+
+/** Badge fill = the tint's rim colour; ink is dark so the number reads as carved on the glasses. */
+const BADGE = {
+  wrongFill: new vec4(1.0, 0.816, 0.776, 1), // #FFD0C6
+  wrongInk: new vec4(0.416, 0.118, 0.071, 1), // #6A1E12
+  okFill: new vec4(0.784, 1.0, 0.894, 1), // #C8FFE4
+  okInk: new vec4(0.086, 0.322, 0.227, 1) // #16523A
+}
+
 @component
 export class ChiselToastUI extends BaseScriptComponent {
   @input
   @hint("Seconds the message stays fully visible")
-  displaySeconds: number = 3
+  displaySeconds: number = 2.4
 
   @input
   @hint("Fade-out duration (s)")
-  fadeSeconds: number = 0.6
+  fadeSeconds: number = 0.3
 
   @input
-  @hint("Card width (cm)")
-  widthCm: number = 22
+  @hint("Average width of one character at textSize (cm): the pill's width follows the text")
+  charWidthCm: number = 0.85
 
   @input
-  @hint("Card height (cm)")
-  heightCm: number = 6
+  @hint("Pill height (cm)")
+  heightCm: number = 5.4
 
   @input
   @hint("Gap above the block top, added to the block half extent (cm)")
@@ -43,15 +61,16 @@ export class ChiselToastUI extends BaseScriptComponent {
 
   @input
   @hint("Message text size (font units, not cm)")
-  textSize: number = 44
-
-  @input
-  @widget(new ColorWidget())
-  textColor: vec4 = new vec4(1.0, 0.99, 0.95, 1.0)
+  textSize: number = 80
 
   private content: SceneObject | null = null
   private backing: GlassPanel | null = null
   private label: Text | null = null
+  private labelObj: SceneObject | null = null
+  private badge: RoundedRectangle | null = null
+  private badgeObj: SceneObject | null = null
+  private badgeText: Text | null = null
+  private textColor: vec4 = TextColors.primary
   private currentText: string = ""
   private showing: boolean = false
   private elapsed: number = 0
@@ -71,6 +90,14 @@ export class ChiselToastUI extends BaseScriptComponent {
     this.currentText = text
     this.label.text = text
     this.backing.setTint(ok ? PanelTints.success : PanelTints.wrong)
+    // Badge: the wrong-cube count ("2 cubes are wrong" -> 2), or a tick for a right result.
+    const m = /^(\d+)\s/.exec(text)
+    if (this.badge && this.badgeText) {
+      this.badge.backgroundColor = ok ? BADGE.okFill : BADGE.wrongFill
+      this.badgeText.text = ok ? "✓" : m ? m[1] : "!"
+      this.badgeText.textFill.color = ok ? BADGE.okInk : BADGE.wrongInk
+    }
+    this.layout(text.length)
     this.baseAlpha = 1
     this.applyAlpha(1)
     this.elapsed = 0
@@ -111,10 +138,28 @@ export class ChiselToastUI extends BaseScriptComponent {
   private build(): void {
     const content = createChild("ToastContent", this.getSceneObject())
     this.content = content
-    this.backing = addGlassPanel(content, new vec2(this.widthCm, this.heightCm), PanelTints.success, 0, -1)
-    const textObj = createChild("ToastText", content, Z_LIFT)
-    this.label = addText(textObj, "", this.textSize, this.widthCm - 1.6, this.heightCm - 1.0, this.textColor, 1)
+    this.backing = addGlassPanel(content, new vec2(20, this.heightCm), PanelTints.success, 0, -1)
+    this.badgeObj = createChild("ToastBadge", content, Z_LIFT)
+    this.badge = addRoundedRect(this.badgeObj, new vec2(BADGE_CM, BADGE_CM), BADGE_CM / 2, BADGE.okFill, 1)
+    const badgeTextObj = createChild("ToastBadgeText", this.badgeObj, Z_LIFT)
+    this.badgeText = addText(badgeTextObj, "", this.textSize, BADGE_CM, BADGE_CM, BADGE.okInk, 2)
+    this.labelObj = createChild("ToastText", content, Z_LIFT)
+    this.label = addText(this.labelObj, "", this.textSize, 12, this.heightCm - 1.0, this.textColor, 1)
+    this.label.horizontalAlignment = HorizontalAlignment.Left
+    this.label.horizontalOverflow = HorizontalOverflow.Overflow // one line; the pill grows instead
     content.enabled = false
+  }
+
+  /** Pill width follows the text: [pad | badge | gap | text | pad], all centred on the toast. */
+  private layout(chars: number): void {
+    if (!this.backing || !this.badgeObj || !this.labelObj || !this.label) return
+    const textW = Math.max(4, chars * this.charWidthCm)
+    const w = PAD_L + BADGE_CM + GAP + textW + PAD_R
+    this.backing.setSize(new vec2(w, this.heightCm), -1)
+    const left = -w / 2
+    this.badgeObj.getTransform().setLocalPosition(new vec3(left + PAD_L + BADGE_CM / 2, 0, Z_LIFT))
+    this.labelObj.getTransform().setLocalPosition(new vec3(left + PAD_L + BADGE_CM + GAP + textW / 2, 0, Z_LIFT))
+    setTextRect(this.label, this.labelObj, textW, this.heightCm - 1.0)
   }
 
   private onUpdate(): void {
@@ -142,6 +187,13 @@ export class ChiselToastUI extends BaseScriptComponent {
     if (this.label) {
       const c = this.textColor
       this.label.textFill.color = new vec4(c.x, c.y, c.z, c.w * a)
+    }
+    if (this.badge) {
+      this.badge.opacity = a * this.baseAlpha
+    }
+    if (this.badgeText) {
+      const c = this.badgeText.textFill.color
+      this.badgeText.textFill.color = new vec4(c.x, c.y, c.z, a)
     }
   }
 }

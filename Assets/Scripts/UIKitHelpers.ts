@@ -70,6 +70,15 @@ export class GlassPanel {
     this.body.opacity = a
     this.glow.opacity = a
   }
+
+  /** Resize (pill when radius < 0). */
+  setSize(size: vec2, radius: number = PANEL_RADIUS_CM): void {
+    const r = radius < 0 ? size.y / 2 : Math.min(radius, size.y / 2)
+    this.body.size = size
+    this.body.cornerRadius = r
+    this.glow.size = new vec2(size.x + 2 * PANEL_GLOW_CM, size.y + 2 * PANEL_GLOW_CM)
+    this.glow.cornerRadius = r + PANEL_GLOW_CM
+  }
 }
 
 /**

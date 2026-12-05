@@ -1,14 +1,14 @@
 // ChiselTutorialStatue.ts — the "Tutorial" statue (Chisel, 3D nonogram).
-// Owns: a grey trophy silhouette that spawns in front of the user when the Lens starts, its box collider and
+// Owns: a grey trophy silhouette placed on the first real surface the statue finder accepts (before any
+//   puzzle statue; placeAt, called by ChiselMain), its box collider and
 //   IK Interactable (pinch to start the tutorial), a floating "Tutorial" label above it and a bobbing voxel
 //   arrow pointing down at it. When the tutorial is finished the trophy turns gold.
 // Host: scene-root authored SceneObject 'ChiselTutorialStatue' carrying this script.
-// @inputs: silhouetteMaterial, solvedMaterial, silhouetteColor, arrowColor, labelText, spawn offsets.
+// @inputs: silhouetteMaterial, solvedMaterial, silhouetteColor, arrowColor, labelText.
 // Must NOT: run the tutorial itself (it only reports picks) or subscribe IK events in onAwake.
 
 import { Interactable } from "InteractionKit.lspkg/Components/Interaction/Interactable/Interactable";
 import Event, { PublicApi } from "InteractionKit.lspkg/Utils/Event";
-import WorldCameraFinderProvider from "InteractionKit.lspkg/Providers/CameraProvider/WorldCameraFinderProvider";
 import { TUTORIAL_PUZZLES, PuzzleDef } from "./ChiselPuzzleData";
 import { getClues } from "./ChiselClues";
 import { buildStatueMesh } from "./ChiselBlockMesh";
@@ -54,11 +54,6 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
   @input statueCubeMaxCm: number = 5;
   @input statueFootprintCm: number = 12;
   @input minPinchColliderCm: number = 14;
-  @input
-  @hint("Spawn point relative to the user at Lens start: forward, right and down (cm)")
-  spawnForwardCm: number = 110;
-  @input spawnRightCm: number = 22;
-  @input spawnDropCm: number = 24;
   @input
   @hint("Arrow cube size (cm)")
   arrowCubeCm: number = 1.0;
@@ -118,7 +113,7 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
     addText(textObj, this.labelText, this.labelTextSize, 12, 4.5, this.labelTextColor, 1);
 
     root.enabled = true;
-    this.setChildrenEnabled(false); // shown once spawned in front of the user
+    this.setChildrenEnabled(false); // shown once placed on a real surface
     this.createEvent("OnStartEvent").bind(() => this.onStart());
     this.createEvent("UpdateEvent").bind(() => this.onUpdate());
   }
@@ -133,28 +128,22 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
     this.arrowObj.enabled = on && !this.active && !this.solved;
   }
 
-  /** Spawn once, on the first frame the camera is known: in front of the user, to the right of the start hint. */
-  private spawn(): boolean {
-    const camT = WorldCameraFinderProvider.getInstance().getTransform();
-    if (!camT) return false;
-    const cam = camT.getWorldPosition();
-    const look = camT.getWorldRotation().multiplyVec3(new vec3(0, 0, -1));
-    let f = new vec3(look.x, 0, look.z);
-    f = f.length < 1e-4 ? new vec3(0, 0, -1) : f.normalize();
-    const right = f.cross(vec3.up()).normalize();
-    const pos = cam.add(f.uniformScale(this.spawnForwardCm)).add(right.uniformScale(this.spawnRightCm)).add(new vec3(0, -this.spawnDropCm, 0));
+  /** Put the trophy on `surface` (world point on a level surface), facing the user. Once; later calls are ignored. */
+  public placeAt(surface: vec3): void {
+    if (this.spawned) return;
+    const pos = surface.add(new vec3(0, this.extent / 2, 0)); // grid centre half a grid above the surface
+    const cam = getCameraWorldPos() || pos.add(new vec3(0, 0, 100));
     const t = this.statueObj.getTransform();
     t.setWorldPosition(pos);
     t.setWorldRotation(yawQuat((Math.atan2(cam.x - pos.x, cam.z - pos.z) * 180) / Math.PI));
     this.spawned = true;
     this.setChildrenEnabled(true);
     this.applyPickable();
-    chiselLog("tutorial_statue_spawned", { x: pos.x, y: pos.y, z: pos.z });
-    return true;
+    chiselLog("tutorial_statue_spawned", { x: surface.x, y: surface.y, z: surface.z });
   }
 
   private onUpdate(): void {
-    if (!this.spawned && !this.spawn()) return;
+    if (!this.spawned) return;
     this.time += getDeltaTime();
     const base = this.statueObj.getTransform().getWorldPosition();
     const cam = getCameraWorldPos();

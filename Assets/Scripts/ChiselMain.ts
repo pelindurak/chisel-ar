@@ -166,6 +166,7 @@ export class ChiselMain extends BaseScriptComponent {
       this.actOnCube(e.x, e.y, e.z);
     });
     this.tutorialStatue.onPicked.add(() => this.startTutorial());
+    this.silhouettes.onTutorialSpot.add((p: vec3) => this.tutorialStatue.placeAt(p));
     this.tutorialCard.onSkip.add(() => this.skipTutorialStep());
     this.tutorialCard.onExit.add(() => this.exitTutorial());
     this.tutDelay = this.createEvent("DelayedCallbackEvent") as DelayedCallbackEvent;
@@ -221,7 +222,7 @@ export class ChiselMain extends BaseScriptComponent {
 
   /** While no statue has been placed for noSurfaceAfterSec, the hint's first line says so. */
   private updateNoSurfaceHint(): void {
-    const want = this.silhouettes.getPlacedCount() === 0 && getTime() - this.startTime >= this.noSurfaceAfterSec;
+    const want = this.silhouettes.getPlacedCount() === 0 && !this.tutorialStatue.isSpawned() && getTime() - this.startTime >= this.noSurfaceAfterSec;
     if (want === this.noSurfaceShown) {
       return;
     }

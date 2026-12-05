@@ -3,7 +3,8 @@
 //   its "Visual" RenderMeshVisual (grey silhouette or solved palette mesh), its box collider and
 //   its IK Interactable; per-puzzle clue cache; solved flags; the onSilhouettePicked signal; and a
 //   ChiselSurfaceFinder that puts each statue on a free spot of a real level surface as the user looks
-//   around (statues stay hidden until placed).
+//   around (statues stay hidden until placed). The FIRST spot found goes to the tutorial trophy: it is handed
+//   out through onTutorialSpot (ChiselMain passes it on), and the puzzle statues get the spots after it.
 // @inputs: silhouetteMaterial, solvedMaterial, silhouetteColor, statueCubeMaxCm,
 //   statueFootprintCm, minPinchColliderCm, debugColliders, minSpacingCm, relaxedSpacingCm,
 //   minAboveFloorCm, relaxAfterSec.
@@ -65,6 +66,10 @@ export class ChiselSilhouettes extends BaseScriptComponent {
   private statuePlacedEvent: Event<number> = new Event<number>();
   /** Puzzle index of a statue that was just put on a real surface. */
   public readonly onStatuePlaced: PublicApi<number> = this.statuePlacedEvent.publicApi();
+  private tutorialSpotEvent: Event<vec3> = new Event<vec3>();
+  /** The first free surface spot found (world point on the surface), meant for the tutorial trophy. */
+  public readonly onTutorialSpot: PublicApi<vec3> = this.tutorialSpotEvent.publicApi();
+  private tutorialSpotGiven = false;
 
   onAwake(): void {
     if (!this.silhouetteMaterial) {
@@ -138,6 +143,13 @@ export class ChiselSilhouettes extends BaseScriptComponent {
 
   /** Put the next unplaced statue on `surface` (world point on the surface), facing the user. */
   private placeNext(surface: vec3): void {
+    if (!this.tutorialSpotGiven) {
+      this.tutorialSpotGiven = true;
+      chiselLog("tutorial_spot_found", { x: surface.x, y: surface.y, z: surface.z });
+      this.tutorialSpotEvent.invoke(surface);
+      this.stopFinderIfDone();
+      return;
+    }
     const i = this.statues.findIndex((e) => !e.placed);
     if (i < 0) return;
     this.placeStatueAt(i, surface);
@@ -162,10 +174,18 @@ export class ChiselSilhouettes extends BaseScriptComponent {
     this.placedCount++;
     chiselLog("statue_placed", { puzzle: i, x: surface.x, y: surface.y, z: surface.z, relaxed: this.finder ? this.finder.isRelaxed() : false });
     this.statuePlacedEvent.invoke(i);
-    if (this.placedCount >= this.statues.length && this.finder) {
+    this.stopFinderIfDone();
+  }
+
+  private stopFinderIfDone(): void {
+    if (this.tutorialSpotGiven && this.placedCount >= this.statues.length && this.finder) {
       this.finder.stop();
       this.finder = null;
     }
+  }
+
+  public isTutorialSpotGiven(): boolean {
+    return this.tutorialSpotGiven;
   }
 
   public isPlaced(i: number): boolean {
@@ -191,7 +211,7 @@ export class ChiselSilhouettes extends BaseScriptComponent {
       },
       (p: vec3) => this.placeNext(p)
     );
-    this.finder.request(this.statues.length);
+    this.finder.request(this.statues.length + 1); // +1: the tutorial trophy, first
     for (let i = 0; i < this.statues.length; i++) {
       const index = i;
       const entry = this.statues[i];

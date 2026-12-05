@@ -52,6 +52,7 @@ tempAssetGen/     scripts that generated the sounds/music (delete before going p
 | `ChiselTutorial.ts` | Tutorial steps: card text, which tutorial block, glowing cubes, start state, goal (`cubes` / `solve` / `rotate` / `check`). Pure data. |
 | `ChiselTutorialStatue.ts` | The grey trophy "Tutorial" statue: spawns in front of the user at start, floating label, bobbing voxel arrow, turns gold when finished. |
 | `ChiselTutorialCardUI.ts` | Step card above the block: "Step n of 11: title", text, Skip step / Exit tutorial buttons. |
+| `ChiselBlockTitle.ts`, `ChiselTitleMesh.ts` | 3D block-letter titles: the "Chisel" logo above the start hint and the bouncing "Solved!" (see "Title design"). |
 | `ChiselAudioController.ts` | Sound effects and music. |
 | `ChiselSceneContracts.ts` | Shared types, constants, pose maths, the `[Chisel]` JSON logger (`chiselLog`). |
 | `ChiselPuzzleData.ts` | **Generated, do not hand-edit** (see "Puzzles" below). |
@@ -133,7 +134,7 @@ This is how Move/Rotate was verified (the block stays within 0.7 cm of the finge
 - **`git stash` while Lens Studio is open:** it immediately regenerates `.meta` files, which then block a checkout or rebase.
 - **The display is additive:** black is invisible on Specs. Keep UI light. The preview composites differently, so check contrast in both.
 
-## Title design (design canvas, not in the Lens yet)
+## Title design
 
 The visual design lives on a claude.ai design canvas, private to the user: https://claude.ai/artifact/AQSRkwKAEd1NjSiNZDutmN ("Chisel — AR Nonogram UI & Design System"). It holds the design system, the in-lens UI mockup and the title work. The shape reference is `References/title-1.png`.
 
@@ -147,10 +148,13 @@ The visual design lives on a claude.ai design canvas, private to the user: https
 - **Title designs: chunky blocks:** options A–H and the in-game titles.
 - **Voxel title, Test: voxel title angles & depth, Test: move to see the sides:** the earlier thin-stroke title tests. They are superseded by the block titles, but their viewing-angle and backdrop findings still hold.
 
-**Building it in the Lens:**
-- Make the title as a real 3D mesh. The glyph bitmaps are in the component source (`G` table, 11 rows, `#` = cube), or the letters can be generated with MeshBuilder.
+**In the Lens (built 2026-12-05):**
+- `ChiselTitleMesh.ts` (pure): the canvas glyph table (`G`, 11 rows, `#` = cube) and one MeshBuilder mesh per letter. Each face is an inset fill plus ink edge bands, all coplanar (no z-fighting). Letters missing from the table draw as a space. Material: `ChiselAtlasUnlit` (vertex colours on the flat tile).
+- `ChiselBlockTitle.ts` (component): text, cube size, depth, colour mode (marble / single / rainbow), ink colour, kern, tall l, stagger, a fixed yaw/pitch to show the sides, bounce, faceCamera. `show()`, `hide()`, `isShowing()`, `getSizeCm()`.
+- **Logo:** `ChiselLogo`, a child of `ChiselStartHint` at local (0, 10.9, 0). Cube 0.7 cm (20 × 10 cm), yaw 22°, pitch 14°. `ChiselStartHintUI.logo` shows and hides it with the hint (at start, and after each solve).
+- **Solved!:** `ChiselSolvedTitle` at the scene root, cube 0.6 cm (24 × 6.6 cm), faces the user. `ChiselMain.solvedTitle` shows it at Check, centred above the hover point (`solvedTitleGapCm` above the block's half-diagonal), and hides it on the `merged` phase, when the statue flies home. With `solvedTitle` set, the flat toast is not shown (`messageSolved` is only the fallback). Logs `solved_title_shown` / `solved_title_hidden`; `getState()` has `solvedTitleVisible` and `logoVisible`.
+- **Specs field of view:** the logo spans about 12–22 cm above the hint's centre at 80 cm, and "Solved!" is centred about 16 cm above eye height at 65 cm. Both may sit near the top edge of the Specs view; lower them if they get cut off on a device.
 - Black is see-through on Specs, so the dark ink outlines will read as thin gaps between faces, not as lines. Check in the preview and on a device whether the letters still separate, or add a light rim. For the same reason, option G's near-black sides would mostly vanish on Specs.
-- Where the title appears (start view, above the start hint, or elsewhere) hasn't been decided.
 
 ## Puzzles
 
@@ -172,4 +176,4 @@ To regenerate, from `devpost/puzzles/`:
 3. **Pinching another statue while a puzzle is open switches puzzles** (progress is kept). Intended so far; confirm with the user if it matters.
 4. **`tempAssetGen/`** holds the sound and music generator scripts. Ask the user before the repo goes public whether to keep it.
 5. **Saving progress between sessions, voice and two-hand gestures** are out of scope in the brief.
-6. **Title and state titles are designed but not built** (see "Title design" above). Still to decide: where the logo shows and when, and whether the block "Solved!" replaces or joins the current Check message (`ChiselMain.messageSolved`, "Solved!").
+6. **Titles never seen on Specs:** the ink outlines (near-black, so see-through on the device) and how high the titles sit in the view (see "Title design" above).

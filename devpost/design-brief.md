@@ -50,6 +50,8 @@ Testing the puzzles (CLAD's job, before building them into the Lens):
 - Unsolved cubes: smooth, slightly soft-edged cubes in a soft, light colour (default); numbers in high contrast and a clean, rounded font so they read easily (default).
 - Marked cubes: a soft, vibrant tint (default).
 - Solved models: smooth, merged shapes in soft, vibrant colours suited to each object or animal.
+- Title (designed, not yet in the Lens): "Chisel" in chunky 3D block letters, after `References/title-1.png`. Strokes are 2 cubes wide with a deep extrusion and thick ink outlines, and the l stands taller than the rest. The letter fronts are uncarved marble, and each letter's cube colour shows only on its cut sides (tomato, clay, sun, leaf, sky, grape).
+- State titles in the same block letters (designed, not yet in the Lens): "Solved!" in sun yellow, its letters bouncing in a wave; "Paused" in sky blue, still. No flying chips.
 
 ## Where things live
 - Where the user is looking during the main task: at the active puzzle block in front of them.

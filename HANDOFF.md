@@ -133,6 +133,26 @@ This is how Move/Rotate was verified (the block stays within 0.7 cm of the finge
 - **`git stash` while Lens Studio is open:** it immediately regenerates `.meta` files, which then block a checkout or rebase.
 - **The display is additive:** black is invisible on Specs. Keep UI light. The preview composites differently, so check contrast in both.
 
+## Title design (design canvas, not in the Lens yet)
+
+The visual design lives on a claude.ai design canvas, private to the user: https://claude.ai/artifact/AQSRkwKAEd1NjSiNZDutmN ("Chisel — AR Nonogram UI & Design System"). It holds the design system, the in-lens UI mockup and the title work. The shape reference is `References/title-1.png`.
+
+**Chosen (2026-12-05):**
+- **Logo title:** design **F** on the "Title designs: chunky blocks" board. Chunky block letters with 2-cube strokes, a 3-cube extrusion, thick ink (`#1E2036`) outlines and a tall l. Marble (`#FFF1D6`) fronts, with each letter's colour only on the cut sides: C tomato `#FF6B57`, h clay `#F59A5B`, i sun `#FFC93C`, s leaf `#5ED47A`, e sky `#4FB3FF`, l grape `#A98BFF`.
+- **"Solved!":** sun `#FFC93C`, one colour. The letters bounce in a wave along the word (each hops about 1.4 cubes and wobbles ±4°, about a 1.2 s cycle).
+- **"Paused":** sky `#4FB3FF`, one colour, still.
+- **No flying chips** on Solved or Paused. Chips remain only as option H, a possible logo intro.
+
+**Canvas boards:**
+- **Block title (component):** all of the above comes from this component. Its settings are text, cell size, depth, view angle, colour mode (rainbow / single / marble), sides (shade / ink), letter spacing, how tall the l is, stagger, bounce, stairs, tilt, twist, chipped and animate (none / bounce).
+- **Title designs: chunky blocks:** options A–H and the in-game titles.
+- **Voxel title, Test: voxel title angles & depth, Test: move to see the sides:** the earlier thin-stroke title tests. They are superseded by the block titles, but their viewing-angle and backdrop findings still hold.
+
+**Building it in the Lens:**
+- Make the title as a real 3D mesh. The glyph bitmaps are in the component source (`G` table, 11 rows, `#` = cube), or the letters can be generated with MeshBuilder.
+- Black is see-through on Specs, so the dark ink outlines will read as thin gaps between faces, not as lines. Check in the preview and on a device whether the letters still separate, or add a light rim. For the same reason, option G's near-black sides would mostly vanish on Specs.
+- Where the title appears (start view, above the start hint, or elsewhere) hasn't been decided.
+
 ## Puzzles
 
 7 puzzles in `devpost/puzzles/puzzles.json`, each proven to have exactly one solution by line logic (see `solver-report.md`). The 3 × 3 × 3 house is the smallest; nothing is bigger than 5 × 5 × 5. Only key clues are shown: `puzzles.py` hides clues one line at a time while the puzzle stays solvable by logic, and writes the result as each puzzle's `shown` mask (hidden lines show a blank face). The tutorial blocks are written to `tutorial.json` and the same `ChiselPuzzleData.ts`.
@@ -153,3 +173,4 @@ To regenerate, from `devpost/puzzles/`:
 3. **Pinching another statue while a puzzle is open switches puzzles** (progress is kept). Intended so far; confirm with the user if it matters.
 4. **`tempAssetGen/`** holds the sound and music generator scripts. Ask the user before the repo goes public whether to keep it.
 5. **Saving progress between sessions, voice and two-hand gestures** are out of scope in the brief.
+6. **Title and state titles are designed but not built** (see "Title design" above). Still to decide: where the logo shows and when, and whether the block "Solved!" replaces or joins the current Check message (`ChiselMain.messageSolved`, "Solved!"). The Lens has no pause state yet, so "Paused" has nowhere to show.

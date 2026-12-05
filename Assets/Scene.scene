@@ -526,9 +526,6 @@
       statueCubeMaxCm: !<float> 5.000000
       statueFootprintCm: !<float> 12.000000
       minPinchColliderCm: !<float> 14.000000
-      spawnForwardCm: !<float> 110.000000
-      spawnRightCm: !<float> 22.000000
-      spawnDropCm: !<float> 24.000000
       arrowCubeCm: !<float> 1.000000
   ScriptTypes:
     "":
@@ -1076,7 +1073,6 @@
     lookText: true
     textColor: true
     spawnForwardCm: true
-    spawnUpCm: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -1089,7 +1085,7 @@
       panelColor: !<Vec4> {x: 0.620000, y: 0.740000, z: 0.880000, w: 0.650000}
       textColor: !<Vec4> {x: 1.000000, y: 0.990000, z: 0.950000, w: 1.000000}
       spawnForwardCm: !<float> 80.000000
-      spawnUpCm: !<float> 6.000000
+      spawnUpCm: !<float> -6.000000
       logo: !<MappingBased.AssignableType_1> 5f7b0629-834e-423d-a3e0-f41f10bb2948
   ScriptTypes:
     "":

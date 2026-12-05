@@ -44,7 +44,7 @@ export class ChiselStartHintUI extends BaseScriptComponent {
   spawnForwardCm: number = 80
 
   @input
-  spawnUpCm: number = 6
+  spawnUpCm: number = -6
 
   @input
   @allowUndefined

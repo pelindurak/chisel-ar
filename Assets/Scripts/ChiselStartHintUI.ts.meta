@@ -32,6 +32,7 @@
     faceCamera: false
     heightCm: false
     hintText: false
+    logo: false
     lookText: false
     panelColor: false
     textColor: false
@@ -54,6 +55,7 @@
       faceCamera: true
       panelColor: !<Vec4> {x: 0.980000, y: 0.930000, z: 0.820000, w: 0.400000}
       textColor: !<Vec4> {x: 1.000000, y: 0.990000, z: 0.950000, w: 1.000000}
+      logo: !<MappingBased.AssignableType_1> 00000000-0000-0000-0000-000000000000
   ScriptTypes:
     -
       {}
@@ -66,3 +68,4 @@
     - '// @input bool faceCamera = true {"hint":"Yaw the card toward the user every frame while visible"}'
     - '// @input vec4 panelColor = {0.62,0.74,0.88,0.65} {"widget":"color"}'
     - '// @input vec4 textColor = {1,0.99,0.95,1} {"widget":"color"}'
+    - '// @input AssignableType_1 logo {"hint":"3D logo shown above the card while the hint shows (a child of this object)"}'

@@ -3,6 +3,7 @@
 // Host: scene-root authored SceneObject 'ChiselStartHint' at (0,-8,-80) carrying this script.
 
 import {addRoundedRect, addText, createChild, getCameraWorldPos, yawTowardCamera, Z_LIFT} from "./UIKitHelpers"
+import {ChiselBlockTitle} from "./ChiselBlockTitle"
 
 @component
 export class ChiselStartHintUI extends BaseScriptComponent {
@@ -38,6 +39,11 @@ export class ChiselStartHintUI extends BaseScriptComponent {
   @widget(new ColorWidget())
   textColor: vec4 = new vec4(1.0, 0.99, 0.95, 1.0)
 
+  @input
+  @allowUndefined
+  @hint("3D logo shown above the card while the hint shows (a child of this object)")
+  logo: ChiselBlockTitle
+
   private content: SceneObject | null = null
   private text: Text | null = null
 
@@ -56,11 +62,17 @@ export class ChiselStartHintUI extends BaseScriptComponent {
     if (this.content) {
       this.content.enabled = true
     }
+    if (this.logo) {
+      this.logo.show()
+    }
   }
 
   public hideStartHint(): void {
     if (this.content) {
       this.content.enabled = false
+    }
+    if (this.logo) {
+      this.logo.hide()
     }
   }
 
@@ -79,6 +91,10 @@ export class ChiselStartHintUI extends BaseScriptComponent {
 
   public isShowing(): boolean {
     return this.content ? this.content.enabled : false
+  }
+
+  public isLogoShowing(): boolean {
+    return this.logo ? this.logo.isShowing() : false
   }
 
   private onUpdate(): void {

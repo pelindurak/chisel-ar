@@ -783,7 +783,6 @@
   ScriptAsset: !<reference> 468b4827-1418-4721-b7e9-bdfc3ee4b036
   ScriptInputsDefault:
     debugColliders: true
-    solvedTitleGapCm: true
     summonDistanceCm: true
     summonDropCm: true
     summonSeconds: true
@@ -811,7 +810,6 @@
       tutorialCard: !<MappingBased.AssignableType_8> 8560a7e2-59ab-40ed-a999-d40529b73093
       tutorialStatue: !<MappingBased.AssignableType_9> 5f3c9ac5-0490-4572-8746-c3792a0a9d83
       solvedTitle: !<MappingBased.AssignableType_10> 08972bb3-7cc0-4462-9533-da36bbbd254d
-      solvedTitleGapCm: !<float> 2.000000
       summonDistanceCm: !<float> 65.000000
       summonDropCm: !<float> 6.000000
       summonSeconds: 0.600000

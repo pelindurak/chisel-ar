@@ -564,8 +564,8 @@
       kern: !<float> 0.000000
       tallL: !<float> 3.000000
       stagger: !<float> 1.000000
-      yawDeg: !<float> 22.000000
-      pitchDeg: !<float> 14.000000
+      yawDeg: !<float> 0.000000
+      pitchDeg: !<float> 0.000000
       bounce: false
       faceCamera: false
       startVisible: false

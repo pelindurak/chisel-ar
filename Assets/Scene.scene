@@ -13,9 +13,10 @@
     - !<own> 5c12598a-2d09-4f2a-9301-f938ab94e893
     - !<own> 7c92d3b1-e253-4b2e-9602-16e64419b299
     - !<own> f673014f-e5ae-486c-be0a-f9faf08ab7f9
-    - !<own> 81682931-2acf-4d08-a108-8e134f0273c4
     - !<own> c0e37a09-a4e9-4275-924d-a64c4d5cdbcb
     - !<own> 6146e78d-7bfb-4315-8250-4c822997ec93
+    - !<own> abc66dab-5319-4917-aee9-af9cb3d2b91b
+    - !<own> 3f9ef679-698c-44c5-b7a9-95ca47fe68bf
   layers: !<Layers/267ee9a7-aff2-4f9d-9a49-f71214747d03>
     userLayers:
       - id: 1
@@ -204,6 +205,39 @@
     - !<own> 37ec9035-3786-4530-ad1a-5bc654fcd329
   Components:
     []
+- !<ScriptComponent/08972bb3-7cc0-4462-9533-da36bbbd254d>
+  PrefabRemaps:
+    []
+  Name: ChiselBlockTitle
+  Enabled: true
+  ScriptAsset: !<reference> 3f7fa9d3-548d-47aa-ad56-b7bf7cb66761
+  ScriptInputsDefault:
+    depthCubes: true
+    stagger: true
+    yawDeg: true
+    startVisible: true
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      material: !<reference.Material> ba3e1fca-0838-4b40-b31c-c6d8495a1bb0
+      text: Solved!
+      cellCm: 0.600000
+      depthCubes: !<float> 3.000000
+      colorMode: single
+      color: !<Vec4> {x: 1.000000, y: 0.788000, z: 0.235000, w: 1.000000}
+      inkColor: !<Vec4> {x: 0.118000, y: 0.125000, z: 0.212000, w: 1.000000}
+      kern: !<float> 1.000000
+      tallL: !<float> 0.000000
+      stagger: !<float> 1.000000
+      yawDeg: !<float> 18.000000
+      pitchDeg: !<float> 10.000000
+      bounce: true
+      faceCamera: true
+      startVisible: false
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/08d44af5-e27f-4e87-a334-3137fea099d7>
   PrefabRemaps:
     []
@@ -374,9 +408,24 @@
     Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
     HasSegmentScaleCompensation: false
   Children:
-    []
+    - !<own> d0785bca-ef56-4c7a-904c-b5ab33b61d2a
   Components:
     - !<own> d13ae90b-dcb2-4a32-b93e-d950c7de829f
+- !<SceneObject/3f9ef679-698c-44c5-b7a9-95ca47fe68bf>
+  PrefabRemaps:
+    []
+  Name: ChiselSolvedTitle
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: -65.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 08972bb3-7cc0-4462-9533-da36bbbd254d
 - !<ScriptComponent/42549468-dd27-4887-8713-6dff50081c22>
   PrefabRemaps:
     []
@@ -484,6 +533,45 @@
   ScriptTypes:
     "":
       {}
+- !<ScriptComponent/5f7b0629-834e-423d-a3e0-f41f10bb2948>
+  PrefabRemaps:
+    []
+  Name: ChiselBlockTitle
+  Enabled: true
+  ScriptAsset: !<reference> 3f7fa9d3-548d-47aa-ad56-b7bf7cb66761
+  ScriptInputsDefault:
+    text: true
+    cellCm: true
+    depthCubes: true
+    colorMode: true
+    kern: true
+    tallL: true
+    stagger: true
+    bounce: true
+    faceCamera: true
+    startVisible: true
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      material: !<reference.Material> ba3e1fca-0838-4b40-b31c-c6d8495a1bb0
+      text: Chisel
+      cellCm: 0.700000
+      depthCubes: !<float> 3.000000
+      colorMode: marble
+      color: !<Vec4> {x: 1.000000, y: 0.788000, z: 0.235000, w: 1.000000}
+      inkColor: !<Vec4> {x: 0.118000, y: 0.125000, z: 0.212000, w: 1.000000}
+      kern: !<float> 0.000000
+      tallL: !<float> 3.000000
+      stagger: !<float> 1.000000
+      yawDeg: !<float> 22.000000
+      pitchDeg: !<float> 14.000000
+      bounce: false
+      faceCamera: false
+      startVisible: false
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/60c3b473-0439-4756-8180-fb76f548497d>
   PrefabRemaps:
     []
@@ -577,21 +665,6 @@
   Components:
     - !<own> b1a8c50d-de94-4e07-a005-642e3b67aab0
     - !<own> a3ebee35-35e4-4835-8914-99648e106d64
-- !<SceneObject/81682931-2acf-4d08-a108-8e134f0273c4>
-  PrefabRemaps:
-    []
-  Name: LEAF Plugin Bridge
-  Enabled: true
-  Layers: 1
-  LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
-    HasSegmentScaleCompensation: false
-  Children:
-    []
-  Components:
-    - !<own> cb9e7a75-3b61-439c-a284-c65f790aa2b9
 - !<ScriptComponent/8560a7e2-59ab-40ed-a999-d40529b73093>
   PrefabRemaps:
     []
@@ -710,6 +783,7 @@
   ScriptAsset: !<reference> 468b4827-1418-4721-b7e9-bdfc3ee4b036
   ScriptInputsDefault:
     debugColliders: true
+    solvedTitleGapCm: true
     summonDistanceCm: true
     summonDropCm: true
     summonSeconds: true
@@ -736,6 +810,8 @@
       startHint: !<MappingBased.AssignableType_7> d13ae90b-dcb2-4a32-b93e-d950c7de829f
       tutorialCard: !<MappingBased.AssignableType_8> 8560a7e2-59ab-40ed-a999-d40529b73093
       tutorialStatue: !<MappingBased.AssignableType_9> 5f3c9ac5-0490-4572-8746-c3792a0a9d83
+      solvedTitle: !<MappingBased.AssignableType_10> 08972bb3-7cc0-4462-9533-da36bbbd254d
+      solvedTitleGapCm: !<float> 2.000000
       summonDistanceCm: !<float> 65.000000
       summonDropCm: !<float> 6.000000
       summonSeconds: 0.600000
@@ -848,6 +924,21 @@
     []
   Components:
     - !<own> 09335813-3950-489d-93cc-1258eebd264d
+- !<SceneObject/abc66dab-5319-4917-aee9-af9cb3d2b91b>
+  PrefabRemaps:
+    []
+  Name: LEAF Plugin Bridge
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> ee0f4299-b151-4ef7-b606-3bc0e68ea542
 - !<ScriptComponent/ae03550c-8a65-41f3-bf31-3dd13d48608b>
   PrefabRemaps:
     []
@@ -946,22 +1037,21 @@
     []
   Components:
     - !<own> 8560a7e2-59ab-40ed-a999-d40529b73093
-- !<ScriptComponent/cb9e7a75-3b61-439c-a284-c65f790aa2b9>
+- !<SceneObject/d0785bca-ef56-4c7a-904c-b5ab33b61d2a>
   PrefabRemaps:
     []
-  Name: MessagingBridge
+  Name: ChiselLogo
   Enabled: true
-  ScriptAsset: !<reference> 9aa407db-2872-4afc-a162-cf7faf2a0f29
-  ScriptInputsDefault:
-    {}
-  ScriptTypesDefault:
-    {}
-  ScriptInputs:
-    "":
-      {}
-  ScriptTypes:
-    "":
-      {}
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 10.900000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 5f7b0629-834e-423d-a3e0-f41f10bb2948
 - !<SceneObject/d12938c9-ba74-4462-866b-2af2fe6e677b>
   PrefabRemaps:
     []
@@ -1000,6 +1090,7 @@
       faceCamera: true
       panelColor: !<Vec4> {x: 0.620000, y: 0.740000, z: 0.880000, w: 0.650000}
       textColor: !<Vec4> {x: 1.000000, y: 0.990000, z: 0.950000, w: 1.000000}
+      logo: !<MappingBased.AssignableType_1> 5f7b0629-834e-423d-a3e0-f41f10bb2948
   ScriptTypes:
     "":
       {}
@@ -1098,6 +1189,22 @@
     []
   Components:
     - !<own> d36308d5-5af7-46fe-80d0-fad1ead26787
+- !<ScriptComponent/ee0f4299-b151-4ef7-b606-3bc0e68ea542>
+  PrefabRemaps:
+    []
+  Name: MessagingBridge
+  Enabled: true
+  ScriptAsset: !<reference> 9aa407db-2872-4afc-a162-cf7faf2a0f29
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      {}
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/f673014f-e5ae-486c-be0a-f9faf08ab7f9>
   PrefabRemaps:
     []

@@ -4,7 +4,7 @@
 // it moves to spawnForwardCm ahead of the user (level, along the look direction) and spawnUpCm up, turned to face
 // the user, then stays there without moving or turning.
 
-import {addGlassPanel, addText, createChild, PanelTints, yawTowardCamera, Z_LIFT} from "./UIKitHelpers"
+import {addGlassPanel, addText, createChild, PanelTints, TextColors, yawTowardCamera, Z_LIFT} from "./UIKitHelpers"
 import {ChiselBlockTitle} from "./ChiselBlockTitle"
 import {chiselLog} from "./ChiselSceneContracts"
 import WorldCameraFinderProvider from "InteractionKit.lspkg/Providers/CameraProvider/WorldCameraFinderProvider"
@@ -25,22 +25,22 @@ export class ChiselStartHintUI extends BaseScriptComponent {
 
   @input
   @hint("Card height (cm)")
-  heightCm: number = 9
+  heightCm: number = 12
 
   @input
-  @hint("Text size (font units, not cm)")
+  @hint("First line text size (font units, not cm); the second line is 84% of it")
   textSize: number = 80
 
   @input
-  @widget(new ColorWidget())
-  textColor: vec4 = new vec4(1.0, 0.99, 0.95, 1.0)
-
-  @input
-  @hint("Spawn point relative to the user at Lens start: forward along the level look direction, and up (cm)")
+  @hint("Spawn point relative to the user at Lens start: forward along the level look direction, and up (cm). -5.6 at 80 cm = 4 degrees below the eyes.")
   spawnForwardCm: number = 80
 
   @input
-  spawnUpCm: number = -6
+  spawnUpCm: number = -5.6
+
+  @input
+  @hint("Gap between the card's top edge and the logo's bottom (cm)")
+  logoGapCm: number = 1.5
 
   @input
   @allowUndefined
@@ -49,14 +49,21 @@ export class ChiselStartHintUI extends BaseScriptComponent {
 
   private content: SceneObject | null = null
   private spawned = false
-  private text: Text | null = null
+  private line1: Text | null = null
+  private line2: Text | null = null
 
   onAwake(): void {
     const content = createChild("HintContent", this.getSceneObject())
     this.content = content
     addGlassPanel(content, new vec2(this.widthCm, this.heightCm), PanelTints.info, 0)
-    const textObj = createChild("HintText", content, Z_LIFT)
-    this.text = addText(textObj, this.lookText + "\n" + this.hintText, this.textSize, this.widthCm - 2, this.heightCm - 1, this.textColor, 1)
+    const w = this.widthCm - 4
+    const lineH = 2.2 // line pitch (cm): the two lines sit together, centred on the card
+    const o1 = createChild("HintText", content, Z_LIFT)
+    o1.getTransform().setLocalPosition(new vec3(0, lineH / 2, Z_LIFT))
+    this.line1 = addText(o1, this.lookText, this.textSize, w, lineH, TextColors.primary, 1)
+    const o2 = createChild("HintText2", content, Z_LIFT)
+    o2.getTransform().setLocalPosition(new vec3(0, -lineH / 2, Z_LIFT))
+    this.line2 = addText(o2, this.hintText, this.textSize * 0.84, w, lineH, TextColors.secondary, 1)
     this.createEvent("UpdateEvent").bind(() => this.onUpdate())
   }
 
@@ -84,13 +91,21 @@ export class ChiselStartHintUI extends BaseScriptComponent {
 
   /** Replace the first line (pass null to restore lookText). */
   public setFirstLine(line: string | null): void {
-    if (this.text) {
-      this.text.text = (line === null ? this.lookText : line) + "\n" + this.hintText
+    if (this.line1) {
+      this.line1.text = line === null ? this.lookText : line
     }
   }
 
+  /** Both lines, joined by a line break. */
   public getText(): string {
-    return this.text ? this.text.text : ""
+    return (this.line1 ? this.line1.text : "") + "\n" + (this.line2 ? this.line2.text : "")
+  }
+
+  /** Logo centred above the card, logoGapCm above its top edge (the logo's size is known once it has built). */
+  private placeLogo(): void {
+    if (!this.logo) return
+    const h = this.logo.getSizeCm().y
+    this.logo.getTransform().setLocalPosition(new vec3(0, this.heightCm / 2 + this.logoGapCm + h / 2, 0))
   }
 
   public isShowing(): boolean {
@@ -113,6 +128,7 @@ export class ChiselStartHintUI extends BaseScriptComponent {
     const t = this.getTransform()
     t.setWorldPosition(pos)
     t.setWorldRotation(yawTowardCamera(pos, cam)) // faces the user once; fixed after that
+    this.placeLogo()
     this.spawned = true
     chiselLog("start_hint_spawned", {x: pos.x, y: pos.y, z: pos.z})
   }

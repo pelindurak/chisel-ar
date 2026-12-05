@@ -213,6 +213,7 @@
   ScriptAsset: !<reference> 3f7fa9d3-548d-47aa-ad56-b7bf7cb66761
   ScriptInputsDefault:
     depthCubes: true
+    outline: true
     stagger: true
     yawDeg: true
     startVisible: true
@@ -227,6 +228,7 @@
       colorMode: single
       color: !<Vec4> {x: 1.000000, y: 0.788000, z: 0.235000, w: 1.000000}
       inkColor: !<Vec4> {x: 0.118000, y: 0.125000, z: 0.212000, w: 1.000000}
+      outline: true
       kern: !<float> 1.000000
       tallL: !<float> 0.000000
       stagger: !<float> 1.000000
@@ -515,7 +517,6 @@
     arrowColor: true
     labelText: true
     labelTextSize: true
-    labelPanelColor: true
     labelTextColor: true
     statueCubeMaxCm: true
     minPinchColliderCm: true
@@ -531,7 +532,6 @@
       arrowColor: !<Vec4> {x: 1.000000, y: 0.800000, z: 0.450000, w: 1.000000}
       labelText: Tutorial
       labelTextSize: !<float> 60.000000
-      labelPanelColor: !<Vec4> {x: 1.000000, y: 0.800000, z: 0.450000, w: 0.550000}
       labelTextColor: !<Vec4> {x: 1.000000, y: 0.990000, z: 0.950000, w: 1.000000}
       statueCubeMaxCm: !<float> 5.000000
       statueFootprintCm: !<float> 12.000000
@@ -570,6 +570,7 @@
       colorMode: marble
       color: !<Vec4> {x: 1.000000, y: 0.788000, z: 0.235000, w: 1.000000}
       inkColor: !<Vec4> {x: 0.118000, y: 0.125000, z: 0.212000, w: 1.000000}
+      outline: false
       kern: !<float> 0.000000
       tallL: !<float> 3.000000
       stagger: !<float> 1.000000
@@ -697,7 +698,6 @@
   Enabled: true
   ScriptAsset: !<reference> 132bf5d7-be85-4146-9081-d605a9ca101a
   ScriptInputsDefault:
-    panelColor: true
     titleColor: true
     textColor: true
   ScriptTypesDefault:
@@ -710,7 +710,6 @@
       titleTextSize: !<float> 34.000000
       bodyTextSize: !<float> 28.000000
       buttonTextSize: !<float> 24.000000
-      panelColor: !<Vec4> {x: 0.620000, y: 0.740000, z: 0.880000, w: 0.650000}
       titleColor: !<Vec4> {x: 1.000000, y: 0.860000, z: 0.550000, w: 1.000000}
       textColor: !<Vec4> {x: 1.000000, y: 0.990000, z: 0.950000, w: 1.000000}
   ScriptTypes:
@@ -913,7 +912,6 @@
     followOffsetCm: true
     towardCameraCm: true
     activeColor: true
-    panelColor: true
     labelTextSize: true
     iconSizeCm: true
   ScriptTypesDefault:
@@ -926,7 +924,6 @@
       followOffsetCm: 5.500000
       towardCameraCm: !<float> 5.000000
       activeColor: !<Vec4> {x: 0.450000, y: 1.000000, z: 0.780000, w: 1.000000}
-      panelColor: !<Vec4> {x: 0.620000, y: 0.740000, z: 0.880000, w: 0.380000}
       labelTextSize: !<float> 22.000000
       iconSizeCm: 1.900000
   ScriptTypes:
@@ -961,8 +958,6 @@
     followOffsetCm: true
     towardCameraCm: true
     textSize: true
-    okColor: true
-    wrongColor: true
     textColor: true
   ScriptTypesDefault:
     {}
@@ -975,8 +970,6 @@
       followOffsetCm: !<float> 5.000000
       towardCameraCm: !<float> 2.000000
       textSize: !<float> 44.000000
-      okColor: !<Vec4> {x: 0.550000, y: 0.950000, z: 0.780000, w: 0.550000}
-      wrongColor: !<Vec4> {x: 1.000000, y: 0.620000, z: 0.550000, w: 0.500000}
       textColor: !<Vec4> {x: 1.000000, y: 0.990000, z: 0.950000, w: 1.000000}
   ScriptTypes:
     "":
@@ -1084,8 +1077,8 @@
   ScriptAsset: !<reference> 6fd64f9d-f51f-4c58-9325-fdf2a12d239b
   ScriptInputsDefault:
     lookText: true
-    textColor: true
     spawnForwardCm: true
+    logoGapCm: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -1093,12 +1086,11 @@
       lookText: Look around to find the grey statues
       hintText: Pinch a grey statue to start solving
       widthCm: !<float> 36.000000
-      heightCm: !<float> 9.000000
+      heightCm: !<float> 12.000000
       textSize: !<float> 80.000000
-      panelColor: !<Vec4> {x: 0.620000, y: 0.740000, z: 0.880000, w: 0.650000}
-      textColor: !<Vec4> {x: 1.000000, y: 0.990000, z: 0.950000, w: 1.000000}
       spawnForwardCm: !<float> 80.000000
-      spawnUpCm: !<float> -6.000000
+      spawnUpCm: -5.600000
+      logoGapCm: 1.500000
       logo: !<MappingBased.AssignableType_1> 5f7b0629-834e-423d-a3e0-f41f10bb2948
   ScriptTypes:
     "":

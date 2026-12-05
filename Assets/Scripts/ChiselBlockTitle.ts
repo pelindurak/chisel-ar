@@ -38,6 +38,10 @@ export class ChiselBlockTitle extends BaseScriptComponent {
   inkColor: vec4 = new vec4(0.118, 0.125, 0.212, 1.0); // ink #1E2036
 
   @input
+  @hint("Ink outlines on the cube faces (off for the logo: ink is see-through on Specs)")
+  outline: boolean = true;
+
+  @input
   @hint("Empty cubes between letters")
   kern: number = 0;
 
@@ -87,6 +91,7 @@ export class ChiselBlockTitle extends BaseScriptComponent {
       inkColor: this.inkColor,
       kern: this.kern,
       tallL: this.tallL,
+      outline: this.outline,
     });
     this.widthCm = layout.widthCm;
     this.heightCm = layout.heightCm;

@@ -38,6 +38,7 @@
     inkColor: false
     kern: false
     material: false
+    outline: false
     pitchDeg: false
     stagger: false
     startVisible: false
@@ -60,6 +61,7 @@
       colorMode: marble
       color: !<Vec4> {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}
       inkColor: !<Vec4> {x: 0.000000, y: 0.000000, z: 0.000000, w: 0.000000}
+      outline: true
       kern: !<float> 0.000000
       tallL: !<float> 3.000000
       stagger: !<float> 1.000000
@@ -79,6 +81,7 @@
     - '// @input string colorMode = "marble" {"widget":"combobox", "values":[{"label":"Marble fronts, colour on the sides", "value":"marble"}, {"label":"One colour", "value":"single"}, {"label":"Rainbow", "value":"rainbow"}]}'
     - '// @input vec4 color = {1,0.788,0.235,1} {"widget":"color"}'
     - '// @input vec4 inkColor = {0.118,0.125,0.212,1} {"widget":"color"}'
+    - '// @input bool outline = true {"hint":"Ink outlines on the cube faces (off for the logo: ink is see-through on Specs)"}'
     - '// @input float kern {"hint":"Empty cubes between letters"}'
     - '// @input float tallL = 3 {"hint":"Extra cubes on top of each l (0 = off)"}'
     - '// @input float stagger = 1 {"hint":"Every other letter sits this many cubes further back"}'

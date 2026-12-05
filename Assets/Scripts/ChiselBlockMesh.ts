@@ -70,13 +70,6 @@ const FACES: FaceDef[] = [
   makeFace([0, 0, -1], [0, 1, 0], 0.86),
 ];
 
-/** Grid-local outward normal of a PickResult face (0..5), or null. */
-export function faceNormal(face: number): vec3 | null {
-  if (face < 0 || face >= FACES.length) return null;
-  const n = FACES[face].n;
-  return new vec3(n[0], n[1], n[2]);
-}
-
 /** Linear blend of two colours (all four channels). */
 export function lerpColor(a: vec4, b: vec4, t: number): vec4 {
   const k = Math.max(0, Math.min(1, t));
@@ -299,11 +292,6 @@ export function buildBlockMesh(def: PuzzleDef, cubes: Uint8Array, clues: PuzzleC
         }
 
         const c: V3 = [voxelCentre(x, size, cubeCm), voxelCentre(y, size, cubeCm), voxelCentre(z, size, cubeCm)];
-        if (hovered && opts.hoverLiftDir && opts.hoverLiftCm > 0) {
-          c[0] += opts.hoverLiftDir.x * opts.hoverLiftCm;
-          c[1] += opts.hoverLiftDir.y * opts.hoverLiftCm;
-          c[2] += opts.hoverLiftDir.z * opts.hoverLiftCm;
-        }
 
         for (let fi = 0; fi < 6; fi++) {
           const f = FACES[fi];

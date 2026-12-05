@@ -6,7 +6,7 @@
 //   Interactable + a rigid Move-mode grab (block held at the grip), voxel hover/pick from the interactor ray, the
 //   summon tween, and pose/extent queries.
 // @inputs: atlasMaterial, ghostMaterial, baseBlockWidthCm, minCubeCm, cube looks (C1-C6: face + ring
-//   colours per state, hover whiten/lift, highlight ring + pulse), ghostColor, ghostHoverColor, debugColliders.
+//   colours per state, hover whiten, highlight ring + pulse), ghostColor, ghostHoverColor, debugColliders.
 // Must NOT: mutate cube states (ChiselState owns the Uint8Array; we only keep its reference and
 //   emit onCubeActed), or call sibling components in onAwake.
 
@@ -28,7 +28,7 @@ import {
 } from "./ChiselSceneContracts";
 import { PuzzleDef } from "./ChiselPuzzleData";
 import { getClues } from "./ChiselClues";
-import { buildBlockMesh, buildGhostMesh, faceNormal } from "./ChiselBlockMesh";
+import { buildBlockMesh, buildGhostMesh } from "./ChiselBlockMesh";
 import { pickVoxel, worldRayToGrid } from "./ChiselVoxelPick";
 
 @component
@@ -47,7 +47,6 @@ export class ChiselBlockController extends BaseScriptComponent {
   @input @widget(new ColorWidget()) @hint("C4 wrong ring") wrongRing: vec4 = new vec4(1.0, 0.816, 0.776, 1); // #FFD0C6
   @input @hint("C2 hover: how far the face goes toward white (0-1)") hoverWhiten: number = 0.35;
   @input @widget(new ColorWidget()) @hint("C2 hover ring") hoverRing: vec4 = new vec4(1, 1, 1, 1);
-  @input @hint("C2 hover: lift toward the hand, cm at a 4 cm cube (scales with cube size)") hoverLiftCm: number = 0.4;
   @input @widget(new ColorWidget()) @hint("C5 ghost (Restore)") ghostColor: vec4 = new vec4(0.788, 0.722, 1.0, 0.26); // #C9B8FF 26%
   @input @widget(new ColorWidget()) @hint("C5 ghost under the hand") ghostHoverColor: vec4 = new vec4(0.788, 0.722, 1.0, 0.6);
   @input @widget(new ColorWidget()) @hint("C6 ring on the cubes a tutorial step points at") highlightColor: vec4 = new vec4(1.0, 0.827, 0.42, 1); // #FFD36B
@@ -79,7 +78,6 @@ export class ChiselBlockController extends BaseScriptComponent {
   private cubeCm = 0;
   private mode: ChiselMode = "chisel";
   private hoverIndex = -1;
-  private hoverFace = -1;
   private wrongSet: Set<number> | null = null;
   private highlightSet: Set<number> | null = null;
   private fixedTile = -1;
@@ -186,7 +184,7 @@ export class ChiselBlockController extends BaseScriptComponent {
   }
 
   // ------------------------------------------------------------ picking
-  private pick(e: InteractorEvent): { x: number; y: number; z: number; index: number; face: number } | null {
+  private pick(e: InteractorEvent): { x: number; y: number; z: number; index: number } | null {
     if (!this.cubes || this.size <= 0 || this.mode === "move") return null;
     const it = e && e.interactor;
     if (!it) return null;
@@ -200,7 +198,7 @@ export class ChiselBlockController extends BaseScriptComponent {
     const hit = pickVoxel(ray.origin, ray.dir, this.size, (i: number) =>
       restore ? cubes[i] === CUBE_CHISELLED : cubes[i] !== CUBE_CHISELLED && cubes[i] !== CUBE_VOID
     );
-    return hit ? { x: hit.x, y: hit.y, z: hit.z, index: hit.index, face: hit.face } : null;
+    return hit ? { x: hit.x, y: hit.y, z: hit.z, index: hit.index } : null;
   }
 
   private handleHover(e: InteractorEvent): void {
@@ -210,7 +208,7 @@ export class ChiselBlockController extends BaseScriptComponent {
     }
     if (!e || !e.interactor || !e.interactor.startPoint || !e.interactor.direction) return;
     const hit = this.pick(e);
-    this.setHover(hit ? hit.index : -1, hit ? hit.face : -1);
+    this.setHover(hit ? hit.index : -1);
   }
 
   /**
@@ -289,10 +287,9 @@ export class ChiselBlockController extends BaseScriptComponent {
     this.cubeActedEvent.invoke({ x: hit.x, y: hit.y, z: hit.z, index: hit.index });
   }
 
-  private setHover(index: number, face: number = -1): void {
-    if (index === this.hoverIndex && face === this.hoverFace) return;
+  private setHover(index: number): void {
+    if (index === this.hoverIndex) return;
     this.hoverIndex = index;
-    this.hoverFace = index === -1 ? -1 : face;
     if (this.mode === "restore") this.rebuildGhosts();
     else this.rebuildBlock();
   }
@@ -309,8 +306,6 @@ export class ChiselBlockController extends BaseScriptComponent {
       wrong: look(this.wrongColor, this.wrongRing, this.wrongRing),
       hoverWhiten: this.hoverWhiten,
       hoverRing: this.hoverRing,
-      hoverLiftCm: (this.hoverLiftCm * this.cubeCm) / 4.25, // spec pitch: 4 cm cube + 0.25 cm gap
-      hoverLiftDir: faceNormal(this.hoverFace),
       hoverIndex: this.mode === "restore" || this.mode === "move" ? -1 : this.hoverIndex,
       wrongSet: this.wrongSet,
       highlightSet: this.fixedTile === -1 ? this.highlightSet : null,
@@ -376,7 +371,6 @@ export class ChiselBlockController extends BaseScriptComponent {
     this.fixedTile = -1;
     this.solutionColorT = 0;
     this.hoverIndex = -1;
-    this.hoverFace = -1;
     this.wrongSet = null;
     this.highlightSet = null;
     this.visible = true;

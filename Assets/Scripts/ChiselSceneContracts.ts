@@ -114,10 +114,6 @@ export interface BlockMeshOpts {
   /** C2: hovered cube's face goes this far toward white (0..1); its ring takes hoverRing. */
   hoverWhiten: number;
   hoverRing: vec4;
-  /** C2: hovered cube is drawn this far (local cm) along hoverLiftDir. */
-  hoverLiftCm: number;
-  /** Grid-local unit direction for the hover lift (the face the ray entered through), or null. */
-  hoverLiftDir: vec3 | null;
   /** Voxel index under the hover ray, -1 = none. */
   hoverIndex: number;
   /** Voxel indices highlighted as wrong after Check, or null. */

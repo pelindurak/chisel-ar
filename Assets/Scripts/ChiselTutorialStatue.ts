@@ -18,6 +18,7 @@ import { addRoundedRect, addText, createChild, getCameraWorldPos, yawTowardCamer
 
 // Down-pointing arrow in the XY plane (rows top to bottom), one cube thick.
 const ARROW_ROWS = ["...#...", "...#...", "...#...", "#######", ".#####.", "..###..", "...#..."];
+const LABEL_HALF_H = 2.5; // label panel half-height (cm, at scale 1)
 
 function arrowDef(): PuzzleDef {
   const n = ARROW_ROWS.length;
@@ -57,6 +58,12 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
   @input
   @hint("Arrow cube size (cm)")
   arrowCubeCm: number = 1.0;
+  @input
+  @hint("Distance (cm) at which the label is its authored size; farther away it grows to look the same size")
+  labelRefDistanceCm: number = 70;
+  @input
+  @hint("Largest label scale (caps the growth far away)")
+  labelMaxScale: number = 10;
 
   private pickedEvent: Event<void> = new Event<void>();
   /** The statue was pinched (only while pickable). */
@@ -108,7 +115,7 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
 
     // Floating label above the arrow.
     this.labelObj = createChild("TutorialLabel", root);
-    addRoundedRect(this.labelObj, new vec2(13, 5), 1.4, this.labelPanelColor, 0);
+    addRoundedRect(this.labelObj, new vec2(13, LABEL_HALF_H * 2), 1.4, this.labelPanelColor, 0);
     const textObj = createChild("TutorialLabelText", this.labelObj, Z_LIFT);
     addText(textObj, this.labelText, this.labelTextSize, 12, 4.5, this.labelTextColor, 1);
 
@@ -154,10 +161,17 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
     const at = this.arrowObj.getTransform();
     at.setWorldPosition(arrowPos);
     at.setWorldRotation(yawTowardCamera(arrowPos, cam));
-    const labelPos = new vec3(base.x, top + 2.5 + arrowH + 6, base.z);
+    // Label: constant on-screen size — scale with distance (never below 1), bottom edge kept above the arrow.
     const lt = this.labelObj.getTransform();
+    const anchor = new vec3(base.x, top + 2.5 + arrowH + 6, base.z);
+    let s = 1;
+    if (cam && this.labelRefDistanceCm > 0) {
+      s = Math.min(Math.max(1, cam.distance(anchor) / this.labelRefDistanceCm), Math.max(1, this.labelMaxScale));
+    }
+    const labelPos = new vec3(base.x, top + 2.5 + arrowH + 3.5 + LABEL_HALF_H * s, base.z);
     lt.setWorldPosition(labelPos);
     lt.setWorldRotation(yawTowardCamera(labelPos, cam));
+    lt.setLocalScale(new vec3(s, s, s));
   }
 
   private applyLook(): void {

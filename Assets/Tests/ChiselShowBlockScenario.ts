@@ -58,5 +58,15 @@ export class ChiselShowBlockScenario extends Scenario {
       out.push(`${id}:${hits.length > 0 ? hits[0].collider.getSceneObject().name : "none"}`)
     }
     log(`SHOW ${PUZZLES[i].id} first hit camera->button: ${out.join(" ")}`)
+    // Optional: leave a marked cube (C3) and two chiselled cubes (C5 ghosts in Restore mode) to look at.
+    if ((config?.get("states") ?? "no") === "yes") {
+      const n = main.blockController.getSize()
+      await pressButton(ix, "mark")
+      await pinchCube(ix, main, 0, n - 1, n - 1)
+      await pressButton(ix, "chisel")
+      await pinchCube(ix, main, n - 1, 0, n - 1)
+      await pinchCube(ix, main, n - 2, 0, n - 1)
+      log(`SHOW states: marked (0,${n - 1},${n - 1}), chiselled (${n - 1},0,${n - 1}) (${n - 2},0,${n - 1})`)
+    }
   }
 }

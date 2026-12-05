@@ -6,7 +6,7 @@ import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
 import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {sleep, waitUntil} from "Leaf.lspkg/Utils/common/Utils"
 import {ChiselMain} from "../Scripts/ChiselMain"
-import {CUBE_CHISELLED, CUBE_MARKED, cubeIndex} from "../Scripts/ChiselSceneContracts"
+import {CUBE_CHISELLED, CUBE_MARKED, CUBE_PRESENT, cubeIndex} from "../Scripts/ChiselSceneContracts"
 import {ChiselLeafInteractor} from "./ChiselLeafInteractor"
 import {blockInteractable, camForward, camPos, fmt, getMain, interactable, log, pickStatue, pinchCube, pressButton, waitReady} from "./ChiselTestUtils"
 
@@ -50,12 +50,6 @@ export async function waitStep(main: ChiselMain, n: number): Promise<void> {
   log(`TUT step ${n}: ${main.getState().tutorialCardText.split("\n")[0]}`)
 }
 
-/** Cube state in whatever puzzle is active now (the tutorial runs on its own state). */
-function cubeStateIn(main: ChiselMain, x: number, y: number, z: number): number {
-  const cubes = (main as any).cur().activeCubes() as Uint8Array
-  return cubes[cubeIndex(x, y, z, main.blockController.getSize())]
-}
-
 async function pinchRow(ix: ChiselLeafInteractor, main: ChiselMain, xs: number[], y: number, z: number): Promise<void> {
   for (const x of xs) {
     await pinchCube(ix, main, x, y, z)
@@ -89,12 +83,11 @@ export class ChiselTutorialScenario extends Scenario {
     await pressButton(ix, "mark")
     await pinchRow(ix, main, [2, 0], 1, 1)
     await waitStep(main, 3)
-    // 3 Restore: both ends start popped; a pinch brings back the row it points along (one or both ends)
+    // 3 Restore: the middle front-to-back line of the plate starts popped; one pinch on its front ghost brings all 3 back
     await pressButton(ix, "restore")
-    await pinchCube(ix, main, 2, 1, 1)
-    const leftPopped = cubeStateIn(main, 0, 1, 1) === CUBE_CHISELLED
-    log(`TUT restore: first pinch brought back ${leftPopped ? "one end" : "both ends"}`)
-    if (leftPopped) await pinchCube(ix, main, 0, 1, 1)
+    await pinchCube(ix, main, 1, 1, 2)
+    for (let z = 0; z < 3; z++) expect(tutCube(main, 1, 1, z)).toBe(CUBE_PRESENT)
+    log("TUT restore: one pinch on the front ghost brought back the whole line")
     await waitStep(main, 4)
     // 4 Zero: pop the whole row (nearest end first)
     await pressButton(ix, "chisel")

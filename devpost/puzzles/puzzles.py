@@ -304,6 +304,15 @@ def slab(n, rows, z, col='a'):
     return s
 
 
+def plate(n, rows, y, col='a'):
+    """Flat block lying in the XZ plane at height y; rows listed back (z = 0) to front (z = n-1)."""
+    s = Shape(n, '_')
+    for z, line in enumerate(rows):
+        for x, c in enumerate(line):
+            s.v[(x, y, z)] = col if c == '#' else '.'
+    return s
+
+
 TROPHY = ["#####",
           "#####",
           ".###.",
@@ -313,6 +322,8 @@ TROPHY = ["#####",
 TUTORIAL = [
     # id, builder, palette, shown line keys, frontYawDeg, what the clues must fix ("none" | "all" | cell list)
     ("t_row3", lambda: row(3, "#.#", 1, 1), {'a': (0.98, 0.93, 0.80)}, [], -35, "none"),
+    # Restore lesson: the middle front-to-back line starts popped; one pinch on its front ghost brings it all back.
+    ("t_groove", lambda: plate(3, ["###", "###", "###"], 1), {'a': (0.98, 0.93, 0.80)}, [], -35, "none"),
     ("t_zero", lambda: row(4, "....", 1, 2), {'a': (0.98, 0.93, 0.80)}, [x_line(4, 1, 2)], -35, "all"),
     ("t_full", lambda: row(4, "####", 1, 2), {'a': (0.98, 0.93, 0.80)}, [x_line(4, 1, 2)], -35, "all"),
     ("t_plain", lambda: row(5, "####.", 2, 2), {'a': (0.98, 0.93, 0.80)}, [x_line(5, 2, 2)], -35,

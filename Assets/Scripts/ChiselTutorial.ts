@@ -51,6 +51,14 @@ function rowGoals(id: string, y: number, z: number, goals: string): { i: number;
   return out;
 }
 
+/** Front-to-back (Z) line at (x, y) of tutorial puzzle `id`, z = 0 (back) .. size-1 (front). */
+function zLine(id: string, x: number, y: number): number[] {
+  const n = TUTORIAL_PUZZLES[puzzleIndex(id)].size;
+  const out: number[] = [];
+  for (let z = 0; z < n; z++) out.push(cubeIndex(x, y, z, n));
+  return out;
+}
+
 export const TUTORIAL_PUZZLE_TROPHY = puzzleIndex("t_trophy");
 
 export const TUTORIAL_STEPS: TutorialStep[] = [
@@ -71,12 +79,12 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     cubes: rowGoals("t_row3", 1, 1, "m.m"),
   },
   {
-    puzzle: puzzleIndex("t_row3"),
+    puzzle: puzzleIndex("t_groove"),
     title: "Restore",
-    text: "Popped cubes by mistake? Pinch Restore, then pinch a see-through ghost cube. Every popped cube in the row you point along comes back. Bring back both ends.",
-    startChiselled: [rowCube("t_row3", 0, 1, 1), rowCube("t_row3", 2, 1, 1)],
+    text: "Popped cubes by mistake? Pinch Restore, then pinch the see-through ghost at the front. Every popped cube in the line you point along comes back.",
+    startChiselled: zLine("t_groove", 1, 1),
     goal: "cubes",
-    cubes: rowGoals("t_row3", 1, 1, "k.k"),
+    cubes: zLine("t_groove", 1, 1).map((i) => ({ i: i, g: "k" as CubeGoal })),
   },
   {
     puzzle: puzzleIndex("t_zero"),

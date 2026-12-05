@@ -17,7 +17,7 @@ The game was complete on 2026-12-04 and every done-criterion test passed. It has
 
 ## Current state (2026-12-05)
 
-- **Git:** branch `dev`. The last code commit is `cc9a79f`. This file's merge is not committed yet.
+- **Git:** branch `dev`, working tree clean. The last code commit is `cc9a79f`; `7a3c2fd` merged the handoff files into this one. Older handoffs are only in git history (e.g. `git show 2d7f470:HANDOFF-chisel-v2.md`).
 - **Redesign step 1 is done** (cubes C1–C6, v2 assets, Restore on lines). It was checked in Preview 1, except C2 hover, which MCP can't capture (see "Tried and ruled out").
 - **Redesign step 2 is mostly done:**
   - one shared glass panel on U1–U5;

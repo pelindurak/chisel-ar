@@ -1,9 +1,12 @@
 // ChiselStartHintUI.ts — passive two-line start-hint card, visible until the user picks a puzzle.
 // Installed line: UIKit 4.0.1 (RoundedRectangle backing) + raw Text.
-// Host: scene-root authored SceneObject 'ChiselStartHint' at (0,-8,-80) carrying this script.
+// Host: scene-root authored SceneObject 'ChiselStartHint' carrying this script. On the first frame the camera is known
+// it moves to spawnForwardCm ahead of the user (level, along the look direction) and spawnUpCm up, then stays there.
 
 import {addRoundedRect, addText, createChild, getCameraWorldPos, yawTowardCamera, Z_LIFT} from "./UIKitHelpers"
 import {ChiselBlockTitle} from "./ChiselBlockTitle"
+import {chiselLog} from "./ChiselSceneContracts"
+import WorldCameraFinderProvider from "InteractionKit.lspkg/Providers/CameraProvider/WorldCameraFinderProvider"
 
 @component
 export class ChiselStartHintUI extends BaseScriptComponent {
@@ -40,11 +43,19 @@ export class ChiselStartHintUI extends BaseScriptComponent {
   textColor: vec4 = new vec4(1.0, 0.99, 0.95, 1.0)
 
   @input
+  @hint("Spawn point relative to the user at Lens start: forward along the level look direction, and up (cm)")
+  spawnForwardCm: number = 80
+
+  @input
+  spawnUpCm: number = 6
+
+  @input
   @allowUndefined
   @hint("3D logo shown above the card while the hint shows (a child of this object)")
   logo: ChiselBlockTitle
 
   private content: SceneObject | null = null
+  private spawned = false
   private text: Text | null = null
 
   onAwake(): void {
@@ -97,7 +108,28 @@ export class ChiselStartHintUI extends BaseScriptComponent {
     return this.logo ? this.logo.isShowing() : false
   }
 
+  /** Place the card in front of the user, once, on the first frame the camera is known. */
+  private spawn(): void {
+    const camT = WorldCameraFinderProvider.getInstance().getTransform()
+    if (!camT) return
+    const cam = camT.getWorldPosition()
+    const look = camT.getWorldRotation().multiplyVec3(new vec3(0, 0, -1))
+    let f = new vec3(look.x, 0, look.z)
+    f = f.length < 1e-4 ? new vec3(0, 0, -1) : f.normalize()
+    const pos = cam.add(f.uniformScale(this.spawnForwardCm)).add(new vec3(0, this.spawnUpCm, 0))
+    this.getTransform().setWorldPosition(pos)
+    this.spawned = true
+    chiselLog("start_hint_spawned", {x: pos.x, y: pos.y, z: pos.z})
+  }
+
+  public isSpawned(): boolean {
+    return this.spawned
+  }
+
   private onUpdate(): void {
+    if (!this.spawned) {
+      this.spawn()
+    }
     if (!this.faceCamera || !this.content || !this.content.enabled) {
       return
     }

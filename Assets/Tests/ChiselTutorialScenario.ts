@@ -8,15 +8,30 @@ import {sleep, waitUntil} from "Leaf.lspkg/Utils/common/Utils"
 import {ChiselMain} from "../Scripts/ChiselMain"
 import {CUBE_CHISELLED, CUBE_MARKED, cubeIndex} from "../Scripts/ChiselSceneContracts"
 import {ChiselLeafInteractor} from "./ChiselLeafInteractor"
-import {blockInteractable, getMain, interactable, log, pickStatue, pinchCube, pressButton, waitReady} from "./ChiselTestUtils"
+import {blockInteractable, camForward, camPos, fmt, getMain, interactable, log, pickStatue, pinchCube, pressButton, waitReady} from "./ChiselTestUtils"
 
 export function tutCube(main: ChiselMain, x: number, y: number, z: number): number {
   const cubes = (main as any).tutState.activeCubes() as Uint8Array
   return cubes[cubeIndex(x, y, z, main.blockController.getSize())]
 }
 
+/**
+ * The trophy goes on the first real surface the statue finder accepts. Wait for it; if the finder found
+ * nothing in time, FALLBACK (setup only): place it through the public placeAt, in front of the camera.
+ */
+export async function ensureTutorialPlaced(main: ChiselMain, waitMs: number = 8000): Promise<void> {
+  const t0 = getTime()
+  while (!main.tutorialStatue.isSpawned() && (getTime() - t0) * 1000 < waitMs) await sleep(100)
+  if (main.tutorialStatue.isSpawned()) return
+  const fwd = camForward(main)
+  const spot = camPos().add(fwd.uniformScale(100)).add(new vec3(fwd.z, 0, -fwd.x).uniformScale(-25)).add(new vec3(0, -45, 0))
+  log(`FALLBACK: tutorial statue not placed by the surface finder within ${waitMs} ms; placeAt ${fmt(spot)}`)
+  main.tutorialStatue.placeAt(spot)
+  await sleep(100)
+}
+
 export async function startTutorial(ix: ChiselLeafInteractor, main: ChiselMain): Promise<void> {
-  await waitUntil(() => main.tutorialStatue.isSpawned(), 3000, () => "tutorial statue never spawned")
+  await ensureTutorialPlaced(main)
   await ix.trigger(interactable("Statue_tutorial"))
   await waitUntil(() => main.getState().tutorialActive, 3000, () => "tutorial did not start after pinching its statue")
   await settle(main)
@@ -49,6 +64,7 @@ export class ChiselTutorialScenario extends Scenario {
     await waitReady(main)
     const ix = new ChiselLeafInteractor()
 
+    await ensureTutorialPlaced(main) // the trophy, label and arrow show once it is on a surface
     let s = main.getState()
     expect(main.tutorialStatue.getLabelText()).toBe("Tutorial")
     expect(s.tutorialArrowVisible).toBe(true)

@@ -46,6 +46,10 @@ export class ChiselC6StartLayoutScenario extends Scenario {
     expect(hint.isShowing()).toBe(true)
     // From the start view, at least 3 statues within 30 s (the rules relax after 20 s).
     await waitUntil(() => sil.getPlacedCount() >= 3, 30000, () => `only ${sil.getPlacedCount()} statues placed`)
+    // The tutorial trophy took the first spot the finder accepted, before any puzzle statue.
+    log(`C6 tutorial trophy placed=${main.tutorialStatue.isSpawned()} at ${fmt(main.tutorialStatue.getStatueWorldPose().pos)}`)
+    expect(sil.isTutorialSpotGiven()).toBe(true)
+    expect(main.tutorialStatue.isSpawned()).toBe(true)
     // still showing both lines once statues are up (it hides only when a puzzle is picked)
     expect(hint.getText()).toBe(bothLines)
     expect(hint.isShowing()).toBe(true)

@@ -140,8 +140,7 @@ The visual design lives on a claude.ai design canvas, private to the user: https
 **Chosen (2026-12-05):**
 - **Logo title:** design **F** on the "Title designs: chunky blocks" board. Chunky block letters with 2-cube strokes, a 3-cube extrusion, thick ink (`#1E2036`) outlines and a tall l. Marble (`#FFF1D6`) fronts, with each letter's colour only on the cut sides: C tomato `#FF6B57`, h clay `#F59A5B`, i sun `#FFC93C`, s leaf `#5ED47A`, e sky `#4FB3FF`, l grape `#A98BFF`.
 - **"Solved!":** sun `#FFC93C`, one colour. The letters bounce in a wave along the word (each hops about 1.4 cubes and wobbles ±4°, about a 1.2 s cycle).
-- **"Paused":** sky `#4FB3FF`, one colour, still.
-- **No flying chips** on Solved or Paused. Chips remain only as option H, a possible logo intro.
+- **No flying chips** on Solved. Chips remain only as option H, a possible logo intro.
 
 **Canvas boards:**
 - **Block title (component):** all of the above comes from this component. Its settings are text, cell size, depth, view angle, colour mode (rainbow / single / marble), sides (shade / ink), letter spacing, how tall the l is, stagger, bounce, stairs, tilt, twist, chipped and animate (none / bounce).
@@ -173,4 +172,4 @@ To regenerate, from `devpost/puzzles/`:
 3. **Pinching another statue while a puzzle is open switches puzzles** (progress is kept). Intended so far; confirm with the user if it matters.
 4. **`tempAssetGen/`** holds the sound and music generator scripts. Ask the user before the repo goes public whether to keep it.
 5. **Saving progress between sessions, voice and two-hand gestures** are out of scope in the brief.
-6. **Title and state titles are designed but not built** (see "Title design" above). Still to decide: where the logo shows and when, and whether the block "Solved!" replaces or joins the current Check message (`ChiselMain.messageSolved`, "Solved!"). The Lens has no pause state yet, so "Paused" has nowhere to show.
+6. **Title and state titles are designed but not built** (see "Title design" above). Still to decide: where the logo shows and when, and whether the block "Solved!" replaces or joins the current Check message (`ChiselMain.messageSolved`, "Solved!").

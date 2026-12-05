@@ -12,6 +12,7 @@ import {TextAlignment} from "UIKit.lspkg/Scripts/Components/Content/ElementConte
 import {
   addGlassPanel,
   addText,
+  applyContentFont,
   createChild,
   getCameraWorldPos,
   GlassPanel,
@@ -90,13 +91,13 @@ export class ChiselTutorialCardUI extends BaseScriptComponent {
     let y = h / 2 - PAD_Y
     const counterObj = createChild("TutorialCounter", content, Z_LIFT)
     counterObj.getTransform().setLocalPosition(new vec3(0, y - COUNTER_H / 2, Z_LIFT))
-    this.counter = addText(counterObj, "", this.counterTextSize, inner, COUNTER_H, TextColors.secondary, 1)
+    this.counter = addText(counterObj, "", this.counterTextSize, inner, COUNTER_H, TextColors.secondary, 1, "secondary")
     this.counter.horizontalAlignment = HorizontalAlignment.Left
     y -= COUNTER_H
 
     const titleObj = createChild("TutorialTitle", content, Z_LIFT)
     titleObj.getTransform().setLocalPosition(new vec3(0, y - TITLE_H / 2, Z_LIFT))
-    this.title = addText(titleObj, "", this.titleTextSize, inner, TITLE_H, TextColors.gold, 1)
+    this.title = addText(titleObj, "", this.titleTextSize, inner, TITLE_H, TextColors.gold, 1, "title")
     this.title.horizontalAlignment = HorizontalAlignment.Left
     y -= TITLE_H + 0.4
 
@@ -124,7 +125,8 @@ export class ChiselTutorialCardUI extends BaseScriptComponent {
     button.renderOrder = 2
     button.initialize()
     button.onTriggerUp.add(() => this.handlePress(id))
-    addContentToElement(obj, {text: label, textAlignment: TextAlignment.Center, textSize: this.buttonTextSize})
+    const content = addContentToElement(obj, {text: label, textAlignment: TextAlignment.Center, textSize: this.buttonTextSize})
+    applyContentFont(content, "button")
     this.buttons[id] = button
   }
 

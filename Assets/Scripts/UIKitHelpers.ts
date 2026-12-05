@@ -5,6 +5,7 @@
 
 import {RoundedRectangle} from "UIKit.lspkg/Scripts/Visuals/RoundedRectangle/RoundedRectangle"
 import {setTextRect} from "UIKit.lspkg/Scripts/Utility/UIKitUtilities"
+import {ElementContent} from "UIKit.lspkg/Scripts/Components/Content/ElementContent"
 import WorldCameraFinderProvider from "InteractionKit.lspkg/Providers/CameraProvider/WorldCameraFinderProvider"
 
 /** UIKit 4.0 theme name (System 3.0). */
@@ -46,6 +47,38 @@ export const TextColors = {
   secondary: hex("#D9E0FF", 1),
   gold: hex("#FFD36B", 1),
   ink: hex("#2E2550", 1)
+}
+
+/** v2 fonts: Mogra (one weight) for titles and button labels, Rubik (variable) for everything else. */
+export const Fonts = {
+  mogra: requireAsset("../Fonts/Mogra.ttf") as Font,
+  rubik: requireAsset("../Fonts/Rubik.ttf") as Font
+}
+
+/** title / button: Mogra 400. body: Rubik 500. secondary: Rubik 400. strong (toast, badges): Rubik 700. */
+export type FontRole = "title" | "button" | "body" | "secondary" | "strong"
+
+const FONT_ROLES: Record<FontRole, {font: Font; weight: number}> = {
+  title: {font: Fonts.mogra, weight: 400},
+  button: {font: Fonts.mogra, weight: 400},
+  body: {font: Fonts.rubik, weight: 500},
+  secondary: {font: Fonts.rubik, weight: 400},
+  strong: {font: Fonts.rubik, weight: 700}
+}
+
+/** Set a Text's font and weight for its role (weight is not in the typings; UIKit sets it the same way). */
+export function applyFont(t: Text, role: FontRole): void {
+  const r = FONT_ROLES[role]
+  t.font = r.font
+  ;(t as any).weight = r.weight
+}
+
+/** Font for a UIKit ElementContent label (it has no public font setter): set on its Text once built. */
+export function applyContentFont(content: ElementContent, role: FontRole): void {
+  content.onInitialized.add(() => {
+    const t = content.textComponent
+    if (t) applyFont(t, role)
+  })
 }
 
 export const PANEL_RIM_CM = 0.35
@@ -144,9 +177,11 @@ export function addText(
   rectW: number,
   rectH: number,
   color: vec4,
-  renderOrder: number
+  renderOrder: number,
+  role: FontRole = "body"
 ): Text {
   const t = obj.createComponent("Component.Text") as Text
+  applyFont(t, role)
   t.text = text
   t.size = size
   t.horizontalAlignment = HorizontalAlignment.Center

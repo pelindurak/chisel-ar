@@ -142,9 +142,9 @@ export class ChiselToastUI extends BaseScriptComponent {
     this.badgeObj = createChild("ToastBadge", content, Z_LIFT)
     this.badge = addRoundedRect(this.badgeObj, new vec2(BADGE_CM, BADGE_CM), BADGE_CM / 2, BADGE.okFill, 1)
     const badgeTextObj = createChild("ToastBadgeText", this.badgeObj, Z_LIFT)
-    this.badgeText = addText(badgeTextObj, "", this.textSize, BADGE_CM, BADGE_CM, BADGE.okInk, 2)
+    this.badgeText = addText(badgeTextObj, "", this.textSize, BADGE_CM, BADGE_CM, BADGE.okInk, 2, "strong")
     this.labelObj = createChild("ToastText", content, Z_LIFT)
-    this.label = addText(this.labelObj, "", this.textSize, 12, this.heightCm - 1.0, this.textColor, 1)
+    this.label = addText(this.labelObj, "", this.textSize, 12, this.heightCm - 1.0, this.textColor, 1, "strong")
     this.label.horizontalAlignment = HorizontalAlignment.Left
     this.label.horizontalOverflow = HorizontalOverflow.Overflow // one line; the pill grows instead
     content.enabled = false

@@ -114,7 +114,7 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
     this.labelObj = createChild("TutorialLabel", root);
     addGlassPanel(this.labelObj, new vec2(13, LABEL_HALF_H * 2), PanelTints.gold, 0, -1);
     const textObj = createChild("TutorialLabelText", this.labelObj, Z_LIFT);
-    addText(textObj, this.labelText, this.labelTextSize, 12, 4.5, this.labelTextColor, 1);
+    addText(textObj, this.labelText, this.labelTextSize, 12, 4.5, this.labelTextColor, 1, "title");
 
     root.enabled = true;
     this.setChildrenEnabled(false); // shown once placed on a real surface

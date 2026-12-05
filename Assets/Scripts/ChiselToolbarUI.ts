@@ -20,6 +20,7 @@ import {ChiselMode} from "./ChiselSceneContracts"
 import {
   addGlassPanel,
   addRoundedRect,
+  applyContentFont,
   createChild,
   getCameraWorldPos,
   PanelTints,
@@ -236,6 +237,7 @@ export class ChiselToolbarUI extends BaseScriptComponent {
       textSize: this.labelTextSize,
       spacing: 0.25
     })
+    applyContentFont(content, "button")
     if (icon) {
       content.leadingIconSize = this.iconSizeCm
     }

@@ -63,7 +63,7 @@ export class ChiselStartHintUI extends BaseScriptComponent {
     this.line1 = addText(o1, this.lookText, this.textSize, w, lineH, TextColors.primary, 1)
     const o2 = createChild("HintText2", content, Z_LIFT)
     o2.getTransform().setLocalPosition(new vec3(0, -lineH / 2, Z_LIFT))
-    this.line2 = addText(o2, this.hintText, this.textSize * 0.84, w, lineH, TextColors.secondary, 1)
+    this.line2 = addText(o2, this.hintText, this.textSize * 0.84, w, lineH, TextColors.secondary, 1, "secondary")
     this.createEvent("UpdateEvent").bind(() => this.onUpdate())
   }
 

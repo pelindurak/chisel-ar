@@ -19,6 +19,7 @@ import {
   computeBlockPose,
   cameraLookDir,
   cubeIndex,
+  lineAxisForFace,
   CUBE_CHISELLED,
   CUBE_VOID,
   StatuePose,
@@ -163,7 +164,7 @@ export class ChiselMain extends BaseScriptComponent {
       this.check();
     });
     this.blockController.onCubeActed.add((e: CubeActEvent) => {
-      this.actOnCube(e.x, e.y, e.z);
+      this.actOnCube(e.x, e.y, e.z, e.face);
     });
     this.tutorialStatue.onPicked.add(() => this.startTutorial());
     this.silhouettes.onTutorialSpot.add((p: vec3) => this.tutorialStatue.placeAt(p));
@@ -288,7 +289,8 @@ export class ChiselMain extends BaseScriptComponent {
     chiselLog("mode_changed", { mode: m, prev: prev });
   }
 
-  actOnCube(x: number, y: number, z: number): boolean {
+  /** face: the face the pinch ray entered through (Restore brings back that whole line); -1 = front-to-back line. */
+  actOnCube(x: number, y: number, z: number, face: number = -1): boolean {
     const st = this.cur();
     if (!this.started || this.busy || st.activePuzzle < 0 || this.tutAdvancing) {
       return false;
@@ -303,7 +305,7 @@ export class ChiselMain extends BaseScriptComponent {
       return false;
     }
     const idx = cubeIndex(x, y, z, n);
-    const r = st.act(idx);
+    const r = st.act(idx, lineAxisForFace(face));
     if (!r.changed || r.event === null) {
       return false;
     }
@@ -312,7 +314,7 @@ export class ChiselMain extends BaseScriptComponent {
     if (r.event === "cube_chiselled") this.audio.playChiselPop();
     else if (r.event === "cube_restored") this.audio.playRestoreWhoosh();
     else this.audio.playMarkTick();
-    chiselLog(r.event, { puzzle: st.activePuzzle, x: x, y: y, z: z, index: idx, tutorial: this.inTutorial() });
+    chiselLog(r.event, { puzzle: st.activePuzzle, x: x, y: y, z: z, index: idx, count: r.count, tutorial: this.inTutorial() });
     this.checkTutorialCubeGoal();
     return true;
   }

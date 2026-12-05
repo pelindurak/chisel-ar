@@ -184,7 +184,7 @@ export class ChiselBlockController extends BaseScriptComponent {
   }
 
   // ------------------------------------------------------------ picking
-  private pick(e: InteractorEvent): { x: number; y: number; z: number; index: number } | null {
+  private pick(e: InteractorEvent): { x: number; y: number; z: number; index: number; face: number } | null {
     if (!this.cubes || this.size <= 0 || this.mode === "move") return null;
     const it = e && e.interactor;
     if (!it) return null;
@@ -198,7 +198,7 @@ export class ChiselBlockController extends BaseScriptComponent {
     const hit = pickVoxel(ray.origin, ray.dir, this.size, (i: number) =>
       restore ? cubes[i] === CUBE_CHISELLED : cubes[i] !== CUBE_CHISELLED && cubes[i] !== CUBE_VOID
     );
-    return hit ? { x: hit.x, y: hit.y, z: hit.z, index: hit.index } : null;
+    return hit ? { x: hit.x, y: hit.y, z: hit.z, index: hit.index, face: hit.face } : null;
   }
 
   private handleHover(e: InteractorEvent): void {
@@ -284,7 +284,7 @@ export class ChiselBlockController extends BaseScriptComponent {
     if (!this.inputEnabled || !this.visible || this.summoning || this.mode === "move") return;
     const hit = this.pick(e);
     if (!hit) return;
-    this.cubeActedEvent.invoke({ x: hit.x, y: hit.y, z: hit.z, index: hit.index });
+    this.cubeActedEvent.invoke({ x: hit.x, y: hit.y, z: hit.z, index: hit.index, face: hit.face });
   }
 
   private setHover(index: number): void {

@@ -80,9 +80,13 @@ export class ChiselState {
     return this.defs[this.activePuzzle];
   }
 
-  /** Applies the current mode to cube `index` of the active puzzle. */
-  act(index: number): { changed: boolean; event: ChiselActEvent } {
-    const none = { changed: false, event: null as ChiselActEvent };
+  /**
+   * Applies the current mode to cube `index` of the active puzzle. Restore brings back every chiselled
+   * cube on the line through `index` along `lineAxis` (0 X, 1 Y, 2 Z; -1 = just this cube).
+   * `count` = cubes changed.
+   */
+  act(index: number, lineAxis: number = -1): { changed: boolean; event: ChiselActEvent; count: number } {
+    const none = { changed: false, event: null as ChiselActEvent, count: 0 };
     const cubes = this.activeCubes();
     if (!cubes || index < 0 || index >= cubes.length || Math.floor(index) !== index) {
       return none;
@@ -108,8 +112,15 @@ export class ChiselState {
         break;
       case "restore":
         if (s === CUBE_CHISELLED) {
-          next = CUBE_PRESENT;
-          event = "cube_restored";
+          const line = this.lineThrough(index, lineAxis);
+          let count = 0;
+          for (const i of line) {
+            if (cubes[i] !== CUBE_CHISELLED) continue;
+            cubes[i] = CUBE_PRESENT;
+            this.wrongSet.delete(i);
+            count++;
+          }
+          return { changed: true, event: "cube_restored", count: count };
         }
         break;
       default:
@@ -121,7 +132,25 @@ export class ChiselState {
     }
     cubes[index] = next;
     this.wrongSet.delete(index);
-    return { changed: true, event: event };
+    return { changed: true, event: event, count: 1 };
+  }
+
+  /** Indices of the active puzzle's line through `index` along `axis` (0 X, 1 Y, 2 Z); [index] if axis < 0. */
+  private lineThrough(index: number, axis: number): number[] {
+    const def = this.activeDef();
+    if (!def || axis < 0 || axis > 2) return [index];
+    const n = def.size;
+    const x = index % n;
+    const y = Math.floor(index / n) % n;
+    const z = Math.floor(index / (n * n));
+    const out: number[] = [];
+    for (let k = 0; k < n; k++) {
+      const cx = axis === 0 ? k : x;
+      const cy = axis === 1 ? k : y;
+      const cz = axis === 2 ? k : z;
+      out.push(cx + cy * n + cz * n * n);
+    }
+    return out;
   }
 
   /** Compares the active puzzle against its solution. */

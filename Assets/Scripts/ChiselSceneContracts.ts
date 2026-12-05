@@ -154,6 +154,13 @@ export interface CubeActEvent {
   y: number;
   z: number;
   index: number;
+  /** PickResult face the ray entered through (0 +X .. 5 -Z), -1 if unknown. */
+  face: number;
+}
+
+/** Grid axis (0 X, 1 Y, 2 Z) of the line you point along when entering through `face`; Z if unknown. */
+export function lineAxisForFace(face: number): number {
+  return face >= 0 && face < 6 ? Math.floor(face / 2) : 2;
 }
 
 // ---------------------------------------------------------------- sizing rules

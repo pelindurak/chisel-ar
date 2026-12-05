@@ -73,10 +73,10 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   {
     puzzle: puzzleIndex("t_row3"),
     title: "Restore",
-    text: "Popped the wrong cube? Pinch Restore, then pinch the see-through ghost cube to bring it back.",
-    startChiselled: [rowCube("t_row3", 1, 1, 1)],
+    text: "Popped cubes by mistake? Pinch Restore, then pinch a see-through ghost cube. Every popped cube in the row you point along comes back. Bring back both ends.",
+    startChiselled: [rowCube("t_row3", 0, 1, 1), rowCube("t_row3", 2, 1, 1)],
     goal: "cubes",
-    cubes: rowGoals("t_row3", 1, 1, ".k."),
+    cubes: rowGoals("t_row3", 1, 1, "k.k"),
   },
   {
     puzzle: puzzleIndex("t_zero"),

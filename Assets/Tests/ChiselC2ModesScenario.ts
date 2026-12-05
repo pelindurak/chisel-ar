@@ -68,13 +68,20 @@ export class ChiselC2ModesScenario extends Scenario {
     expect(main.getState().markedCount).toBe(m0 + 1)
     log("C2 mark pinch marked cube (0,2,2)")
 
-    // Restore: ghosts visible; pinch the ghost of (1,1,2) -> back
+    // Pop the cube behind it too, so the front-to-back line through (1,1,*) has two ghosts
+    await pressButton(ix, "chisel")
+    await pinchCube(ix, main, 1, 1, 1)
+    expect(cubeState(main, 1, 1, 1)).toBe(CUBE_CHISELLED)
+    expect(main.getState().chiselledCount).toBe(c0 + 2)
+
+    // Restore: ghosts visible; one pinch on the front ghost brings back the whole line it points along
     await pressButton(ix, "restore")
     expect(main.getState().ghostsVisible).toBe(true)
     await pinchCube(ix, main, 1, 1, 2)
     expect(cubeState(main, 1, 1, 2)).toBe(CUBE_PRESENT)
+    expect(cubeState(main, 1, 1, 1)).toBe(CUBE_PRESENT)
     expect(main.getState().chiselledCount).toBe(c0)
-    log("C2 restore pinch on ghost restored cube (1,1,2)")
+    log("C2 restore pinch on ghost (1,1,2) restored its line, (1,1,2) and (1,1,1)")
 
     // Move/Rotate: pinch and twist the hand -> the block turns by the twist around its own centre
     await pressButton(ix, "move")

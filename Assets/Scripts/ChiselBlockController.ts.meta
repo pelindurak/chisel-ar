@@ -100,5 +100,5 @@
     - '// @input vec4 highlightColor = {1,0.827,0.42,1} {"hint":"C6 ring on the cubes a tutorial step points at", "widget":"color"}'
     - '// @input float highlightPulseSec = 1.2 {"hint":"C6 ring pulse period, seconds"}'
     - '// @input float highlightPulseMin = 0.4 {"hint":"C6 ring brightness at the bottom of the pulse (0-1)"}'
-    - '// @input float popTimeScale = 1 {"hint":"Speed of the cube pop effect (1 = normal; lower to watch it slowly)"}'
+    - '// @input float popTimeScale = 1 {"hint":"Speed of the cube effects, pop and wrong wobble (1 = normal; lower to watch them slowly)"}'
     - // @input bool debugColliders

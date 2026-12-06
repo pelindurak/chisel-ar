@@ -28,7 +28,8 @@ import {
 } from "./ChiselSceneContracts";
 import { PuzzleDef } from "./ChiselPuzzleData";
 import { getClues } from "./ChiselClues";
-import { buildBlockMesh, buildGhostMesh } from "./ChiselBlockMesh";
+import { buildBlockMesh, buildGhostMesh, buildSingleCubeMesh, cubeFaceTiles } from "./ChiselBlockMesh";
+import { indexToXYZ } from "./ChiselSceneContracts";
 import { pickVoxel, worldRayToGrid } from "./ChiselVoxelPick";
 import { ChiselCubeFx } from "./ChiselCubeFx";
 
@@ -53,7 +54,7 @@ export class ChiselBlockController extends BaseScriptComponent {
   @input @widget(new ColorWidget()) @hint("C6 ring on the cubes a tutorial step points at") highlightColor: vec4 = new vec4(1.0, 0.827, 0.42, 1); // #FFD36B
   @input @hint("C6 ring pulse period, seconds") highlightPulseSec: number = 1.2;
   @input @hint("C6 ring brightness at the bottom of the pulse (0-1)") highlightPulseMin: number = 0.4;
-  @input @hint("Speed of the cube pop effect (1 = normal; lower to watch it slowly)") popTimeScale: number = 1;
+  @input @hint("Speed of the cube effects, pop and wrong wobble (1 = normal; lower to watch them slowly)") popTimeScale: number = 1;
   @input debugColliders: boolean = false;
 
   // ------------------------------------------------------------ events
@@ -82,6 +83,10 @@ export class ChiselBlockController extends BaseScriptComponent {
   private mode: ChiselMode = "chisel";
   private hoverIndex = -1;
   private wrongSet: Set<number> | null = null;
+  // M5 wrong wobble: while it plays, only the cubes whose turn has come show as wrong, and the
+  // ones rocking right now are left out of the mesh (their stand-ins are drawn instead).
+  private wrongReveal: Set<number> | null = null;
+  private wobbleHidden: Set<number> = new Set<number>();
   private highlightSet: Set<number> | null = null;
   private fixedTile = -1;
   private solutionColorT = 0;
@@ -161,7 +166,14 @@ export class ChiselBlockController extends BaseScriptComponent {
 
   private onUpdate(): void {
     this.updatePulse();
-    if (this.fx) this.fx.update(getDeltaTime() * Math.max(0, this.popTimeScale));
+    if (this.fx) {
+      this.fx.update(getDeltaTime() * Math.max(0, this.popTimeScale));
+      this.fx.updateWobble(getDeltaTime() * Math.max(0, this.popTimeScale), (i: number) => {
+        const p = indexToXYZ(i, this.size);
+        const tr = this.getTransform();
+        return { pos: this.getCubeWorldPos(p.x, p.y, p.z), rot: tr.getWorldRotation(), scale: tr.getWorldScale().x };
+      });
+    }
     if (this.summoning) {
       this.summonT += getDeltaTime();
       const t = this.summonDur > 0 ? Math.min(1, this.summonT / this.summonDur) : 1;
@@ -313,7 +325,8 @@ export class ChiselBlockController extends BaseScriptComponent {
       hoverWhiten: this.hoverWhiten,
       hoverRing: this.hoverRing,
       hoverIndex: this.mode === "restore" || this.mode === "move" ? -1 : this.hoverIndex,
-      wrongSet: this.wrongSet,
+      wrongSet: this.wrongReveal ? this.wrongReveal : this.wrongSet,
+      hiddenSet: this.wobbleHidden.size > 0 ? this.wobbleHidden : null,
       highlightSet: this.fixedTile === -1 ? this.highlightSet : null,
       highlightRing: this.highlightColor,
       solutionColorT: this.solutionColorT,
@@ -377,6 +390,7 @@ export class ChiselBlockController extends BaseScriptComponent {
     this.fixedTile = -1;
     this.solutionColorT = 0;
     this.hoverIndex = -1;
+    this.stopWobble();
     this.wrongSet = null;
     this.highlightSet = null;
     this.visible = true;
@@ -398,8 +412,61 @@ export class ChiselBlockController extends BaseScriptComponent {
   }
 
   setWrongSet(set: Set<number> | null): void {
+    this.stopWobble();
     this.wrongSet = set;
     this.refresh();
+  }
+
+  /**
+   * M5: show the wrong cubes after Check one after another (front first): each turns coral and
+   * rocks once. The set stays shown as wrong afterwards, as with setWrongSet.
+   */
+  revealWrong(set: Set<number>): void {
+    this.stopWobble();
+    this.wrongSet = set;
+    if (!this.fx || !this.clues || set.size === 0) {
+      this.refresh();
+      return;
+    }
+    const order: number[] = [];
+    set.forEach((i: number) => order.push(i));
+    order.sort((a: number, b: number) => b - a); // highest z first: the front of the block
+    const step = Math.min(0.08, 0.8 / order.length);
+    const meshes: (RenderMesh | null)[] = [];
+    const delays: number[] = [];
+    for (let k = 0; k < order.length; k++) {
+      const p = indexToXYZ(order[k], this.size);
+      meshes.push(buildSingleCubeMesh(this.cubeCm, this.wrongColor, this.wrongRing, this.wrongRing, true, cubeFaceTiles(this.clues, p.x, p.y, p.z)));
+      delays.push(0.12 + k * step);
+    }
+    this.wrongReveal = new Set<number>();
+    this.fx.startWobble(
+      order,
+      meshes,
+      delays,
+      (i: number) => {
+        if (this.wrongReveal) this.wrongReveal.add(i);
+        this.wobbleHidden.add(i);
+        this.rebuildBlock();
+      },
+      (i: number) => {
+        this.wobbleHidden.delete(i);
+        if (this.wobbleHidden.size === 0 && this.fx && !this.fx.isWobbling()) this.wrongReveal = null;
+        this.rebuildBlock();
+      }
+    );
+    this.refresh();
+  }
+
+  /** True while the wrong wobble plays (tests). */
+  isWobbling(): boolean {
+    return !!this.fx && this.fx.isWobbling();
+  }
+
+  private stopWobble(): void {
+    if (this.fx) this.fx.clearWobble();
+    this.wrongReveal = null;
+    this.wobbleHidden.clear();
   }
 
   /** Cubes that glow (tutorial targets), or null for none. */
@@ -457,7 +524,11 @@ export class ChiselBlockController extends BaseScriptComponent {
   setVisible(v: boolean): void {
     this.visible = v;
     if (!v) this.hoverIndex = -1;
-    if (!v && this.fx) this.fx.clear();
+    if (!v && this.fx) {
+      this.fx.clear();
+      this.wrongReveal = null;
+      this.wobbleHidden.clear();
+    }
     this.applyVisibility();
   }
 

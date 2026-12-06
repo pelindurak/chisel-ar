@@ -123,6 +123,8 @@ export interface BlockMeshOpts {
   highlightRing?: vec4;
   /** 0 = state colours, 1 = solution palette colours (lerped per vertex). */
   solutionColorT: number;
+  /** Cubes left out of the block mesh because an effect draws them for now (wrong wobble), or null. */
+  hiddenSet?: Set<number> | null;
 }
 
 /** buildBlockMesh output: the block, plus the bevel rings of highlighted cubes for the pulsing overlay. */

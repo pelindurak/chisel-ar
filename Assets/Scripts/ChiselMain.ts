@@ -343,7 +343,7 @@ export class ChiselMain extends BaseScriptComponent {
     } else {
       const msg = n === 1 ? this.messageWrongSingular : this.messageWrongTemplate.replace("{n}", "" + n);
       this.toast.showCheckResult(msg, false);
-      this.blockController.setWrongSet(st.wrongSet);
+      this.blockController.revealWrong(st.wrongSet);
       this.audio.playCheckWrong();
     }
     return { wrong: n, solved: r.solved };

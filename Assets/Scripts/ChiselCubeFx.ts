@@ -3,6 +3,8 @@
 //   and 8 dust specks that fly, fall and fade by 600 ms). A small pool of pop objects at the scene
 //   root, each with its own clone of the atlas material whose tint is animated (darkening = fading
 //   on the additive Specs display).
+//   Also the M5 wrong wobble: coral stand-in cubes that each rock once, ±6°, one after another,
+//   while the block leaves those cubes out of its mesh (callbacks tell the block when).
 // Must NOT: be a @component, touch puzzle state, or move anything but its own pool objects.
 
 import { buildSingleCubeMesh } from "./ChiselBlockMesh";
@@ -41,16 +43,107 @@ interface Pop {
   scale: number;
 }
 
+// Wrong wobble (M5): each wrong cube turns coral in turn and rocks once, ±6°, over 360 ms.
+const WOBBLE_SEC = 0.36;
+const WOBBLE_DEG = 6;
+
+/** A cube's world pose, for effects that follow the block. */
+export interface CubePose {
+  pos: vec3;
+  rot: quat;
+  scale: number;
+}
+
+interface Wobble {
+  obj: SceneObject;
+  visual: RenderMeshVisual;
+  index: number;
+  t: number; // seconds since its turn; negative = still waiting
+  active: boolean;
+  started: boolean;
+}
+
 export class ChiselCubeFx {
   private pops: Pop[] = [];
   private next = 0;
   private meshKey = "";
   private chipMeshKey = "";
+  private wobbles: Wobble[] = [];
+  private onTurn: ((index: number) => void) | null = null;
+  private onDone: ((index: number) => void) | null = null;
 
   constructor(private material: Material) {
     for (let i = 0; i < POOL; i++) {
       this.pops.push(this.makePop(i));
     }
+  }
+
+  // ------------------------------------------------------------ wrong wobble
+  /**
+   * Start the wobble on these cubes, in order: cube k turns at delays[k] seconds (onTurn), rocks
+   * once and ends (onDone). meshes[k] is its stand-in (coral, with its numbers).
+   */
+  startWobble(indices: number[], meshes: (RenderMesh | null)[], delays: number[], onTurn: (index: number) => void, onDone: (index: number) => void): void {
+    this.clearWobble();
+    this.onTurn = onTurn;
+    this.onDone = onDone;
+    for (let k = 0; k < indices.length; k++) {
+      if (k >= this.wobbles.length) {
+        const obj = global.scene.createSceneObject("ChiselWobble_" + k);
+        const visual = obj.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
+        visual.mainMaterial = this.material;
+        this.wobbles.push({ obj: obj, visual: visual, index: -1, t: 0, active: false, started: false });
+      }
+      const w = this.wobbles[k];
+      w.index = indices[k];
+      w.visual.mesh = meshes[k];
+      w.t = -delays[k];
+      w.active = true;
+      w.started = false;
+      w.obj.enabled = false;
+    }
+  }
+
+  /** Advance the wobble; poseOf gives each cube's current world pose (the block may move). */
+  updateWobble(dt: number, poseOf: (index: number) => CubePose): void {
+    for (let k = 0; k < this.wobbles.length; k++) {
+      const w = this.wobbles[k];
+      if (!w.active) continue;
+      w.t += dt;
+      if (w.t < 0) continue;
+      if (!w.started) {
+        w.started = true;
+        w.obj.enabled = true;
+        if (this.onTurn) this.onTurn(w.index);
+      }
+      if (w.t >= WOBBLE_SEC) {
+        w.active = false;
+        w.obj.enabled = false;
+        if (this.onDone) this.onDone(w.index);
+        continue;
+      }
+      const pose = poseOf(w.index);
+      const ang = WOBBLE_DEG * (Math.PI / 180) * Math.sin((2 * Math.PI * w.t) / WOBBLE_SEC);
+      const tr = w.obj.getTransform();
+      tr.setWorldPosition(pose.pos);
+      tr.setWorldRotation(pose.rot.multiply(quat.angleAxis(ang, vec3.forward())));
+      tr.setWorldScale(new vec3(pose.scale, pose.scale, pose.scale));
+    }
+  }
+
+  isWobbling(): boolean {
+    for (let k = 0; k < this.wobbles.length; k++) if (this.wobbles[k].active) return true;
+    return false;
+  }
+
+  /** Stop the wobble at once; no more callbacks. */
+  clearWobble(): void {
+    for (let k = 0; k < this.wobbles.length; k++) {
+      this.wobbles[k].active = false;
+      this.wobbles[k].obj.enabled = false;
+    }
+    this.onTurn = null;
+    this.onDone = null;
   }
 
   private makePop(i: number): Pop {
@@ -144,12 +237,13 @@ export class ChiselCubeFx {
     return false;
   }
 
-  /** Stop every pop at once (block hidden, puzzle switched). */
+  /** Stop every pop and wobble at once (block hidden, puzzle switched). */
   clear(): void {
     for (let i = 0; i < this.pops.length; i++) {
       this.pops[i].active = false;
       this.pops[i].root.enabled = false;
     }
+    this.clearWobble();
   }
 
   private step(p: Pop, dt: number): void {

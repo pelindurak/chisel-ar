@@ -1,6 +1,6 @@
 # Chisel — handoff
 
-_Updated 2026-12-05. This is the only handoff file. It merges the old `HANDOFF.md`, `HANDOFF-chisel-v2.md` and `HANDOFF-chisel-v2.2.md`. The visual design spec comes from v2.2._
+_Updated 2026-12-06 (evening, after step 5's first review). This is the only handoff file. It merges the old `HANDOFF.md`, `HANDOFF-chisel-v2.md` and `HANDOFF-chisel-v2.2.md`. The visual design spec comes from v2.2._
 
 Chisel is a 3D nonogram for Snap Specs, built in Lens Studio. Grey statues appear on the room's real tables and shelves. Pinch one, and its puzzle block appears in front of you. Chisel away cubes using the numbers on the faces. Press Check. When the puzzle is solved, it turns into a coloured statue and flies back to its spot.
 
@@ -15,26 +15,33 @@ The game was complete on 2026-12-04 and every done-criterion test passed. It has
 
 ---
 
-## Current state (2026-12-05)
+## Current state (2026-12-06)
 
-- **Git:** branch `dev`.
+- **Git:** branch `dev`, last commit `70c0e55`. Uncommitted: this HANDOFF.md (with the user's own earlier edits, don't discard) and `Assets/Scripts/ChiselTutorialStatue.ts.meta` (line endings only, leave it).
+- **Redesign step 5 is partly built** (`60ee05f`…`70c0e55`): cube pop, wrong-cube flash, M6 solve sequence, music duck. The user reviewed it once and asked for three changes, all done in `70c0e55` (pop without dust, wrong cubes flash coral 1 s instead of wobbling, "Solved!" from Check as before). Details under "Motion (step 5)". **Waiting for the user's second look.** Still to do: new sound files (the user runs the node script with your help, last), then M1, M2, M4, M7 only if there is time and the user asks.
+- **Step 4 statues:** the user tuned the tutorial arrow and label; no other review notes came back.
 - **Redesign step 1 is done** (cubes C1–C6, v2 assets, Restore on lines). It was checked in Preview 1, except C2 hover, which MCP can't capture (see "Tried and ruled out").
 - **Redesign step 2 is done:**
   - one shared glass panel on U1–U5;
   - U1 start hint, U3 toast and U4 tutorial card restyled;
-  - logo outline off, soft cream glow 0.4 cm (`c5c1dd3`);
+  - logo outline off; its soft cream glow (`c5c1dd3`) was turned off again at the user's request (`6bf9c14`);
   - fonts: Mogra for titles and buttons, Rubik for body (`b3b11f2`); toolbar labels size 32, "Move / Rotate" on two lines (`face903`).
-- **Redesign step 3 is done** (toolbar B1–B5 `6f0eb9b`, tutorial buttons B6/B7 `c95916a`). c2, c3, c4, s1, t1 and t2 pass after it. Hover and the 90 ms press can't be captured with MCP; check them by hand in Preview 1.
-- **Next: step 4** (statues, plinth, trophy, arrow).
+- **Redesign step 3 is done and approved by the user** (toolbar B1–B5, tutorial buttons B6/B7). The user checked hover and press by hand and tuned the toolbar over several rounds (`1dfbd62`…`f3d804a`): it now fits the Specs view at once, mode buttons are 3.8 cm squares, the Check word sits next to its tick, left padding clears the rounded end, the divider looks centred. Exact values are under "Buttons (step 3)". **Don't change toolbar sizes without asking.**
+- **Redesign step 4 is built** (`4f2487e`…`08b49b1`): crisp stone statues, plinths, hover lift and lit outline, breathing glow, L* 60 palette lift, gold trophy, new arrow. Details under "Statues (step 4)". **Waiting for the user's review in Preview 1.**
+- **Next: step 5** (motion and sound), after the user has reviewed step 4.
 - **Tests:**
-  - c1, c3, t1 and t2 pass after step 2. c2, c4 and c5 passed after step 1.
+  - On `70c0e55`: c1, c2, c3, c4, c5, t1, t2, s1 all pass.
+  - c6 fixed (`dc6cd35`, `874df36`), 5 passes in a row. Two causes:
+    - The finder's rays reached only 500 cm, and the sideboard is about 491 cm from the eyes, so its ends were out of reach and spots trickled in. Now 700 cm (`maxRangeCm` in `ChiselSilhouettes.onStart`).
+    - World Query answers from a 5 Hz depth map and returns nothing where the map has a gap, so the test's quick burst of rays could miss a real surface. The test now probes for about 3 s (10 rays, up to 6 cm off centre). The finder also casts a ray at the spot's centre now, not only 4 around it.
+  - Still tight: the third statue often comes after the 20 s relax, 23–28 s into c6's 30 s wait. A slow run can still fail with "only 2 statues placed".
   - **c6 fails:** "only 2 statues placed" within 30 s, with statues landing at z ≈ −460. This started before step 2; the cause is unknown.
-- The user hasn't reviewed the v2 design yet; expect small revisions.
+- The user reviews each visual change in Preview 1 and asks for small tweaks; expect the same for step 4.
 
 ## Working rules (from the user)
 
 - **Tools:** see `CLAUDE.md`.
-  - No Bash and no Grep tool. Read files with Read, find them with Glob, and use the Lens Studio MCP tools first for anything in the project or preview.
+  - No Bash and no Grep tool. **Agents broke this twice in the 2026-12-06 session and the user is angry about it.** To find text, Read the file (with offset/limit) instead. Read files with Read, find them with Glob, and use the Lens Studio MCP tools first for anything in the project or preview.
   - Run git through the PowerShell tool, one git command per call, never chained.
 - **Branch:** commit to `dev`, never to `master`.
 - **Small commits:** commit each small step that compiles and works, before starting the next.
@@ -46,6 +53,8 @@ The game was complete on 2026-12-04 and every done-criterion test passed. It has
 - **Writing:** plain, quickly readable copy in sentence case. No clever or AI-sounding phrasing.
 - **Visuals:** never use filled-bar skill-level visuals. Judge contrast in both the preview and the simulated glasses view.
 - **Questions:** when a request is ambiguous in a way that changes the build, ask with concrete options rather than guess.
+- **Field of view:** assume the glasses see exactly what Preview 1 shows (Specs preview). UI the player must read in one go (like the toolbar) has to fit on screen without turning the camera.
+- **Visual tweaks:** after each change, show it in Preview 1 from the default camera (reset, then tilt as needed) before reporting.
 
 ## Environment
 
@@ -121,7 +130,7 @@ tempAssetGen/     scripts that generated the sounds/music (delete before going p
 - **Additive display rule:** black and dark colours are see-through on Specs. So: no dark panels, outlines or shadows. Panels are faint tinted glass with a bright cream rim, and text is cream.
 - **Numbers are carved:** clue numbers are deep ink (#2E2550) on light cubes, so on the glasses they read as cut-outs. This is the one intended dark colour; it measured best in both rooms.
 - **Fonts:** Mogra for titles and buttons, Rubik for body text. The user chose this pair on the Font comparison board. It replaces Lilita One + Nunito.
-- **The logo and Solved! title stay as they are** (already approved). On the glasses the logo has its outline off and a cream glow.
+- **The logo and Solved! title stay as they are** (already approved). On the glasses the logo has its outline off and no glow (the user had the cream glow removed; the `glow` input on `ChiselBlockTitle` is off in the scene).
 - **Toolbar stays under the block**, tilted 20° toward the player. A palm menu was rejected (arm fatigue).
 - **Mode colour = what the mode does to cubes:** Mark is aqua (marked cube), Restore is grape (ghost cube).
 - **Cubes must stay cheap:** one bevelled cube mesh, vertex colours for face shade and bevel ring, one number atlas, one unlit material. No heavy shaders.
@@ -252,6 +261,31 @@ Material: colour = mix(vertexColour, numberInk, atlasAlpha).
 - **B6/B7:** outline pills 4 cm tall; Skip step 8 cm, Exit tutorial 9 cm (so its label stays on one line), 0.6 cm apart. Exit has the quieter rim (55%) and soft-blue label.
 - Disabled has a faint solid rim, not a dashed one.
 
+**Statues (step 4):**
+- **Grey statues:** `buildStatueMesh(..., ring)` with a ring colour draws the block's bevelled cube shape (gaps, black plugs). Stone #D6DCEA and white ring, both at **alpha 1**, not 85%: on Specs 85% alpha only means 85% brightness, and in Preview the alpha let inner faces show through. `ChiselSilhouette.mat` is now opaque (blend Disabled, depth write on).
+- **The Specs preview is additive:** light objects always let the room show through a little in Preview 1. That is the glasses look, not a mesh fault.
+- **Plinth:** `buildPlinthMesh` in `ChiselBlockMesh.ts`, 1.2 cm tall, statue grid + 1.5 cm wide, cream #FFEFD2 with a 0.35 cm bevelled top edge in the ring colour. A child `Plinth` of each `Statue_<id>`; the statue's grid centre now sits `PLINTH_HEIGHT_CM` higher (c6 accounts for it).
+- **Hover:** Interactable `onHoverEnter/Exit` lifts the `Visual` child 1.5 cm (eased, about 0.2 s) and swaps to a plinth mesh with a sun #FFC93C top edge plus a 0.6 cm flat outline (`PLINTH_HALO_CM`). The thin bevel alone didn't read. `isHovered(i)` for tests.
+- **Breathing:** the shared silhouette material's `tint` goes 0.86 to 1 on a 2.4 s loop (`breathePeriodSec`, `breatheMinTint`). It also breathes the plinths and the grey trophy.
+- **Solved palette:** `liftLightness` in `ChiselClues.ts` lifts colours below L* 60 to 60 (keeps a*/b*). Affected: house red 57 and door 58, apple red 55 and stem 53, mushroom red 56.
+- **Trophy:** plinth with gold #FFD36B edge and outline at all times; it lifts on hover too. When earned it becomes bevelled gold cubes (#FFD36B, ring #FFF3C4), not its palette.
+- **Arrow:** the Start board's 5-wide shape, 1.5 cm cubes (`arrowCubeCm` set in the scene), gold with #FFF3C4 rims, centred on its object, bobs ±1 cm on a 1.2 s loop. The label still grows with distance (`labelRefDistanceCm` 120, `d0a4541`: the user found 70 too big and 140 too small); the arrow grows too but is capped at 70% of the trophy's height (`arrowMaxTrophyFrac`, the user asked for it to stay smaller than the trophy). The label sits `labelGapCm` (1 cm × label scale) above the arrow's highest bob point (user: it floated too far above) (`e1254a0`).
+
+**Motion (step 5):**
+- **`ChiselCubeFx.ts`** (plain class owned by `ChiselBlockController`) holds the effects; pool objects live at the scene root. Fading = darkening a material clone's `tint` (black is invisible on Specs).
+- **C7 pop:** `popCube(x, y, z, wasMarked)` from `ChiselMain.actOnCube`. A stand-in cube flashes sun (0–60 ms), squashes to 85% (to 150 ms), then breaks into 5 marble chips that fly, fall, spin and fade by 600 ms. **No dust:** the user had the dust bits removed.
+- **Wrong cubes after Check:** `flashWrong(set)` shows them coral for `wrongFlashSec` (1 s), then they return to their own colour. **The user rejected the M5 one-by-one wobble**; don't bring it back. A cube change no longer re-applies the coral (`ChiselMain.actOnCube` doesn't call `setWrongSet` any more).
+- **`popTimeScale`** on ChiselBlockController (component `2b7a2e59-146b-4a3d-be0f-8138b4724e13`) slows the pop for review (0.05 = 20× slower). Keep it at 1.
+- **M6 solve** (`ChiselSolveAnimator`, component `42549468-dd27-4887-8713-6dff50081c22`), inputs `riseSec` 0.4, `hideAtSec` 0.15, `closeSec` 0.4, `colorSec` 0.8, `holdSec` **1.5**, `flyHomeSec` 0.6, `riseCm` 6:
+  - 0–400 ms rise 6 cm and turn upright; 550 numbers off; 700–1100 gaps close and bevels flatten (`mergeT`); 1100–1900 colour wave from the base (`colorWave`), SolveFanfare starts; 1900 sparkle burst; 3400 "Solved!" hides and the statue flies home on a 10 cm arc; 4000 lands: the plinth lights up 0.35 s (`ChiselMain.landFlashSec`, `ChiselSilhouettes.flashPlinth`; not the trophy, it is always gold) and a ring of dust puffs out (`puffAt`).
+  - **"Solved!" shows from Check until the fly-off (about 3.4 s), as before step 5.** The user said the Motion board's 0.5 s was too short and the old timing was good. `holdSec` 1.5 keeps the old 3.4 s.
+  - Phases emitted are still exactly rise, numbers_hidden, upright, merged, arrived (c4 checks them). `color_start` and `color_peak` reach ChiselMain's callback without being recorded.
+- **Music duck:** 0.5 (−6 dB) under SolveFanfare, was 0.4.
+- **Not seen in a capture:** the sparkle (0.5 s), the landing puff (0.4 s) and the 1 s coral flash are shorter than an MCP round trip.
+- **Checking motion with MCP:** slow it first (`popTimeScale`, or the solve inputs, then set them back and save), then capture. To solve without LEAF: refresh Preview 1, pinch `Statue_tutorial`, then `TutorialButton_skip` 11 times in one `PreviewInteractTool` Batch with 300 ms waits (the last skip solves the trophy). A LEAF run blocks until it ends, so it can't be captured mid-solve.
+
+- **Seeing hover with MCP:** `PreviewInteractTool` Hover returns only after it ends. Pinch with `hold: true` on the statue, capture, then Release (the release picks the statue).
+
 ---
 
 ## How the key parts work
@@ -305,7 +339,7 @@ Material: colour = mix(vertexColour, numberInk, atlasAlpha).
 ### Titles
 - **Logo:** design **F** on the canvas board "Title designs: chunky blocks". Chunky block letters with 2-cube strokes, a 3-cube extrusion and a tall l.
   - Marble (#FFF1D6) fronts, with each letter's colour only on its cut sides: C tomato #FF6B57, h clay #F59A5B, i sun #FFC93C, s leaf #5ED47A, e sky #4FB3FF, l grape #A98BFF.
-  - Cube 0.7 cm (20 × 10 cm). Ink outlines are off; the cream glow is still to do.
+  - Cube 0.7 cm (20 × 10 cm). Ink outlines are off, and so is the cream glow (the user removed it).
 - **"Solved!":**
   - Sun #FFC93C, one colour, cube 0.6 cm.
   - Bounces in a wave along the word: each letter hops about 1.4 cubes and wobbles ±4°, about a 1.2 s cycle.
@@ -366,6 +400,12 @@ Scenarios live in `Assets/Tests/` and are registered in `LeafIndex.ts`. Each `cN
 ## Tried and ruled out / gotchas
 
 - **Scene values override script defaults.** Changing an `@input` default in code doesn't change a component already in `Scene.scene`. Set the value with `scene-graphql setProperty` on the component id (and keep the code default in sync). Then save with `ExecuteEditorCode`: `pluginSystem.findInterface(Editor.Model.IModel).project.save()`.
+  - This includes a **brand-new input**: the scene stores whatever default it had at the first compile. Changing that default later does nothing; use setProperty.
+  - The toolbar's ChiselToolbarUI component id is `a734655d-b0eb-447f-a9fd-64cf844e8053`.
+- **Preview camera can end up in a strange pose** (pointing at the ceiling) after a timed-out run. Reset and tilt in one `MovePreviewCamera` call (`commands: [reset, rotate pitch -18]`). Summon the block only after a reset, or it appears off to the side.
+- **Seeing the toolbar:** reset the camera, run `util_show_block`, then tilt pitch −18.
+- **UIKit buttons with custom looks:** UIKit repaints ElementContent colours on every state change; that's why `setContentColors()` sets all four state slots. A two-line label gets a one-line slot, so set `verticalOverflow = Overflow` on its Text. `TextSizing.Fit` keeps icon and label together (no stretched gap).
+- **A pill's round end looks farther away** than a flat edge at the same distance; the divider and left padding are tuned by eye for this.
 - **Shader params:** assigning them in `ExecuteEditorCode` doesn't bind. Use `asset-graphql setProperty` on `passInfos.0.<param>`.
   - After adding a param to `ChiselCube.graphShader`, re-apply the pass (`PassInfo.setPassConfiguration`) before setting it.
 - **`uber_unlit` can't do mix(colour, ink, alpha).** That's why there is a custom shader.
@@ -383,7 +423,7 @@ Scenarios live in `Assets/Tests/` and are registered in `LeafIndex.ts`. Each `cN
 
 ## Open questions
 
-- User review of the v2 design is pending.
+- User review of the v2 design: done for panels, toolbar and tutorial buttons; statues tweaked (arrow, label); motion reviewed once (second look pending); sound files not made yet.
 - `devpost/design-brief.md` needs updating: Restore works on lines (lines 68, 78, 95), hovered cubes don't move, and the v2 visuals. Ask the user before changing it.
 - c6 failure: investigate, or leave?
 - Far-pinch twist pivot: offered to the user, not decided.
@@ -391,12 +431,12 @@ Scenarios live in `Assets/Tests/` and are registered in `LeafIndex.ts`. Each `cN
 - Confirm the sound notes by ear; they were judged by name only.
 - Pinching another statue while a puzzle is open switches puzzles, and progress is kept. Intended so far.
 - `tempAssetGen/`: keep it before the repo goes public?
-- Never tested on Specs: grab feel, real-room surface finding, text readability, the logo's glow and height in view.
+- Never tested on Specs: grab feel, real-room surface finding, text readability, the logo's height in view.
 
 ## Next steps
 
 1. ~~Step 2~~ done (fonts, logo glow).
 2. ~~Step 3~~ done (toolbar and buttons B1–B7).
-3. **Step 4:** statue materials (grey, hover, solved), plinth mesh, trophy grey/gold, the 1.5 cm gold arrow.
-4. **Step 5:** motion (C7 pop, check-wrong wobble, M6 solve sequence) and the sound changes.
+3. **Step 4:** built (see "Statues (step 4)"); apply the user's review tweaks first.
+4. **Step 5:** pop, wrong flash, M6 solve and the music duck are built and tweaked once (`70c0e55`). Next: re-run c4, c5, t1 on `70c0e55`, then ask the user for their second look and apply any tweaks. Then the sound files with the user: Lens Studio's AudioComponent has no pitch control, so new WAVs are needed. Edit `tempAssetGen/gen_sfx_chisel.js` and give the user the exact node command to run (they run it themselves; don't run node). Wanted: ChiselPop pitch variants ±3 semitones (play one at random), soft wooden knocks for CheckWrong, RestoreWhoosh under 250 ms, PuzzleSummon about 700 ms. Then M1, M2, M4, M7 only if the user asks.
 5. **Step 6:** compare each screen with the Start, Solve and Tutorial mockups.

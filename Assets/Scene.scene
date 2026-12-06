@@ -921,34 +921,27 @@
   Enabled: true
   ScriptAsset: !<reference> c5fcd71a-e324-46a6-87a1-58aad9cbf22f
   ScriptInputsDefault:
-    modeButtonCm: true
-    checkWidthCm: true
-    modeGapCm: true
-    dividerGapCm: true
-    barPaddingCm: true
     followOffsetCm: true
     towardCameraCm: true
     tiltDeg: true
     checkTextSize: true
-    modeIconCm: true
-    checkIconCm: true
     hoverLiftCm: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
     "":
-      modeButtonCm: !<float> 5.000000
-      checkWidthCm: !<float> 9.000000
-      modeGapCm: !<float> 1.000000
-      dividerGapCm: 1.500000
-      barPaddingCm: !<Vec2> {x: 2.000000, y: 1.700000}
+      modeButtonCm: 3.600000
+      checkWidthCm: 6.600000
+      modeGapCm: 0.500000
+      dividerGapCm: 0.700000
+      barPaddingCm: !<Vec2> {x: 0.900000, y: 0.900000}
       followOffsetCm: 5.500000
       towardCameraCm: !<float> 5.000000
       tiltDeg: !<float> 20.000000
       labelTextSize: !<float> 32.000000
       checkTextSize: !<float> 44.000000
-      modeIconCm: 2.400000
-      checkIconCm: 1.750000
+      modeIconCm: 1.400000
+      checkIconCm: 1.300000
       hoverLiftCm: 0.800000
   ScriptTypes:
     "":

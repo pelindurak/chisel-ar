@@ -125,23 +125,23 @@ type Cell = {
 export class ChiselToolbarUI extends BaseScriptComponent {
   @input
   @hint("Mode button size (cm), square")
-  modeButtonCm: number = 5
+  modeButtonCm: number = 3.6
 
   @input
   @hint("Check pill width (cm); its height is the mode button size")
-  checkWidthCm: number = 9
+  checkWidthCm: number = 6.6
 
   @input
   @hint("Gap between mode buttons (cm)")
-  modeGapCm: number = 1.0
+  modeGapCm: number = 0.5
 
   @input
   @hint("Gap on each side of the divider before Check (cm)")
-  dividerGapCm: number = 1.5
+  dividerGapCm: number = 0.7
 
   @input
   @hint("Bar padding: left/right, top/bottom (cm). Height = button + 2 x top/bottom")
-  barPaddingCm: vec2 = new vec2(2.0, 1.7)
+  barPaddingCm: vec2 = new vec2(0.9, 0.9)
 
   @input
   @hint("Vertical gap between block bottom and toolbar centre, added to the block half extent (cm)")
@@ -165,11 +165,11 @@ export class ChiselToolbarUI extends BaseScriptComponent {
 
   @input
   @hint("Mode icon size (cm)")
-  modeIconCm: number = 2.4
+  modeIconCm: number = 1.4
 
   @input
   @hint("Check icon size (cm)")
-  checkIconCm: number = 1.75
+  checkIconCm: number = 1.3
 
   @input
   @hint("Hover: distance the button comes toward the hand (cm)")
@@ -314,7 +314,7 @@ export class ChiselToolbarUI extends BaseScriptComponent {
 
   private buildCell(parent: SceneObject, spec: ButtonSpec, size: vec2, centerX: number): void {
     const isCheck = spec.id === "check"
-    const radius = isCheck ? size.y / 2 : 1.375
+    const radius = isCheck ? size.y / 2 : size.y * 0.275
 
     const cellObj = createChild("Cell_" + spec.id, parent, Z_LIFT)
     cellObj.getTransform().setLocalPosition(new vec3(centerX, 0, Z_LIFT))
@@ -348,9 +348,11 @@ export class ChiselToolbarUI extends BaseScriptComponent {
       iconLayout: isCheck ? "left" : "top",
       textAlignment: TextAlignment.Center,
       textSize: isCheck ? this.checkTextSize : this.labelTextSize,
-      spacing: isCheck ? 0.5 : 0.2
+      spacing: isCheck ? 0.4 : 0.15
     })
     applyContentFont(content, "button")
+    content.wrapText = false // labels never wrap; the buttons are sized to fit them
+    content.padding = {top: 0.2, right: 0.2, bottom: 0.2, left: 0.2}
     if (spec.label.indexOf("\n") >= 0) {
       // Two-line label: UIKit gives the text a one-line slot and truncates; let the second line show.
       content.onInitialized.add(() => {

@@ -353,20 +353,23 @@ export class ChiselToolbarUI extends BaseScriptComponent {
       iconLayout: isCheck ? "left" : "top",
       textAlignment: TextAlignment.Center,
       textSize: isCheck ? this.checkTextSize : this.labelTextSize,
-      spacing: isCheck ? 0.25 : 0.15
+      spacing: isCheck ? 0.25 : 0
     })
-    if (isCheck) {
-      // Fit: the label takes its own width, so tick and word sit together in the middle of the pill.
-      content.textSizing = TextSizing.Fit
-    }
+    // Fit: the label takes its own size, so icon and word sit together in the middle of the button
+    // (mode buttons: icon close above the label, with the free space above the icon and below the label).
+    content.textSizing = TextSizing.Fit
     applyContentFont(content, "button")
     content.wrapText = false // labels never wrap; the buttons are sized to fit them
     content.padding = {top: 0.2, right: 0.2, bottom: 0.2, left: 0.2}
     if (spec.label.indexOf("\n") >= 0) {
-      // Two-line label: UIKit gives the text a one-line slot and truncates; let the second line show.
+      // Two-line label: UIKit gives the text a one-line slot and truncates; let the second line show,
+      // flowing down from the slot's top so line 1 sits where one-line labels sit and the icons stay level.
       content.onInitialized.add(() => {
         const t = content.textComponent
-        if (t) t.verticalOverflow = VerticalOverflow.Overflow
+        if (t) {
+          t.verticalOverflow = VerticalOverflow.Overflow
+          t.verticalAlignment = VerticalAlignment.Top
+        }
       })
     }
     if (icon) {

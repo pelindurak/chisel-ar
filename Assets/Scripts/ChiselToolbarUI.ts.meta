@@ -38,6 +38,7 @@
     hoverLiftCm: false
     labelTextSize: false
     modeButtonCm: false
+    modeButtonHeightCm: false
     modeGapCm: false
     modeIconCm: false
     tiltDeg: false
@@ -52,6 +53,7 @@
     []
   DefaultScriptInputs:
     - modeButtonCm: !<float> 5.000000
+      modeButtonHeightCm: 4.400000
       checkWidthCm: !<float> 9.000000
       modeGapCm: !<float> 1.000000
       dividerGapCm: 1.500000
@@ -68,16 +70,17 @@
     -
       {}
   InputLines:
-    - '// @input float modeButtonCm = 5 {"hint":"Mode button size (cm), square"}'
-    - '// @input float checkWidthCm = 9 {"hint":"Check pill width (cm); its height is the mode button size"}'
-    - '// @input float modeGapCm = 1 {"hint":"Gap between mode buttons (cm)"}'
-    - '// @input float dividerGapCm = 1.5 {"hint":"Gap on each side of the divider before Check (cm)"}'
-    - '// @input vec2 barPaddingCm = {2,1.7} {"hint":"Bar padding: left/right, top/bottom (cm). Height = button + 2 x top/bottom"}'
+    - '// @input float modeButtonCm = 3.6 {"hint":"Mode button width (cm)"}'
+    - '// @input float modeButtonHeightCm = 4.4 {"hint":"Mode button height (cm): taller than wide, for room above the icon and below the label"}'
+    - '// @input float checkWidthCm = 6.6 {"hint":"Check pill width (cm); its height is the mode button width"}'
+    - '// @input float modeGapCm = 0.5 {"hint":"Gap between mode buttons (cm)"}'
+    - '// @input float dividerGapCm = 0.7 {"hint":"Gap on each side of the divider before Check (cm)"}'
+    - '// @input vec2 barPaddingCm = {0.9,0.9} {"hint":"Bar padding: left/right, top/bottom (cm). Height = button + 2 x top/bottom"}'
     - '// @input float followOffsetCm = 5.5 {"hint":"Vertical gap between block bottom and toolbar centre, added to the block half extent (cm)"}'
     - '// @input float towardCameraCm = 5 {"hint":"Horizontal offset toward the camera from the block centre (cm)"}'
     - '// @input float tiltDeg = 20 {"hint":"Tilt of the bar toward the player (degrees, top leans back)"}'
     - '// @input float labelTextSize = 32 {"hint":"Mode label text size (font units, not cm)"}'
     - '// @input float checkTextSize = 44 {"hint":"Check label text size (font units)"}'
-    - '// @input float modeIconCm = 2.4 {"hint":"Mode icon size (cm)"}'
-    - '// @input float checkIconCm = 1.75 {"hint":"Check icon size (cm)"}'
+    - '// @input float modeIconCm = 1.4 {"hint":"Mode icon size (cm)"}'
+    - '// @input float checkIconCm = 1.3 {"hint":"Check icon size (cm)"}'
     - '// @input float hoverLiftCm = 0.8 {"hint":"Hover: distance the button comes toward the hand (cm)"}'

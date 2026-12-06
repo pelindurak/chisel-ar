@@ -36,8 +36,10 @@
     flickMaxSec: false
     flickMinCm: false
     flickMinSpeed: false
+    flickTipAfterSec: false
     inputLockSeconds: false
     landFlashSec: false
+    messageFlickTip: false
     messageNoSurface: false
     messageSolved: false
     messageStepDone: false
@@ -94,6 +96,8 @@
       flickMaxSec: 0.600000
       flickMinCm: !<float> 8.000000
       flickMinSpeed: !<float> 60.000000
+      flickTipAfterSec: !<float> 6.000000
+      messageFlickTip: Pinch and flick to put it away
   ScriptTypes:
     -
       {}
@@ -126,3 +130,5 @@
     - '// @input float flickMaxSec = 0.6 {"hint":"Flick to close: longest pinch in empty space that still counts as a flick (s)"}'
     - '// @input float flickMinCm = 8 {"hint":"Flick to close: shortest distance the hand (or the pointer, at block distance) travels (cm)"}'
     - '// @input float flickMinSpeed = 60 {"hint":"Flick to close: peak speed the hand (or pointer) must reach (cm/s)"}'
+    - '// @input float flickTipAfterSec = 6 {"hint":"A solved puzzle waits for a flick; after this many seconds in colour a tip says how to put it away"}'
+    - '// @input string messageFlickTip = "Pinch and flick to put it away" {"hint":"Tip shown on a solved puzzle that is still waiting to be put away"}'

@@ -7,20 +7,7 @@ import {sleep, waitUntil} from "Leaf.lspkg/Utils/common/Utils"
 import {ChiselMain} from "../Scripts/ChiselMain"
 import {CUBE_CHISELLED} from "../Scripts/ChiselSceneContracts"
 import {ChiselLeafInteractor} from "./ChiselLeafInteractor"
-import {camForward, camPos, cubeState, getMain, log, pickStatue, pinchCube, waitReady} from "./ChiselTestUtils"
-
-/** A point in empty space up and to the side of the view (no Interactable is targeted anyway). */
-export function emptyAim(main: ChiselMain): vec3 {
-  const fwd = camForward(main)
-  const side = new vec3(-fwd.z, 0, fwd.x)
-  return camPos().add(fwd.uniformScale(100)).add(side.uniformScale(30)).add(new vec3(0, 25, 0))
-}
-
-/** 30 cm sideways at 100 cm: quick (6 frames) is a flick, slow (90 frames) is a pinch-and-move. */
-export function flickDelta(main: ChiselMain): vec3 {
-  const fwd = camForward(main)
-  return new vec3(-fwd.z, 0, fwd.x).uniformScale(-30)
-}
+import {cubeState, emptyAim, flickDelta, getMain, log, pickStatue, pinchCube, waitReady} from "./ChiselTestUtils"
 
 @component
 export class ChiselFlickScenario extends Scenario {
@@ -46,13 +33,20 @@ export class ChiselFlickScenario extends Scenario {
     await sleep(300)
     expect(main.getState().activePuzzle).toBe(0)
 
-    // A flick puts the puzzle away: block and toolbar hide, the start hint returns.
+    // A flick puts the puzzle away: the block flies home to its statue (busy meanwhile), then hides; the start hint returns.
+    const statue = main.silhouettes.getStatueWorldPose(0).pos
     await ix.pinchMoveEmpty(emptyAim(main), flickDelta(main), 6)
-    await waitUntil(() => main.getState().activePuzzle === -1, 2000, () => "flick did not close the puzzle")
+    await waitUntil(() => main.isBusy(), 1000, () => "flick did not start the flight home")
+    expect(main.toolbar.isVisible()).toBe(false)
+    await waitUntil(() => main.getState().activePuzzle === -1, 3000, () => "flick did not close the puzzle")
     s = main.getState()
-    log(`FLICK closed: block=${s.blockVisible} hint=${main.startHint.isShowing()}`)
+    const landed = main.blockController.getSceneObject().getTransform().getWorldPosition()
+    log(`FLICK closed: block=${s.blockVisible} hint=${main.startHint.isShowing()} landedOffStatue=${landed.distance(statue).toFixed(1)}cm`)
     expect(s.blockVisible).toBe(false)
     expect(main.startHint.isShowing()).toBe(true)
+    expect(main.isBusy()).toBe(false)
+    expect(landed.distance(statue)).toBeLessThan(1)
+    expect(s.statueSolved[0]).toBe(false)
 
     // Its progress is kept.
     await pickStatue(ix, main, 0)

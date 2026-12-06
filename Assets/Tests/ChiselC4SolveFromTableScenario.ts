@@ -15,6 +15,7 @@ import {
   blockInteractable,
   camForward,
   cubeState,
+  flickAway,
   fmt,
   getMain,
   log,
@@ -68,6 +69,17 @@ export class ChiselC4SolveFromTableScenario extends Scenario {
     let numbersOffSeen = false
     await pressButton(ix, "check")
     await waitUntil(() => main.isBusy(), 3000, () => "solve did not start")
+    // The solved figure waits in front of the user: it does not go home on its own.
+    await waitUntil(() => main.solveAnimator.isWaiting(), 8000, () => `solved puzzle never waited; phases=${JSON.stringify(phases)}`)
+    if (main.getState().blockVisible && !main.blockController.isNumbersVisible()) numbersOffSeen = true
+    const t0 = getTime()
+    // After 6 s in colour a tip says how to put it away.
+    await waitUntil(() => main.toast.isShowing() && main.toast.getText() === main.messageFlickTip, 9000, () => "flick tip did not show")
+    log(`C4 tip "${main.toast.getText()}" after ${(getTime() - t0).toFixed(1)} s of waiting`)
+    expect(main.solveAnimator.isWaiting()).toBe(true)
+    expect(phases.indexOf("merged")).toBe(-1)
+    await flickAway(ix, main)
+    await waitUntil(() => !main.toast.isShowing(), 1000, () => "tip did not hide after the flick")
     await waitUntil(
       () => {
         if (main.getState().blockVisible && !main.blockController.isNumbersVisible()) numbersOffSeen = true

@@ -75,6 +75,7 @@ export class ChiselToastUI extends BaseScriptComponent {
   private showing: boolean = false
   private elapsed: number = 0
   private baseAlpha: number = 1
+  private persist: boolean = false // a tip: no timed fade-out
 
   onAwake(): void {
     this.build()
@@ -83,10 +84,30 @@ export class ChiselToastUI extends BaseScriptComponent {
 
   // ---------------------------------------------------------------- public API (ui_api contract)
 
+  /** A tip in the info (periwinkle) pill, no badge, that stays until hideCheckResult() or the next message. */
+  public showTip(text: string): void {
+    if (!this.content || !this.backing || !this.label) {
+      return
+    }
+    this.currentText = text
+    this.label.text = text
+    this.backing.setTint(PanelTints.info)
+    this.persist = true
+    if (this.badgeObj) this.badgeObj.enabled = false
+    this.layout(text.length, false)
+    this.baseAlpha = 1
+    this.applyAlpha(1)
+    this.elapsed = 0
+    this.showing = true
+    this.content.enabled = true
+  }
+
   public showCheckResult(text: string, ok: boolean): void {
     if (!this.content || !this.backing || !this.label) {
       return
     }
+    this.persist = false
+    if (this.badgeObj) this.badgeObj.enabled = true
     this.currentText = text
     this.label.text = text
     this.backing.setTint(ok ? PanelTints.success : PanelTints.wrong)
@@ -150,20 +171,21 @@ export class ChiselToastUI extends BaseScriptComponent {
     content.enabled = false
   }
 
-  /** Pill width follows the text: [pad | badge | gap | text | pad], all centred on the toast. */
-  private layout(chars: number): void {
+  /** Pill width follows the text: [pad | badge | gap | text | pad] (or [pad | text | pad] without the badge), centred. */
+  private layout(chars: number, withBadge: boolean = true): void {
     if (!this.backing || !this.badgeObj || !this.labelObj || !this.label) return
     const textW = Math.max(4, chars * this.charWidthCm)
-    const w = PAD_L + BADGE_CM + GAP + textW + PAD_R
+    const lead = withBadge ? PAD_L + BADGE_CM + GAP : PAD_R
+    const w = lead + textW + PAD_R
     this.backing.setSize(new vec2(w, this.heightCm), -1)
     const left = -w / 2
     this.badgeObj.getTransform().setLocalPosition(new vec3(left + PAD_L + BADGE_CM / 2, 0, Z_LIFT))
-    this.labelObj.getTransform().setLocalPosition(new vec3(left + PAD_L + BADGE_CM + GAP + textW / 2, 0, Z_LIFT))
+    this.labelObj.getTransform().setLocalPosition(new vec3(left + lead + textW / 2, 0, Z_LIFT))
     setTextRect(this.label, this.labelObj, textW, this.heightCm - 1.0)
   }
 
   private onUpdate(): void {
-    if (!this.showing) {
+    if (!this.showing || this.persist) {
       return
     }
     this.elapsed += getDeltaTime()

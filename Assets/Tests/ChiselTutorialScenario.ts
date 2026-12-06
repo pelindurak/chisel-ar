@@ -8,8 +8,7 @@ import {sleep, waitUntil} from "Leaf.lspkg/Utils/common/Utils"
 import {ChiselMain} from "../Scripts/ChiselMain"
 import {CUBE_CHISELLED, CUBE_MARKED, CUBE_PRESENT, cubeIndex} from "../Scripts/ChiselSceneContracts"
 import {ChiselLeafInteractor} from "./ChiselLeafInteractor"
-import {emptyAim, flickDelta} from "./ChiselFlickScenario"
-import {blockInteractable, camForward, camPos, fmt, getMain, interactable, log, pickStatue, pinchCube, pressButton, waitReady} from "./ChiselTestUtils"
+import {blockInteractable, camForward, camPos, emptyAim, flickDelta, fmt, getMain, interactable, log, pickStatue, pinchCube, pressButton, waitReady} from "./ChiselTestUtils"
 
 export function tutCube(main: ChiselMain, x: number, y: number, z: number): number {
   const cubes = (main as any).tutState.activeCubes() as Uint8Array

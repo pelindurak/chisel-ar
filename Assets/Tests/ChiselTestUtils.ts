@@ -119,8 +119,28 @@ export function recordSolvePhases(main: ChiselMain): string[] {
   return phases
 }
 
-/** Waits for a solve started by Check to finish (puzzle_solved). */
-export async function waitSolved(main: ChiselMain, i: number, timeoutMs: number = 15000): Promise<void> {
+/** A point in empty space up and to the side of the view (no Interactable is targeted anyway). */
+export function emptyAim(main: ChiselMain): vec3 {
+  const fwd = camForward(main)
+  const side = new vec3(-fwd.z, 0, fwd.x)
+  return camPos().add(fwd.uniformScale(100)).add(side.uniformScale(30)).add(new vec3(0, 25, 0))
+}
+
+/** 30 cm sideways at 100 cm: quick (6 frames) is a flick, slow (90 frames) is a pinch-and-move. */
+export function flickDelta(main: ChiselMain): vec3 {
+  const fwd = camForward(main)
+  return new vec3(-fwd.z, 0, fwd.x).uniformScale(-30)
+}
+
+/** Real pinch in empty space with a quick flick. */
+export async function flickAway(ix: ChiselLeafInteractor, main: ChiselMain): Promise<void> {
+  await ix.pinchMoveEmpty(emptyAim(main), flickDelta(main), 6)
+}
+
+/** Waits for a solve started by Check to reach its wait, flicks it home, and waits for puzzle_solved. */
+export async function waitSolved(main: ChiselMain, i: number, ix: ChiselLeafInteractor, timeoutMs: number = 15000): Promise<void> {
   await waitUntil(() => main.isBusy(), 3000, () => "solve did not start (not busy after Check)")
-  await waitUntil(() => !main.isBusy() && main.getState().statueSolved[i] === true, timeoutMs, () => "solve did not finish")
+  await waitUntil(() => main.solveAnimator.isWaiting(), timeoutMs, () => "solved puzzle never waited for the flick")
+  await flickAway(ix, main)
+  await waitUntil(() => !main.isBusy() && main.getState().statueSolved[i] === true, timeoutMs, () => "solve did not finish after the flick")
 }

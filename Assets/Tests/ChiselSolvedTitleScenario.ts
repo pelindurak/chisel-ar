@@ -9,7 +9,7 @@ import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {sleep, waitUntil} from "Leaf.lspkg/Utils/common/Utils"
 import {PUZZLES} from "../Scripts/ChiselPuzzleData"
 import {ChiselLeafInteractor} from "./ChiselLeafInteractor"
-import {angleDeg, camPos, fmt, getMain, log, pickStatue, pressButton, recordSolvePhases, waitReady, waitSolved} from "./ChiselTestUtils"
+import {angleDeg, camPos, flickAway, fmt, getMain, log, pickStatue, pressButton, recordSolvePhases, waitReady} from "./ChiselTestUtils"
 import {yawTowardCamera} from "../Scripts/UIKitHelpers"
 
 @component
@@ -82,12 +82,15 @@ export class ChiselSolvedTitleScenario extends Scenario {
     expect(moved > 0).toBe(true)
     expect(maxHop <= 1.4 * title.cellCm + 0.01).toBe(true)
 
-    // Hidden once the statue flies home, and stays hidden after the solve.
-    await waitUntil(() => phases.indexOf("merged") >= 0, 10000, () => "solve never reached merged")
+    // Still shown while the solved figure waits for the flick; hidden once the flick sends it home.
+    await waitUntil(() => main.solveAnimator.isWaiting(), 8000, () => "solved puzzle never waited for the flick")
+    expect(main.getState().solvedTitleVisible).toBe(true)
+    await flickAway(ix, main)
+    await waitUntil(() => phases.indexOf("merged") >= 0, 3000, () => "flick did not send it home (no merged)")
     await sleep(50)
     log(`S1 after merged: visible=${main.getState().solvedTitleVisible}`)
     expect(main.getState().solvedTitleVisible).toBe(false)
-    await waitSolved(main, i)
+    await waitUntil(() => !main.isBusy() && main.getState().statueSolved[i] === true, 5000, () => "solve did not finish")
     expect(main.getState().solvedTitleVisible).toBe(false)
     expect(main.getState().statueSolved[i]).toBe(true)
     log(`S1 ${PUZZLES[i].id} solved; Solved! title shown and hidden as expected`)

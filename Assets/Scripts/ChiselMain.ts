@@ -130,6 +130,14 @@ export class ChiselMain extends BaseScriptComponent {
   @hint("Flick to close: peak speed the hand (or pointer) must reach (cm/s)")
   flickMinSpeed: number = 60;
 
+  @input
+  @hint("A solved puzzle waits for a flick; after this many seconds in colour a tip says how to put it away")
+  flickTipAfterSec: number = 6;
+
+  @input
+  @hint("Tip shown on a solved puzzle that is still waiting to be put away")
+  messageFlickTip: string = "Pinch and flick to put it away";
+
   private state!: ChiselState;
   private started = false;
   private busy = false;
@@ -154,6 +162,9 @@ export class ChiselMain extends BaseScriptComponent {
   private rayFlicks = new Map<Interactor, FlickTrack>();
   private handFlicks: { [side: string]: FlickTrack | null } = { left: null, right: null };
   private tutFlickReady = false; // the tutorial's last step: the solved trophy waits for a flick
+  private solvedWaiting = -1; // a solved puzzle (index) waiting in front of the user for a flick
+  private solvedSince = -1; // when it turned fully coloured (the tip timer starts here)
+  private tipShown = false;
 
   onAwake(): void {
     this.refsOk = this.validateRefs();
@@ -229,6 +240,7 @@ export class ChiselMain extends BaseScriptComponent {
     if (this.started) {
       this.updateNoSurfaceHint();
       this.updateFlicks();
+      this.updateFlickTip();
     }
     if (!this.started || this.cur().activePuzzle < 0) {
       return;
@@ -348,18 +360,59 @@ export class ChiselMain extends BaseScriptComponent {
     if (r.isFlick) this.onFlick();
   }
 
-  /** A flick in empty space: finishes the tutorial's last step, or puts the open puzzle away. */
+  /** A flick in empty space: finishes the tutorial's last step, sends a waiting solved puzzle home, or puts the open puzzle away. */
   onFlick(): void {
     if (this.tutFlickReady) {
       this.finishFlickStep("flick");
       return;
     }
+    if (this.solvedWaiting >= 0) {
+      this.sendSolvedHome();
+      return;
+    }
     this.closePuzzle("flick");
+  }
+
+  /** A solved puzzle still waiting after flickTipAfterSec in colour gets a tip on how to put it away. */
+  private updateFlickTip(): void {
+    if (this.solvedWaiting < 0 || this.tipShown || this.solvedSince < 0) return;
+    if (getTime() - this.solvedSince < this.flickTipAfterSec) return;
+    this.tipShown = true;
+    this.toast.showTip(this.messageFlickTip);
+    chiselLog("flick_tip_shown", { puzzle: this.solvedWaiting });
+  }
+
+  private clearSolvedWait(): void {
+    this.solvedWaiting = -1;
+    this.solvedSince = -1;
+    if (this.tipShown) this.toast.hideCheckResult();
+    this.tipShown = false;
+  }
+
+  /** The flick on a waiting solved puzzle: it flies home (finishSolve runs when it lands). */
+  private sendSolvedHome(): void {
+    const i = this.solvedWaiting;
+    this.clearSolvedWait();
+    this.silhouettes.setPickable(false);
+    this.tutorialStatue.setPickable(false);
+    chiselLog("solved_sent_home", { puzzle: i });
+    this.solveAnimator.release();
+  }
+
+  /** Picking a statue while a solved puzzle waits: it goes home at once (no flight), so the pick can go ahead. */
+  private settleSolvedNow(): void {
+    const i = this.solvedWaiting;
+    if (i < 0) return;
+    this.clearSolvedWait();
+    this.solveAnimator.stop();
+    chiselLog("solved_put_away_by_pick", { puzzle: i });
+    this.finishSolve(i);
   }
 
   // ------------------------------------------------------------------ flow
   /**
-   * Put the open puzzle away (a flick in empty space): the block hides, its progress is kept, the start hint returns.
+   * Put the open puzzle away (a flick in empty space): the block flies home to its grey statue like a solved one
+   * (same arc and timing), lands with a dust puff (no plinth flash), then hides. Its progress is kept; the start hint returns.
    * Not during the tutorial (it has Exit tutorial; its last step uses the flick itself), a solve, or the summon.
    */
   closePuzzle(reason: string = "test"): boolean {
@@ -370,18 +423,55 @@ export class ChiselMain extends BaseScriptComponent {
     if (this.blockController.isSummoning() || getTime() < this.lockUntil) {
       return false;
     }
-    this.state.clearActive();
+    const def = PUZZLES[i];
+    this.busy = true;
+    this.blockController.setInputEnabled(false);
+    this.blockController.setMode("chisel"); // hides ghosts + ends a Move grab; the puzzle's own mode is kept in state
+    this.blockController.setHighlight(null);
     this.blockController.setWrongSet(null);
-    this.blockController.setVisible(false);
+    this.toolbar.setEnabled(false);
     this.toolbar.setVisible(false);
     this.toast.hideCheckResult();
-    this.startHint.showStartHint();
-    this.silhouettes.setPickable(true);
-    chiselLog("puzzle_closed", { puzzle: i, id: PUZZLES[i].id, reason: reason });
+    const statue = this.silhouettes.getStatueWorldPose(i);
+    const extent = def.size * statue.cubeCm;
+    const landBase = statue.pos.sub(new vec3(0, extent / 2 + PLINTH_HEIGHT_CM, 0));
+    const landHalf = (extent + PLINTH_EXTRA_CM) / 2;
+    const here = this.blockController.getSceneObject().getTransform();
+    const targets: SolveTargets = {
+      hoverPos: here.getWorldPosition(),
+      hoverRot: here.getWorldRotation(),
+      uprightRot: here.getWorldRotation(),
+      targetPos: statue.pos,
+      targetRot: statue.rot,
+      targetScale: statue.cubeCm / this.blockController.getCubeCm(),
+    };
+    chiselLog("puzzle_closing", { puzzle: i, id: def.id, reason: reason });
+    this.solveAnimator.flyHome(
+      this.blockController,
+      targets,
+      (phase: string) => {
+        if (phase === "landed") this.blockController.puffAt(landBase, landHalf);
+      },
+      () => this.finishClose(i, reason)
+    );
     return true;
   }
 
+  /** The unfinished block has landed on its statue: hide it, keep its progress, back to the start hint. */
+  private finishClose(i: number, reason: string): void {
+    this.blockController.setVisible(false);
+    this.blockController.resetScale();
+    this.state.clearActive();
+    this.toolbar.setMode(this.state.mode);
+    this.startHint.showStartHint();
+    this.silhouettes.setPickable(true);
+    this.tutorialStatue.setPickable(true);
+    this.busy = false;
+    chiselLog("puzzle_closed", { puzzle: i, id: PUZZLES[i].id, reason: reason });
+  }
+
   selectPuzzle(i: number): void {
+    this.settleSolvedNow(); // a solved puzzle still waiting goes home at once
     if (!this.started || this.busy) {
       chiselLog("select_ignored", { puzzle: i, reason: this.busy ? "busy" : "not_started" });
       return;
@@ -532,8 +622,11 @@ export class ChiselMain extends BaseScriptComponent {
       (phase: string) => {
         if (phase === "color_start") {
           this.audio.playSolveFanfare(); // its peak lands with the colour reaching the top
+        } else if (phase === "color_peak") {
+          if (!tutorial) this.solvedSince = getTime(); // the tip timer counts from the fully coloured figure
         } else if (phase === "waiting") {
           if (tutorial) this.showFlickStep(); // the gold trophy waits for the last step's flick
+          else this.startSolvedWait(i);
         } else if (phase === "merged") {
           this.hideSolvedTitle(); // the statue flies home now
         } else if (phase === "arrived") {
@@ -542,8 +635,18 @@ export class ChiselMain extends BaseScriptComponent {
         }
       },
       () => (tutorial ? this.finishTutorial() : this.finishSolve(i)),
-      tutorial
+      true // every solved puzzle waits until the user flicks it home
     );
+  }
+
+  /** A solved puzzle now waits for the flick. Statues can be picked meanwhile (that puts it away at once). */
+  private startSolvedWait(i: number): void {
+    this.solvedWaiting = i;
+    if (this.solvedSince < 0) this.solvedSince = getTime();
+    this.tipShown = false;
+    this.silhouettes.setPickable(true);
+    this.tutorialStatue.setPickable(true);
+    chiselLog("solved_waiting", { puzzle: i });
   }
 
   /** Tutorial's last step: the solved trophy waits in front of the user until a flick (or Skip / Exit) puts it away. */
@@ -589,6 +692,7 @@ export class ChiselMain extends BaseScriptComponent {
   }
 
   private finishSolve(i: number): void {
+    this.clearSolvedWait();
     this.hideSolvedTitle();
     this.silhouettes.setSolved(i, true);
     this.blockController.setVisible(false);
@@ -607,6 +711,7 @@ export class ChiselMain extends BaseScriptComponent {
   // ------------------------------------------------------------------ tutorial
   /** Pinching the tutorial statue: start from step 1 (a puzzle in progress is put away, its progress kept). */
   startTutorial(): void {
+    this.settleSolvedNow(); // a solved puzzle still waiting goes home at once
     if (!this.started || this.busy) {
       chiselLog("tutorial_start_ignored", { reason: this.busy ? "busy" : "not_started" });
       return;

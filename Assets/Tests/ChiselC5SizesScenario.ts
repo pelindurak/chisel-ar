@@ -37,7 +37,14 @@ export class ChiselC5SizesScenario extends Scenario {
     const ix = new ChiselLeafInteractor()
     for (const i of [1, 5]) {
       // apple 4^3, cat 5^3
-      await pickStatue(ix, main, i)
+      if (main.solveAnimator.isWaiting()) {
+        // The solved apple still waits: picking the cat's statue puts it away at once and opens the cat.
+        await pickStatue(ix, main, i)
+        expect(main.getState().statueSolved[1]).toBe(true)
+        log(`C5 picking ${PUZZLES[i].id} while the apple waited: apple solved and home, ${PUZZLES[i].id} open`)
+      } else {
+        await pickStatue(ix, main, i)
+      }
       const n = main.blockController.getSize()
       const step = main.getCubeWorldPos(1, 0, 0).sub(main.getCubeWorldPos(0, 0, 0)).length
       const front = main.getCubeWorldPos(Math.floor(n / 2), Math.floor(n / 2), n - 1)
@@ -48,7 +55,12 @@ export class ChiselC5SizesScenario extends Scenario {
       expect(main.getState().numbersVisible).toBe(true)
       main.applySolution(0) // HOOK: fill in the solution
       await pressButton(ix, "check")
-      await waitSolved(main, i)
+      if (i === 1) {
+        // Leave the apple waiting for its flick; the next pick puts it away.
+        await waitUntil(() => main.solveAnimator.isWaiting(), 8000, () => "solved apple never waited")
+      } else {
+        await waitSolved(main, i, ix)
+      }
       log(`C5 ${PUZZLES[i].id} solved`)
     }
     const s = main.getState()

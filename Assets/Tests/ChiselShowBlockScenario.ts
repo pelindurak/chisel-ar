@@ -42,7 +42,7 @@ export class ChiselShowBlockScenario extends Scenario {
         await pickStatue(ix, main, k)
         main.applySolution(0) // HOOK
         await pressButton(ix, "check")
-        await waitSolved(main, k)
+        await waitSolved(main, k, ix)
       }
       expect(main.getState().statueSolved.every((v) => v)).toBe(true)
       return

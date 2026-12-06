@@ -5,8 +5,9 @@
 //   3. it flies home on an arc and lands (the caller plays the landing flash and puff).
 //   Phases emitted (tests rely on these, in order): rise, numbers_hidden, upright, merged, arrived.
 //   Beats sent to the same callback but not emitted as phases: color_start, color_peak, waiting.
-//   play(..., waitForRelease = true) (the tutorial trophy): after the hold the figurine stays put and sends
-//   "waiting"; it flies home only once release() is called.
+//   play(..., waitForRelease = true): after the hold the figurine stays put and sends "waiting"; it flies home
+//   only once release() is called (the player flicks).
+//   flyHome(): only beat 3, for an unfinished puzzle put away with a flick; it sends "landed" (not a phase).
 // @inputs: riseSec, hideAtSec, closeSec, colorSec, holdSec, flyHomeSec, rebuildInterval, riseCm.
 // Must NOT: read/write puzzle state, call into any sibling from onAwake,
 //           or move anything but the block root passed to play().
@@ -69,6 +70,7 @@ export class ChiselSolveAnimator extends BaseScriptComponent {
   private waitForRelease = false;
   private released = false;
   private waitingSent = false;
+  private homeOnly = false; // flyHome(): no solve, "landed" instead of "arrived"
 
   private startPos: vec3 = vec3.zero();
   private startRot: quat = quat.quatIdentity();
@@ -128,6 +130,24 @@ export class ChiselSolveAnimator extends BaseScriptComponent {
     chiselLog("solve_start", {});
   }
 
+  /** Fly the block home from where it is (same arc and timing as the solve's last beat), without solving it. */
+  flyHome(block: ChiselBlockController, targets: SolveTargets, onPhase: (phase: string) => void, onDone: () => void): void {
+    if (!block || isNull(block) || !targets || this.isPlaying()) {
+      chiselLog("fly_home_ignored", { playing: this.isPlaying() });
+      return;
+    }
+    this.block = block;
+    this.blockTr = block.getSceneObject().getTransform();
+    this.targets = targets;
+    this.onPhaseCb = onPhase;
+    this.onDoneCb = onDone;
+    this.homeOnly = true;
+    this.startPos = this.blockTr.getWorldPosition();
+    this.startRot = this.blockTr.getWorldRotation();
+    this.enter("fly");
+    chiselLog("fly_home_start", {});
+  }
+
   /** Lets a figurine started with waitForRelease fly home (at once if it is already waiting). */
   release(): void {
     this.released = true;
@@ -145,6 +165,7 @@ export class ChiselSolveAnimator extends BaseScriptComponent {
     this.waitForRelease = false;
     this.released = false;
     this.waitingSent = false;
+    this.homeOnly = false;
     this.elapsed = 0;
     this.sinceRebuild = 0;
     this.block = null;
@@ -290,7 +311,8 @@ export class ChiselSolveAnimator extends BaseScriptComponent {
           tr.setWorldPosition(tg.targetPos);
           tr.setWorldRotation(tg.targetRot);
           tr.setLocalScale(new vec3(tg.targetScale, tg.targetScale, tg.targetScale));
-          this.emit("arrived");
+          if (this.homeOnly) this.beat("landed");
+          else this.emit("arrived");
           const done = this.onDoneCb;
           this.reset();
           if (done) {

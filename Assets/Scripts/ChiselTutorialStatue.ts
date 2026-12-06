@@ -11,7 +11,7 @@ import { Interactable } from "InteractionKit.lspkg/Components/Interaction/Intera
 import Event, { PublicApi } from "InteractionKit.lspkg/Utils/Event";
 import { TUTORIAL_PUZZLES, PuzzleDef } from "./ChiselPuzzleData";
 import { getClues } from "./ChiselClues";
-import { buildStatueMesh } from "./ChiselBlockMesh";
+import { buildStatueMesh, buildPlinthMesh, PLINTH_HEIGHT_CM, PLINTH_EXTRA_CM, PLINTH_BEVEL_CM } from "./ChiselBlockMesh";
 import { PuzzleClues, StatuePose, TILE_FLAT, chiselLog, statueCubeCmFor, yawQuat } from "./ChiselSceneContracts";
 import { TUTORIAL_PUZZLE_TROPHY } from "./ChiselTutorial";
 import { addGlassPanel, addText, createChild, getCameraWorldPos, PanelTints, yawTowardCamera, Z_LIFT } from "./UIKitHelpers";
@@ -38,14 +38,22 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
   @input solvedMaterial: Material;
   @input
   @widget(new ColorWidget())
-  silhouetteColor: vec4 = new vec4(0.839, 0.863, 0.918, 0.85);
+  silhouetteColor: vec4 = new vec4(0.839, 0.863, 0.918, 1);
   @input
   @widget(new ColorWidget())
   @hint("Bevel ring colour of the grey trophy cubes")
-  silhouetteRingColor: vec4 = new vec4(1, 1, 1, 0.85);
+  silhouetteRingColor: vec4 = new vec4(1, 1, 1, 1);
   @input
   @widget(new ColorWidget())
   arrowColor: vec4 = new vec4(1.0, 0.8, 0.45, 1.0);
+  @input
+  @widget(new ColorWidget())
+  @hint("Plinth slab colour (marble)")
+  plinthColor: vec4 = new vec4(1.0, 0.937, 0.824, 1);
+  @input
+  @widget(new ColorWidget())
+  @hint("Plinth top-edge ring colour (gold under the trophy)")
+  plinthRingColor: vec4 = new vec4(1.0, 0.827, 0.42, 1.0);
   @input labelText: string = "Tutorial";
   @input
   @hint("Label text size (font units, not cm)")
@@ -97,6 +105,13 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
     const visualObj = global.scene.createSceneObject("Visual");
     visualObj.setParent(this.statueObj);
     this.visual = visualObj.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
+    const plinthObj = global.scene.createSceneObject("Plinth");
+    plinthObj.setParent(this.statueObj);
+    plinthObj.getTransform().setLocalPosition(new vec3(0, -this.extent / 2 - PLINTH_HEIGHT_CM, 0));
+    const plinthVisual = plinthObj.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
+    const plinthMesh = buildPlinthMesh(this.extent + PLINTH_EXTRA_CM, PLINTH_HEIGHT_CM, PLINTH_BEVEL_CM, this.plinthColor, this.plinthRingColor);
+    if (plinthMesh) plinthVisual.mesh = plinthMesh;
+    if (this.silhouetteMaterial) plinthVisual.mainMaterial = this.silhouetteMaterial;
     this.collider = this.statueObj.createComponent("Physics.ColliderComponent") as ColliderComponent;
     const box = Shape.createBoxShape();
     const side = Math.max(this.extent, this.minPinchColliderCm);
@@ -139,7 +154,7 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
   /** Put the trophy on `surface` (world point on a level surface), facing the user. Once; later calls are ignored. */
   public placeAt(surface: vec3): void {
     if (this.spawned) return;
-    const pos = surface.add(new vec3(0, this.extent / 2, 0)); // grid centre half a grid above the surface
+    const pos = surface.add(new vec3(0, PLINTH_HEIGHT_CM + this.extent / 2, 0)); // grid centre on the plinth
     const cam = getCameraWorldPos() || pos.add(new vec3(0, 0, 100));
     const t = this.statueObj.getTransform();
     t.setWorldPosition(pos);

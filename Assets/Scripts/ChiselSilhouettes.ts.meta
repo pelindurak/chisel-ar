@@ -33,6 +33,8 @@
     minAboveFloorCm: false
     minPinchColliderCm: false
     minSpacingCm: false
+    plinthColor: false
+    plinthRingColor: false
     relaxAfterSec: false
     relaxedSpacingCm: false
     silhouetteColor: false
@@ -54,6 +56,8 @@
       solvedMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
       silhouetteColor: !<Vec4> {x: 0.820000, y: 0.840000, z: 0.880000, w: 0.600000}
       silhouetteRingColor: !<Vec4> {x: 1.000000, y: 1.000000, z: 1.000000, w: 0.850000}
+      plinthColor: !<Vec4> {x: 1.000000, y: 0.937000, z: 0.824000, w: 0.900000}
+      plinthRingColor: !<Vec4> {x: 1.000000, y: 1.000000, z: 1.000000, w: 0.950000}
       statueCubeMaxCm: 1.600000
       statueFootprintCm: !<float> 20.000000
       minPinchColliderCm: !<float> 12.000000
@@ -68,8 +72,10 @@
   InputLines:
     - // @input Asset.Material silhouetteMaterial
     - // @input Asset.Material solvedMaterial
-    - '// @input vec4 silhouetteColor = {0.839,0.863,0.918,0.85} {"widget":"color"}'
-    - '// @input vec4 silhouetteRingColor = {1,1,1,0.85} {"hint":"Bevel ring colour of the grey statue cubes", "widget":"color"}'
+    - '// @input vec4 silhouetteColor = {0.839,0.863,0.918,1} {"widget":"color"}'
+    - '// @input vec4 silhouetteRingColor = {1,1,1,1} {"hint":"Bevel ring colour of the grey statue cubes", "widget":"color"}'
+    - '// @input vec4 plinthColor = {1,0.937,0.824,1} {"hint":"Plinth slab colour (marble)", "widget":"color"}'
+    - '// @input vec4 plinthRingColor = {1,1,1,1} {"hint":"Plinth top-edge ring colour", "widget":"color"}'
     - // @input float statueCubeMaxCm = 5
     - // @input float statueFootprintCm = 16
     - // @input float minPinchColliderCm = 12

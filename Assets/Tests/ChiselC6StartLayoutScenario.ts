@@ -9,6 +9,7 @@ import {expect} from "Leaf.lspkg/Utils/common/Expect"
 import {sleep, waitUntil, findSceneObjectByName} from "Leaf.lspkg/Utils/common/Utils"
 import {PUZZLES} from "../Scripts/ChiselPuzzleData"
 import {CUBE_CHISELLED, CUBE_MARKED, CUBE_PRESENT} from "../Scripts/ChiselSceneContracts"
+import {PLINTH_HEIGHT_CM} from "../Scripts/ChiselBlockMesh"
 import {ChiselLeafInteractor} from "./ChiselLeafInteractor"
 import {
   angleDeg,
@@ -71,7 +72,8 @@ export class ChiselC6StartLayoutScenario extends Scenario {
       expect(main.getState().statueSolved[i]).toBe(false)
       expect(entry.visual.mainMaterial === (sil as any).silhouetteMaterial).toBe(true)
       const c = so.getTransform().getWorldPosition()
-      const baseY = c.y - (PUZZLES[i].size * entry.cubeCm) / 2
+      // bottom of the plinth the statue stands on
+      const baseY = c.y - (PUZZLES[i].size * entry.cubeCm) / 2 - PLINTH_HEIGHT_CM
       // what real surface is directly under the statue?
       let hitY = NaN
       let hitUp = 0

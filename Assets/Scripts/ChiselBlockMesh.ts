@@ -329,6 +329,49 @@ export function buildBlockMesh(def: PuzzleDef, cubes: Uint8Array, clues: PuzzleC
   return { block: batch.build("block"), highlightRings: rings.build("highlight_rings") };
 }
 
+/** Statue plinth (v2): marble slab this tall (cm)... */
+export const PLINTH_HEIGHT_CM = 1.2;
+/** ...and this much wider than the statue's grid (cm, in total). */
+export const PLINTH_EXTRA_CM = 1.5;
+/** Width of the plinth's bevelled top edge (cm), which carries the ring colour. */
+export const PLINTH_BEVEL_CM = 0.35;
+
+/**
+ * Plinth slab: a square box `sideCm` wide and `heightCm` tall, centred on X/Z, from y = 0 up to
+ * y = heightCm. The top is an inner quad in `body` with a bevelled edge in `ring` (lit on hover,
+ * gold under the trophy); the sides are `body` with the cube face shades. No bottom face.
+ */
+export function buildPlinthMesh(sideCm: number, heightCm: number, bevelCm: number, body: vec4, ring: vec4): RenderMesh | null {
+  const batch = new FaceBatch();
+  const buv = blankUV();
+  const uvs = [buv[0], buv[1], buv[0], buv[1], buv[0], buv[1], buv[0], buv[1]];
+  const o = sideCm / 2; // outer half-size
+  const i = o - bevelCm; // inner half-size of the top
+  const top = heightCm;
+  const edge = heightCm - bevelCm / 2; // where the bevel meets the sides
+  const topCol = shaded(body, 1.0);
+  batch.quad([[-i, top, -i], [i, top, -i], [i, top, i], [-i, top, i]], [0, 1, 0], uvs, [topCol, topCol, topCol, topCol]);
+  // Four sides: (axis, sign, shade). Bevel trapezoid on top of each side.
+  const sides: [number, number, number][] = [
+    [0, 1, 0.74],
+    [0, -1, 0.74],
+    [2, 1, 0.86],
+    [2, -1, 0.86],
+  ];
+  for (let s = 0; s < sides.length; s++) {
+    const axis = sides[s][0];
+    const sgn = sides[s][1];
+    const sideCol = shaded(body, sides[s][2]);
+    // p(a, b, y): a along the side's normal axis, b along the other horizontal axis.
+    const p = (a: number, b: number, y: number): V3 => (axis === 0 ? [a, y, b] : [b, y, a]);
+    const n: V3 = axis === 0 ? [sgn, 0, 0] : [0, 0, sgn];
+    const nb: V3 = axis === 0 ? [sgn * 0.7071, 0.7071, 0] : [0, 0.7071, sgn * 0.7071];
+    batch.quad([p(sgn * i, -i, top), p(sgn * i, i, top), p(sgn * o, o, edge), p(sgn * o, -o, edge)], nb, uvs, [ring, ring, ring, ring]);
+    batch.quad([p(sgn * o, -o, edge), p(sgn * o, o, edge), p(sgn * o, o, 0), p(sgn * o, -o, 0)], n, uvs, [sideCol, sideCol, sideCol, sideCol]);
+  }
+  return batch.build("plinth");
+}
+
 /**
  * Ghost mesh (C5): all 6 faces of every CUBE_CHISELLED voxel, shrunk to 0.92*cubeCm, no shade.
  * clues non-null: faces carry their clue tiles (the ghost material inks them cream); null: TILE_FLAT.

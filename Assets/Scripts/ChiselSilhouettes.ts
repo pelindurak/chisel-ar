@@ -16,7 +16,7 @@ import Event, { PublicApi } from "InteractionKit.lspkg/Utils/Event";
 import { yawQuat, statueCubeCmFor, StatuePose, TILE_FLAT, chiselLog, PuzzleClues } from "./ChiselSceneContracts";
 import { PUZZLES } from "./ChiselPuzzleData";
 import { getClues } from "./ChiselClues";
-import { buildStatueMesh } from "./ChiselBlockMesh";
+import { buildStatueMesh, buildPlinthMesh, PLINTH_HEIGHT_CM, PLINTH_EXTRA_CM, PLINTH_BEVEL_CM } from "./ChiselBlockMesh";
 import { ChiselSurfaceFinder } from "./ChiselSurfaceFinder";
 import WorldCameraFinderProvider from "InteractionKit.lspkg/Providers/CameraProvider/WorldCameraFinderProvider";
 
@@ -37,11 +37,19 @@ export class ChiselSilhouettes extends BaseScriptComponent {
   @input solvedMaterial: Material;
   @input
   @widget(new ColorWidget())
-  silhouetteColor: vec4 = new vec4(0.839, 0.863, 0.918, 0.85);
+  silhouetteColor: vec4 = new vec4(0.839, 0.863, 0.918, 1);
   @input
   @widget(new ColorWidget())
   @hint("Bevel ring colour of the grey statue cubes")
-  silhouetteRingColor: vec4 = new vec4(1, 1, 1, 0.85);
+  silhouetteRingColor: vec4 = new vec4(1, 1, 1, 1);
+  @input
+  @widget(new ColorWidget())
+  @hint("Plinth slab colour (marble)")
+  plinthColor: vec4 = new vec4(1.0, 0.937, 0.824, 1);
+  @input
+  @widget(new ColorWidget())
+  @hint("Plinth top-edge ring colour")
+  plinthRingColor: vec4 = new vec4(1, 1, 1, 1);
   @input statueCubeMaxCm: number = 5;
   @input statueFootprintCm: number = 16;
   @input minPinchColliderCm: number = 12;
@@ -112,6 +120,15 @@ export class ChiselSilhouettes extends BaseScriptComponent {
         visual.mainMaterial = this.silhouetteMaterial;
       }
 
+      // Plinth: marble slab under the statue, from the surface up to the grid's bottom.
+      const plinthObj = global.scene.createSceneObject("Plinth");
+      plinthObj.setParent(obj);
+      plinthObj.getTransform().setLocalPosition(new vec3(0, -extent / 2 - PLINTH_HEIGHT_CM, 0));
+      const plinthVisual = plinthObj.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
+      const plinthMesh = buildPlinthMesh(extent + PLINTH_EXTRA_CM, PLINTH_HEIGHT_CM, PLINTH_BEVEL_CM, this.plinthColor, this.plinthRingColor);
+      if (plinthMesh) plinthVisual.mesh = plinthMesh;
+      if (this.silhouetteMaterial) plinthVisual.mainMaterial = this.silhouetteMaterial;
+
       const collider = obj.createComponent("Physics.ColliderComponent") as ColliderComponent;
       const box = Shape.createBoxShape();
       const side = Math.max(extent, this.minPinchColliderCm);
@@ -168,8 +185,8 @@ export class ChiselSilhouettes extends BaseScriptComponent {
     const cam = WorldCameraFinderProvider.getInstance().getTransform().getWorldPosition();
     const yawDeg = (Math.atan2(cam.x - surface.x, cam.z - surface.z) * 180) / Math.PI;
     const t = entry.obj.getTransform();
-    // Grid centre sits half a grid above the surface point.
-    t.setWorldPosition(surface.add(new vec3(0, extent / 2, 0)));
+    // Grid centre sits on the plinth: plinth height plus half a grid above the surface point.
+    t.setWorldPosition(surface.add(new vec3(0, PLINTH_HEIGHT_CM + extent / 2, 0)));
     t.setWorldRotation(yawQuat(yawDeg + def.frontYawDeg));
     entry.placed = true;
     entry.obj.enabled = true;

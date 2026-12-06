@@ -539,8 +539,9 @@
   Enabled: true
   ScriptAsset: !<reference> dca7024a-0b34-4c92-8f0e-dc08343d66ad
   ScriptInputsDefault:
-    arrowColor: true
     plinthRingColor: true
+    trophyGoldColor: true
+    goldRingColor: true
     hoverLiftCm: true
     labelText: true
     labelTextSize: true
@@ -557,9 +558,11 @@
       solvedMaterial: !<reference.Material> ba3e1fca-0838-4b40-b31c-c6d8495a1bb0
       silhouetteColor: !<Vec4> {x: 0.839000, y: 0.863000, z: 0.918000, w: 1.000000}
       silhouetteRingColor: !<Vec4> {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
-      arrowColor: !<Vec4> {x: 1.000000, y: 0.800000, z: 0.450000, w: 1.000000}
+      arrowColor: !<Vec4> {x: 1.000000, y: 0.827000, z: 0.420000, w: 1.000000}
       plinthColor: !<Vec4> {x: 1.000000, y: 0.937000, z: 0.824000, w: 1.000000}
       plinthRingColor: !<Vec4> {x: 1.000000, y: 0.827000, z: 0.420000, w: 1.000000}
+      trophyGoldColor: !<Vec4> {x: 1.000000, y: 0.827000, z: 0.420000, w: 1.000000}
+      goldRingColor: !<Vec4> {x: 1.000000, y: 0.953000, z: 0.769000, w: 1.000000}
       hoverLiftCm: 1.500000
       labelText: Tutorial
       labelTextSize: !<float> 60.000000
@@ -567,7 +570,7 @@
       statueCubeMaxCm: !<float> 5.000000
       statueFootprintCm: !<float> 12.000000
       minPinchColliderCm: !<float> 14.000000
-      arrowCubeCm: !<float> 1.000000
+      arrowCubeCm: 1.500000
       labelRefDistanceCm: !<float> 70.000000
       labelMaxScale: !<float> 10.000000
   ScriptTypes:

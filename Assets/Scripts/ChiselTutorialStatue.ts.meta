@@ -31,6 +31,7 @@
   ScriptInputsHidden:
     arrowColor: false
     arrowCubeCm: false
+    goldRingColor: false
     hoverLiftCm: false
     labelMaxScale: false
     labelRefDistanceCm: false
@@ -46,6 +47,7 @@
     solvedMaterial: false
     statueCubeMaxCm: false
     statueFootprintCm: false
+    trophyGoldColor: false
   ScriptTypesHidden:
     {}
   ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
@@ -62,6 +64,8 @@
       arrowColor: !<Vec4> {x: 1.000000, y: 0.800000, z: 0.450000, w: 1.000000}
       plinthColor: !<Vec4> {x: 1.000000, y: 0.937000, z: 0.824000, w: 0.900000}
       plinthRingColor: !<Vec4> {x: 1.000000, y: 0.827000, z: 0.420000, w: 1.000000}
+      trophyGoldColor: !<Vec4> {x: 1.000000, y: 0.827000, z: 0.420000, w: 1.000000}
+      goldRingColor: !<Vec4> {x: 1.000000, y: 0.953000, z: 0.769000, w: 1.000000}
       hoverLiftCm: 1.500000
       labelText: Tutorial
       labelTextSize: !<float> 60.000000
@@ -80,9 +84,11 @@
     - // @input Asset.Material solvedMaterial
     - '// @input vec4 silhouetteColor = {0.839,0.863,0.918,1} {"widget":"color"}'
     - '// @input vec4 silhouetteRingColor = {1,1,1,1} {"hint":"Bevel ring colour of the grey trophy cubes", "widget":"color"}'
-    - '// @input vec4 arrowColor = {1,0.8,0.45,1} {"widget":"color"}'
+    - '// @input vec4 arrowColor = {1,0.827,0.42,1} {"widget":"color"}'
     - '// @input vec4 plinthColor = {1,0.937,0.824,1} {"hint":"Plinth slab colour (marble)", "widget":"color"}'
     - '// @input vec4 plinthRingColor = {1,0.827,0.42,1} {"hint":"Plinth top-edge ring colour (gold under the trophy)", "widget":"color"}'
+    - '// @input vec4 trophyGoldColor = {1,0.827,0.42,1} {"hint":"Cube colour of the earned (gold) trophy", "widget":"color"}'
+    - '// @input vec4 goldRingColor = {1,0.953,0.769,1} {"hint":"Bevel ring colour of the gold trophy and arrow cubes", "widget":"color"}'
     - '// @input float hoverLiftCm = 1.5 {"hint":"How far the hovered trophy lifts off its plinth (cm)"}'
     - '// @input string labelText = "Tutorial"'
     - '// @input float labelTextSize = 60 {"hint":"Label text size (font units, not cm)"}'
@@ -90,6 +96,6 @@
     - // @input float statueCubeMaxCm = 5
     - // @input float statueFootprintCm = 12
     - // @input float minPinchColliderCm = 14
-    - '// @input float arrowCubeCm = 1 {"hint":"Arrow cube size (cm)"}'
+    - '// @input float arrowCubeCm = 1.5 {"hint":"Arrow cube size (cm)"}'
     - '// @input float labelRefDistanceCm = 70 {"hint":"Distance (cm) at which the label and arrow are their authored size; farther away they grow to look the same size"}'
     - '// @input float labelMaxScale = 10 {"hint":"Largest label/arrow scale (caps the growth far away)"}'

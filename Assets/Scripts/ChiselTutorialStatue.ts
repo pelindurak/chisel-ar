@@ -16,20 +16,31 @@ import { PuzzleClues, StatuePose, TILE_FLAT, chiselLog, statueCubeCmFor, yawQuat
 import { TUTORIAL_PUZZLE_TROPHY } from "./ChiselTutorial";
 import { addGlassPanel, addText, createChild, getCameraWorldPos, PanelTints, yawTowardCamera, Z_LIFT } from "./UIKitHelpers";
 
-// Down-pointing arrow in the XY plane (rows top to bottom), one cube thick.
-const ARROW_ROWS = ["...#...", "...#...", "...#...", "#######", ".#####.", "..###..", "...#..."];
+// Down-pointing arrow in the XY plane (rows top to bottom), one cube thick (v2 Start board).
+const ARROW_ROWS = ["..#..", "..#..", "..#..", "#####", ".###.", "..#.."];
+const ARROW_W = ARROW_ROWS[0].length;
+const ARROW_N = Math.max(ARROW_ROWS.length, ARROW_W); // grid size of the arrow's PuzzleDef
+const ARROW_Z = Math.floor(ARROW_N / 2); // the arrow's layer in that grid
 const LABEL_HALF_H = 2.5; // label panel half-height (cm, at scale 1)
+const ARROW_BOB_CM = 1.0; // bob amplitude: 2 cm top to bottom
+const ARROW_BOB_SEC = 1.2; // bob loop
 
 function arrowDef(): PuzzleDef {
-  const n = ARROW_ROWS.length;
+  const n = ARROW_N;
   const v: string[] = [];
   for (let i = 0; i < n * n * n; i++) v.push(".");
-  for (let r = 0; r < n; r++) {
-    for (let x = 0; x < n; x++) {
-      if (ARROW_ROWS[r].charAt(x) === "#") v[x + (n - 1 - r) * n + 3 * n * n] = "a";
+  for (let r = 0; r < ARROW_ROWS.length; r++) {
+    for (let x = 0; x < ARROW_W; x++) {
+      if (ARROW_ROWS[r].charAt(x) === "#") v[x + (ARROW_ROWS.length - 1 - r) * n + ARROW_Z * n * n] = "a";
     }
   }
   return { id: "_tutorial_arrow", name: "Arrow", size: n, voxels: v.join(""), shown: "", palette: { a: [1, 1, 1] }, frontYawDeg: 0 };
+}
+
+/** Local offset that puts the arrow's own centre (not its grid's centre) on its object's origin. */
+function arrowCentreOffset(cubeCm: number): vec3 {
+  const centre = (i: number): number => (i + 0.5 - ARROW_N / 2) * cubeCm;
+  return new vec3(-centre((ARROW_W - 1) / 2), -centre((ARROW_ROWS.length - 1) / 2), -centre(ARROW_Z));
 }
 
 @component
@@ -45,7 +56,7 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
   silhouetteRingColor: vec4 = new vec4(1, 1, 1, 1);
   @input
   @widget(new ColorWidget())
-  arrowColor: vec4 = new vec4(1.0, 0.8, 0.45, 1.0);
+  arrowColor: vec4 = new vec4(1.0, 0.827, 0.42, 1.0);
   @input
   @widget(new ColorWidget())
   @hint("Plinth slab colour (marble)")
@@ -77,7 +88,7 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
   @input minPinchColliderCm: number = 14;
   @input
   @hint("Arrow cube size (cm)")
-  arrowCubeCm: number = 1.0;
+  arrowCubeCm: number = 1.5;
   @input
   @hint("Distance (cm) at which the label and arrow are their authored size; farther away they grow to look the same size")
   labelRefDistanceCm: number = 70;
@@ -137,8 +148,11 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
     // Arrow: a small voxel arrow pointing down at the trophy.
     this.arrowObj = global.scene.createSceneObject("TutorialArrow");
     this.arrowObj.setParent(root);
-    const arrowVisual = this.arrowObj.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
-    const arrowMesh = buildStatueMesh(getClues(arrowDef()), this.arrowCubeCm, this.arrowColor, TILE_FLAT);
+    const arrowMeshObj = global.scene.createSceneObject("TutorialArrowMesh");
+    arrowMeshObj.setParent(this.arrowObj);
+    arrowMeshObj.getTransform().setLocalPosition(arrowCentreOffset(this.arrowCubeCm));
+    const arrowVisual = arrowMeshObj.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
+    const arrowMesh = buildStatueMesh(getClues(arrowDef()), this.arrowCubeCm, this.arrowColor, TILE_FLAT, this.goldRingColor);
     if (arrowMesh) arrowVisual.mesh = arrowMesh;
     if (this.solvedMaterial) arrowVisual.mainMaterial = this.solvedMaterial;
 
@@ -205,7 +219,7 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
       s = Math.min(Math.max(1, cam.distance(anchor) / this.labelRefDistanceCm), Math.max(1, this.labelMaxScale));
     }
     const scale = new vec3(s, s, s);
-    const bob = 1.2 * s * Math.sin(this.time * 3);
+    const bob = ARROW_BOB_CM * s * Math.sin((this.time * 2 * Math.PI) / ARROW_BOB_SEC);
     const arrowPos = new vec3(base.x, top + (2.5 + arrowH / 2) * s + bob, base.z);
     const at = this.arrowObj.getTransform();
     at.setWorldPosition(arrowPos);

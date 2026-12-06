@@ -91,7 +91,7 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
   arrowCubeCm: number = 1.5;
   @input
   @hint("Distance (cm) at which the label and arrow are their authored size; farther away they grow to look the same size")
-  labelRefDistanceCm: number = 70;
+  labelRefDistanceCm: number = 140;
   @input
   @hint("Largest label/arrow scale (caps the growth far away)")
   labelMaxScale: number = 10;

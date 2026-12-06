@@ -135,8 +135,8 @@ export class ChiselMain extends BaseScriptComponent {
   flickTipAfterSec: number = 6;
 
   @input
-  @hint("Tip shown on a solved puzzle that is still waiting to be put away")
-  messageFlickTip: string = "Pinch and flick to put it away";
+  @hint("Tip shown on a solved puzzle that is still waiting to be put away (\\n starts the second line)")
+  messageFlickTip: string = "Pinch empty space and flick\nto put it away";
 
   @input
   @hint("Gap between the bottom of the 'Solved!' title and the top of the flick tip (cm)")
@@ -384,6 +384,7 @@ export class ChiselMain extends BaseScriptComponent {
     if (this.solvedWaiting < 0 || this.tipShown || this.solvedSince < 0) return;
     if (getTime() - this.solvedSince < this.flickTipAfterSec) return;
     this.tipShown = true;
+    this.toast.showTip(this.messageFlickTip); // first, so getHeightCm() is the tip's (two lines) height
     if (this.solvedTitle && this.solvedTitle.isShowing()) {
       // Under the "Solved!" title: its centre, down by half its height, the gap and half the pill.
       const title = this.solvedTitle.getTransform().getWorldPosition();
@@ -391,7 +392,6 @@ export class ChiselMain extends BaseScriptComponent {
       this.tipPos = title.sub(new vec3(0, down, 0));
       this.toast.placeAt(this.tipPos);
     }
-    this.toast.showTip(this.messageFlickTip);
     chiselLog("flick_tip_shown", { puzzle: this.solvedWaiting });
   }
 

@@ -34,6 +34,7 @@
     fadeSeconds: false
     followOffsetCm: false
     heightCm: false
+    lineHeightCm: false
     textSize: false
     towardCameraCm: false
   ScriptTypesHidden:
@@ -52,6 +53,7 @@
       followOffsetCm: !<float> 5.000000
       towardCameraCm: !<float> 2.000000
       textSize: !<float> 44.000000
+      lineHeightCm: !<float> 2.000000
   ScriptTypes:
     -
       {}
@@ -63,3 +65,4 @@
     - '// @input float followOffsetCm = 5 {"hint":"Gap above the block top, added to the block half extent (cm)"}'
     - '// @input float towardCameraCm = 2 {"hint":"Horizontal offset toward the camera from the block centre (cm)"}'
     - '// @input float textSize = 80 {"hint":"Message text size (font units, not cm)"}'
+    - '// @input float lineHeightCm = 2 {"hint":"Extra pill height for each line after the first (a tip with a line break) (cm)"}'

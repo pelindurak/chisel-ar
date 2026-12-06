@@ -63,6 +63,11 @@ export class ChiselToastUI extends BaseScriptComponent {
   @hint("Message text size (font units, not cm)")
   textSize: number = 80
 
+  @input
+  @hint("Extra pill height for each line after the first (a tip with a line break) (cm)")
+  lineHeightCm: number = 2.0
+
+  private curHeightCm: number = 5.4
   private content: SceneObject | null = null
   private backing: GlassPanel | null = null
   private label: Text | null = null
@@ -84,17 +89,22 @@ export class ChiselToastUI extends BaseScriptComponent {
 
   // ---------------------------------------------------------------- public API (ui_api contract)
 
-  /** A tip in the info (periwinkle) pill, no badge, that stays until hideCheckResult() or the next message. */
+  /**
+   * A tip in the info (periwinkle) pill, no badge, that stays until hideCheckResult() or the next message.
+   * "\n" in the text starts a new line: the pill grows taller and the lines are centred.
+   */
   public showTip(text: string): void {
     if (!this.content || !this.backing || !this.label) {
       return
     }
     this.currentText = text
     this.label.text = text
+    this.label.horizontalAlignment = HorizontalAlignment.Center
     this.backing.setTint(PanelTints.info)
     this.persist = true
     if (this.badgeObj) this.badgeObj.enabled = false
-    this.layout(text.length, false)
+    const lines = text.split("\n")
+    this.layout(Math.max(...lines.map((l) => l.length)), false, lines.length)
     this.baseAlpha = 1
     this.applyAlpha(1)
     this.elapsed = 0
@@ -110,6 +120,7 @@ export class ChiselToastUI extends BaseScriptComponent {
     if (this.badgeObj) this.badgeObj.enabled = true
     this.currentText = text
     this.label.text = text
+    this.label.horizontalAlignment = HorizontalAlignment.Left
     this.backing.setTint(ok ? PanelTints.success : PanelTints.wrong)
     // Badge: the wrong-cube count ("2 cubes are wrong" -> 2), or a tick for a right result.
     const m = /^(\d+)\s/.exec(text)
@@ -153,9 +164,9 @@ export class ChiselToastUI extends BaseScriptComponent {
     t.setWorldRotation(yawTowardCamera(pos, getCameraWorldPos()))
   }
 
-  /** Pill height (cm), for placing it against other things. */
+  /** Height (cm) of the pill as last shown (taller for a two-line tip), for placing it against other things. */
   public getHeightCm(): number {
-    return this.heightCm
+    return this.curHeightCm
   }
 
   public isShowing(): boolean {
@@ -183,17 +194,22 @@ export class ChiselToastUI extends BaseScriptComponent {
     content.enabled = false
   }
 
-  /** Pill width follows the text: [pad | badge | gap | text | pad] (or [pad | text | pad] without the badge), centred. */
-  private layout(chars: number, withBadge: boolean = true): void {
+  /**
+   * Pill width follows the longest line: [pad | badge | gap | text | pad] (or [pad | text | pad] without the badge), centred.
+   * Each line after the first adds lineHeightCm to the height.
+   */
+  private layout(chars: number, withBadge: boolean = true, lines: number = 1): void {
     if (!this.backing || !this.badgeObj || !this.labelObj || !this.label) return
     const textW = Math.max(4, chars * this.charWidthCm)
     const lead = withBadge ? PAD_L + BADGE_CM + GAP : PAD_R
     const w = lead + textW + PAD_R
-    this.backing.setSize(new vec2(w, this.heightCm), -1)
+    const h = this.heightCm + Math.max(0, lines - 1) * this.lineHeightCm
+    this.curHeightCm = h
+    this.backing.setSize(new vec2(w, h), -1)
     const left = -w / 2
     this.badgeObj.getTransform().setLocalPosition(new vec3(left + PAD_L + BADGE_CM / 2, 0, Z_LIFT))
     this.labelObj.getTransform().setLocalPosition(new vec3(left + lead + textW / 2, 0, Z_LIFT))
-    setTextRect(this.label, this.labelObj, textW, this.heightCm - 1.0)
+    setTextRect(this.label, this.labelObj, textW, h - 1.0)
   }
 
   private onUpdate(): void {

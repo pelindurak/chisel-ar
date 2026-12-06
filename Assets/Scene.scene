@@ -16,7 +16,7 @@
     - !<own> c0e37a09-a4e9-4275-924d-a64c4d5cdbcb
     - !<own> 6146e78d-7bfb-4315-8250-4c822997ec93
     - !<own> 3f9ef679-698c-44c5-b7a9-95ca47fe68bf
-    - !<own> a7277392-bbfd-4879-8324-5bc13584fcc3
+    - !<own> f7c132a6-02a6-4d3c-827a-5b2e422a4d52
   layers: !<Layers/267ee9a7-aff2-4f9d-9a49-f71214747d03>
     userLayers:
       - id: 1
@@ -479,6 +479,22 @@
   ScriptTypes:
     "":
       {}
+- !<ScriptComponent/4462801b-34cd-4405-b40a-45d7b2f6a668>
+  PrefabRemaps:
+    []
+  Name: MessagingBridge
+  Enabled: true
+  ScriptAsset: !<reference> 9aa407db-2872-4afc-a162-cf7faf2a0f29
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      {}
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/4db09888-58dc-4025-8b41-7307fd0ee830>
   PrefabRemaps:
     []
@@ -522,22 +538,6 @@
   ScriptInputs:
     "":
       drawDebug: false
-  ScriptTypes:
-    "":
-      {}
-- !<ScriptComponent/5edb1be2-64fb-4a83-821e-e8c9063a7878>
-  PrefabRemaps:
-    []
-  Name: MessagingBridge
-  Enabled: true
-  ScriptAsset: !<reference> 9aa407db-2872-4afc-a162-cf7faf2a0f29
-  ScriptInputsDefault:
-    {}
-  ScriptTypesDefault:
-    {}
-  ScriptInputs:
-    "":
-      {}
   ScriptTypes:
     "":
       {}
@@ -866,6 +866,11 @@
     tutorialStepDelaySec: true
     landFlashSec: true
     noSurfaceAfterSec: true
+    flickMaxSec: true
+    flickMinCm: true
+    flickMinSpeed: true
+    flickTipAfterSec: true
+    flickTipGapCm: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -895,6 +900,14 @@
       landFlashSec: 0.350000
       noSurfaceAfterSec: !<float> 30.000000
       messageNoSurface: No surface found. Look at a table
+      flickMaxSec: 0.600000
+      flickMinCm: !<float> 8.000000
+      flickMinSpeed: !<float> 60.000000
+      flickTipAfterSec: !<float> 6.000000
+      messageFlickTip: |-
+        Pinch empty space and flick
+        to put it away
+      flickTipGapCm: 1.500000
   ScriptTypes:
     "":
       {}
@@ -948,21 +961,6 @@
   ScriptTypes:
     "":
       {}
-- !<SceneObject/a7277392-bbfd-4879-8324-5bc13584fcc3>
-  PrefabRemaps:
-    []
-  Name: LEAF Plugin Bridge
-  Enabled: true
-  Layers: 1
-  LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
-    HasSegmentScaleCompensation: false
-  Children:
-    []
-  Components:
-    - !<own> 5edb1be2-64fb-4a83-821e-e8c9063a7878
 - !<ScriptComponent/a734655d-b0eb-447f-a9fd-64cf844e8053>
   PrefabRemaps:
     []
@@ -1024,6 +1022,7 @@
   ScriptInputsDefault:
     followOffsetCm: true
     towardCameraCm: true
+    lineHeightCm: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -1035,6 +1034,7 @@
       followOffsetCm: !<float> 5.000000
       towardCameraCm: !<float> 2.000000
       textSize: !<float> 80.000000
+      lineHeightCm: !<float> 2.000000
   ScriptTypes:
     "":
       {}
@@ -1269,3 +1269,18 @@
     []
   Components:
     - !<own> 780f5f97-20db-4007-9473-2430072017d4
+- !<SceneObject/f7c132a6-02a6-4d3c-827a-5b2e422a4d52>
+  PrefabRemaps:
+    []
+  Name: LEAF Plugin Bridge
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 4462801b-34cd-4405-b40a-45d7b2f6a668

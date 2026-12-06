@@ -387,7 +387,7 @@ Scenarios live in `Assets/Tests/` and are registered in `LeafIndex.ts`. Each `cN
 | `c5_small_and_large_solve` | Apple (4³) and cat (5³) are solved; cubes are at least 4 cm and numbers show. |
 | `c6_statues_on_furniture_grey` | ≥3 statues placed from the start view within 30 s, on real surfaces, spaced, grey. Passes, but timing is tight (see Current state). |
 | `f1_flick_closes_puzzle` | Not a brief criterion. A slow pinch-and-move and a plain pinch in empty space don't close the puzzle; a flick does; reopening keeps progress. Uses `ChiselLeafInteractor.pinchMoveEmpty`. |
-| `i1_inspect_solved_statue` | Not a brief criterion. Solve the house, flick it home, pick it again: figure out, no toolbar, numbers off, grab turns 60° and moves 10 cm, cubes and Check unchanged; a flick puts it back still solved; an unsolved puzzle then opens with the toolbar. |
+| `i1_inspect_solved_statue` | Not a brief criterion. Solve the house, flick it home, pick it again: figure out, no toolbar, numbers off; then turned by natural hand movement (`grabPath`, as in d1): look at the side (56°), re-grip, tip the top toward the player and pull it about 8 cm closer (33°), turn it back to face the player (49°), each within 5° of the plan; cubes and Check unchanged; a flick puts it back still solved; an unsolved puzzle then opens with the toolbar. |
 | `t1_tutorial_all_steps` | The whole tutorial with real pinches; at step 12 a slow drag doesn't count and a flick sends the trophy home; the gold trophy is earned. |
 | `t2_tutorial_skip_exit_reset` | Skip step, Exit tutorial, restart, picking a statue abandons the tutorial. |
 | `s1_solved_title` | "Solved!" shows in the toolbar's spot, bounces, and hides on `merged`. |

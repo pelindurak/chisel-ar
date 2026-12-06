@@ -443,7 +443,7 @@ Solves wait for a flick now: `waitSolved(main, i, ix)` flicks (`flickAway`) once
 ## Open questions
 
 - Flick thresholds (0.6 s, 8 cm, 60 cm/s) are tuned in Preview only; check the feel on a Specs device.
-- The flick tip sits under the bouncing "Solved!" title (user's request): title centre − (title half height + `flickTipGapCm` 1.5 + half the pill), via `ChiselToast.placeAt`; the Check toast keeps its old place. Like "Solved!", it is below the default view: tilt pitch −22 to see both. The user hasn't said whether that is fine (the field-of-view rule says text read in one go should fit without turning).
+- The flick tip sits under the bouncing "Solved!" title (user's request): title centre − (title half height + `flickTipGapCm` 1.5 + half the pill), via `ChiselToast.placeAt`; the Check toast keeps its old place. Like "Solved!", it is below the default view: tilt pitch −22 to see both. The user confirmed (2026-12-07) that below the view is fine for these two.
 - Statues can't be picked during the 0.6 s fly home (puzzles are `busy`). Not raised by the user.
 - `devpost/design-brief.md` also doesn't mention the flick, the waiting solve or tutorial step 12.
 - User review of the v2 design: done for panels, toolbar and tutorial buttons; statues tweaked (arrow, label); motion reviewed once (second look pending); sound files not made yet.
@@ -456,7 +456,7 @@ Solves wait for a flick now: `waitSolved(main, i, ix)` flicks (`flickAway`) once
 
 ## Next steps
 
-1. **Flick review:** the user asked for the tip to say "pinch empty space", on two lines (done, `6af5be1`). Apply any other flick tweaks they send. Still unanswered: is the tip being below the default view fine?
+1. **Flick review:** the user asked for the tip to say "pinch empty space", on two lines (done, `6af5be1`). Apply any other flick tweaks they send. The tip and "Solved!" sitting below the default view is fine (user confirmed).
 2. **Step 4:** built (see "Statues (step 4)"); apply any review tweaks the user sends.
 3. **Step 5:** pop, wrong flash, M6 solve and the music duck are built and tweaked once (`70c0e55`). Ask the user for their second look and apply any tweaks. Then the sound files with the user: Lens Studio's AudioComponent has no pitch control, so new WAVs are needed. Edit `tempAssetGen/gen_sfx_chisel.js` and give the user the exact node command to run (they run it themselves; don't run node). Wanted: ChiselPop pitch variants ±3 semitones (play one at random), soft wooden knocks for CheckWrong, RestoreWhoosh under 250 ms, PuzzleSummon about 700 ms. Then M1, M2, M4, M7 only if the user asks.
 4. **Step 6:** compare each screen with the Start, Solve and Tutorial mockups.

@@ -21,6 +21,7 @@ import {
   cubeIndex,
   lineAxisForFace,
   CUBE_CHISELLED,
+  CUBE_MARKED,
   CUBE_VOID,
   StatuePose,
 } from "./ChiselSceneContracts";
@@ -305,12 +306,14 @@ export class ChiselMain extends BaseScriptComponent {
       return false;
     }
     const idx = cubeIndex(x, y, z, n);
+    const before = (st.activeCubes() as Uint8Array)[idx];
     const r = st.act(idx, lineAxisForFace(face));
     if (!r.changed || r.event === null) {
       return false;
     }
     this.blockController.setWrongSet(st.wrongSet.size > 0 ? st.wrongSet : null);
     this.blockController.refresh();
+    if (r.event === "cube_chiselled") this.blockController.popCube(x, y, z, before === CUBE_MARKED);
     if (r.event === "cube_chiselled") this.audio.playChiselPop();
     else if (r.event === "cube_restored") this.audio.playRestoreWhoosh();
     else this.audio.playMarkTick();

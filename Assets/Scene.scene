@@ -301,6 +301,7 @@
     hoverRing: true
     highlightPulseSec: true
     highlightPulseMin: true
+    popTimeScale: true
     debugColliders: true
   ScriptTypesDefault:
     {}
@@ -324,6 +325,7 @@
       highlightColor: !<Vec4> {x: 1.000000, y: 0.827000, z: 0.420000, w: 1.000000}
       highlightPulseSec: 1.200000
       highlightPulseMin: 0.400000
+      popTimeScale: !<float> 1.000000
       debugColliders: false
   ScriptTypes:
     "":

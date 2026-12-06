@@ -30,6 +30,7 @@ import { PuzzleDef } from "./ChiselPuzzleData";
 import { getClues } from "./ChiselClues";
 import { buildBlockMesh, buildGhostMesh } from "./ChiselBlockMesh";
 import { pickVoxel, worldRayToGrid } from "./ChiselVoxelPick";
+import { ChiselCubeFx } from "./ChiselCubeFx";
 
 @component
 export class ChiselBlockController extends BaseScriptComponent {
@@ -52,6 +53,7 @@ export class ChiselBlockController extends BaseScriptComponent {
   @input @widget(new ColorWidget()) @hint("C6 ring on the cubes a tutorial step points at") highlightColor: vec4 = new vec4(1.0, 0.827, 0.42, 1); // #FFD36B
   @input @hint("C6 ring pulse period, seconds") highlightPulseSec: number = 1.2;
   @input @hint("C6 ring brightness at the bottom of the pulse (0-1)") highlightPulseMin: number = 0.4;
+  @input @hint("Speed of the cube pop effect (1 = normal; lower to watch it slowly)") popTimeScale: number = 1;
   @input debugColliders: boolean = false;
 
   // ------------------------------------------------------------ events
@@ -69,6 +71,7 @@ export class ChiselBlockController extends BaseScriptComponent {
   private ghostVisual: RenderMeshVisual;
   private body: ColliderComponent;
   private interactable: Interactable;
+  private fx: ChiselCubeFx | null = null;
 
   // ------------------------------------------------------------ state
   private def: PuzzleDef | null = null;
@@ -136,6 +139,8 @@ export class ChiselBlockController extends BaseScriptComponent {
 
     this.interactable = root.createComponent(Interactable.getTypeName()) as Interactable;
 
+    if (this.atlasMaterial) this.fx = new ChiselCubeFx(this.atlasMaterial);
+
     // Start hidden until load().
     this.applyVisibility();
 
@@ -156,6 +161,7 @@ export class ChiselBlockController extends BaseScriptComponent {
 
   private onUpdate(): void {
     this.updatePulse();
+    if (this.fx) this.fx.update(getDeltaTime() * Math.max(0, this.popTimeScale));
     if (this.summoning) {
       this.summonT += getDeltaTime();
       const t = this.summonDur > 0 ? Math.min(1, this.summonT / this.summonDur) : 1;
@@ -431,9 +437,27 @@ export class ChiselBlockController extends BaseScriptComponent {
     return this.summoning;
   }
 
+  /**
+   * C7: play the pop where cube (x, y, z) was. `wasMarked` picks its colour. Call after the cube
+   * has left the block mesh (it is drawn by the effect from here on).
+   */
+  popCube(x: number, y: number, z: number, wasMarked: boolean): void {
+    if (!this.fx || !this.visible || this.size <= 0) return;
+    const tr = this.getTransform();
+    const face = wasMarked ? this.markedColor : this.unsolvedColor;
+    const ring = wasMarked ? this.markedRingIn : this.unsolvedRing;
+    this.fx.pop(this.getCubeWorldPos(x, y, z), tr.getWorldRotation(), tr.getWorldScale().x, this.cubeCm, face, ring);
+  }
+
+  /** True while a pop is still playing (tests). */
+  isPopPlaying(): boolean {
+    return !!this.fx && this.fx.isPlaying();
+  }
+
   setVisible(v: boolean): void {
     this.visible = v;
     if (!v) this.hoverIndex = -1;
+    if (!v && this.fx) this.fx.clear();
     this.applyVisibility();
   }
 

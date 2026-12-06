@@ -329,6 +329,25 @@ export function buildBlockMesh(def: PuzzleDef, cubes: Uint8Array, clues: PuzzleC
   return { block: batch.build("block"), highlightRings: rings.build("highlight_rings") };
 }
 
+/**
+ * One cube centred on the origin, all 6 faces, blank tiles, the block's face shades (pop effect,
+ * chips, dust). bevelled: the block's cube look (sideCm is the grid pitch, gap and bevel inset);
+ * flat: a plain box sideCm wide.
+ */
+export function buildSingleCubeMesh(sideCm: number, face: vec4, ringIn: vec4, ringOut: vec4, bevelled: boolean): RenderMesh | null {
+  const h = bevelled ? (sideCm * (1 - CUBE_GAP_FRAC)) / 2 : sideCm / 2;
+  const b = h * 2 * CUBE_BEVEL_FRAC;
+  const batch = new FaceBatch();
+  const c: V3 = [0, 0, 0];
+  for (let fi = 0; fi < 6; fi++) {
+    const f = FACES[fi];
+    const fc = shaded(face, f.shade);
+    if (bevelled) batch.bevelFace(c, h, b, f, TILE_BLANK, fc, ringIn, ringOut, false);
+    else batch.flatFace(c, h, f, TILE_BLANK, fc);
+  }
+  return batch.build("single_cube");
+}
+
 /** Statue plinth (v2): marble slab this tall (cm)... */
 export const PLINTH_HEIGHT_CM = 1.2;
 /** ...and this much wider than the statue's grid (cm, in total). */

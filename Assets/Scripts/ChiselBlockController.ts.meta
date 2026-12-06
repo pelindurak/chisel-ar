@@ -44,6 +44,7 @@
     markedRingIn: false
     markedRingOut: false
     minCubeCm: false
+    popTimeScale: false
     unsolvedColor: false
     unsolvedRing: false
     wrongColor: false
@@ -75,6 +76,7 @@
       highlightColor: !<Vec4> {x: 1.000000, y: 0.800000, z: 0.450000, w: 1.000000}
       highlightPulseSec: 1.200000
       highlightPulseMin: 0.400000
+      popTimeScale: !<float> 1.000000
       debugColliders: false
   ScriptTypes:
     -
@@ -98,4 +100,5 @@
     - '// @input vec4 highlightColor = {1,0.827,0.42,1} {"hint":"C6 ring on the cubes a tutorial step points at", "widget":"color"}'
     - '// @input float highlightPulseSec = 1.2 {"hint":"C6 ring pulse period, seconds"}'
     - '// @input float highlightPulseMin = 0.4 {"hint":"C6 ring brightness at the bottom of the pulse (0-1)"}'
+    - '// @input float popTimeScale = 1 {"hint":"Speed of the cube pop effect (1 = normal; lower to watch it slowly)"}'
     - // @input bool debugColliders

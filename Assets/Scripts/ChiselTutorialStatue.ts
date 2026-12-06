@@ -38,7 +38,11 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
   @input solvedMaterial: Material;
   @input
   @widget(new ColorWidget())
-  silhouetteColor: vec4 = new vec4(0.82, 0.84, 0.88, 0.6);
+  silhouetteColor: vec4 = new vec4(0.839, 0.863, 0.918, 0.85);
+  @input
+  @widget(new ColorWidget())
+  @hint("Bevel ring colour of the grey trophy cubes")
+  silhouetteRingColor: vec4 = new vec4(1, 1, 1, 0.85);
   @input
   @widget(new ColorWidget())
   arrowColor: vec4 = new vec4(1.0, 0.8, 0.45, 1.0);
@@ -177,7 +181,7 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
   private applyLook(): void {
     const mesh = this.solved
       ? buildStatueMesh(this.clues, this.cubeCm, null, TILE_FLAT)
-      : buildStatueMesh(this.clues, this.cubeCm, this.silhouetteColor, TILE_FLAT);
+      : buildStatueMesh(this.clues, this.cubeCm, this.silhouetteColor, TILE_FLAT, this.silhouetteRingColor);
     if (mesh) this.visual.mesh = mesh;
     const mat = this.solved ? this.solvedMaterial : this.silhouetteMaterial;
     if (mat) this.visual.mainMaterial = mat;

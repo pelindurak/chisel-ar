@@ -364,11 +364,17 @@ export function buildGhostMesh(
 /**
  * Statue mesh: exposed faces of solution voxels (neighbour outside grid or not in solution).
  * color null -> clues.colors[index] with alpha 1. Same per-face shade as the block.
+ * ring non-null: crisp bevelled cubes with gaps (the block's cube shape), bevel ring in `ring`;
+ * null: flat, gapless faces.
  */
-export function buildStatueMesh(clues: PuzzleClues, cubeCm: number, color: vec4 | null, tile: number): RenderMesh | null {
+export function buildStatueMesh(clues: PuzzleClues, cubeCm: number, color: vec4 | null, tile: number, ring: vec4 | null = null): RenderMesh | null {
   const size = clues.size;
   const sol = clues.solution;
-  const h = cubeCm / 2;
+  const bevelled = !!ring;
+  const h = bevelled ? (cubeCm * (1 - CUBE_GAP_FRAC)) / 2 : cubeCm / 2;
+  const b = h * 2 * CUBE_BEVEL_FRAC;
+  const present = (x: number, y: number, z: number): boolean =>
+    x >= 0 && y >= 0 && z >= 0 && x < size && y < size && z < size && sol[x + y * size + z * size * size] === 1;
   const batch = new FaceBatch();
   for (let z = 0; z < size; z++) {
     for (let y = 0; y < size; y++) {
@@ -388,9 +394,25 @@ export function buildStatueMesh(clues: PuzzleClues, cubeCm: number, color: vec4 
           const nx = x + f.dx;
           const ny = y + f.dy;
           const nz = z + f.dz;
-          const outside = nx < 0 || ny < 0 || nz < 0 || nx >= size || ny >= size || nz >= size;
-          if (!outside && sol[nx + ny * size + nz * size * size] === 1) continue;
-          batch.flatFace(c, h, f, tile, shaded(col, f.shade));
+          if (present(nx, ny, nz)) {
+            // Hidden face. Bevelled look: plug the gap once per pair (from the + side), as in the block.
+            if (bevelled && (fi === 0 || fi === 2 || fi === 4)) {
+              const half = cubeCm / 2;
+              const ext = [
+                present(x - f.r[0], y - f.r[1], z - f.r[2]) ? half : h,
+                present(x + f.r[0], y + f.r[1], z + f.r[2]) ? half : h,
+                present(x - f.up[0], y - f.up[1], z - f.up[2]) ? half : h,
+                present(x + f.up[0], y + f.up[1], z + f.up[2]) ? half : h,
+              ];
+              addPlug(batch, c, f, half, ext);
+            }
+            continue;
+          }
+          if (bevelled) {
+            batch.bevelFace(c, h, b, f, tile, shaded(col, f.shade), ring as vec4, ring as vec4, false);
+          } else {
+            batch.flatFace(c, h, f, tile, shaded(col, f.shade));
+          }
         }
       }
     }

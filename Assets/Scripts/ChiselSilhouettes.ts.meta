@@ -37,6 +37,7 @@
     relaxedSpacingCm: false
     silhouetteColor: false
     silhouetteMaterial: false
+    silhouetteRingColor: false
     solvedMaterial: false
     statueCubeMaxCm: false
     statueFootprintCm: false
@@ -52,6 +53,7 @@
     - silhouetteMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
       solvedMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
       silhouetteColor: !<Vec4> {x: 0.820000, y: 0.840000, z: 0.880000, w: 0.600000}
+      silhouetteRingColor: !<Vec4> {x: 1.000000, y: 1.000000, z: 1.000000, w: 0.850000}
       statueCubeMaxCm: 1.600000
       statueFootprintCm: !<float> 20.000000
       minPinchColliderCm: !<float> 12.000000
@@ -66,7 +68,8 @@
   InputLines:
     - // @input Asset.Material silhouetteMaterial
     - // @input Asset.Material solvedMaterial
-    - '// @input vec4 silhouetteColor = {0.82,0.84,0.88,0.6} {"widget":"color"}'
+    - '// @input vec4 silhouetteColor = {0.839,0.863,0.918,0.85} {"widget":"color"}'
+    - '// @input vec4 silhouetteRingColor = {1,1,1,0.85} {"hint":"Bevel ring colour of the grey statue cubes", "widget":"color"}'
     - // @input float statueCubeMaxCm = 5
     - // @input float statueFootprintCm = 16
     - // @input float minPinchColliderCm = 12

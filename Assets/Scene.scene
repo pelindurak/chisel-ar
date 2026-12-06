@@ -539,7 +539,7 @@
   Enabled: true
   ScriptAsset: !<reference> dca7024a-0b34-4c92-8f0e-dc08343d66ad
   ScriptInputsDefault:
-    silhouetteColor: true
+    silhouetteRingColor: true
     arrowColor: true
     labelText: true
     labelTextSize: true
@@ -554,7 +554,8 @@
     "":
       silhouetteMaterial: !<reference.Material> f3f98ab7-1547-4b16-a39e-08a3aa623512
       solvedMaterial: !<reference.Material> ba3e1fca-0838-4b40-b31c-c6d8495a1bb0
-      silhouetteColor: !<Vec4> {x: 0.820000, y: 0.840000, z: 0.880000, w: 0.600000}
+      silhouetteColor: !<Vec4> {x: 0.839000, y: 0.863000, z: 0.918000, w: 0.850000}
+      silhouetteRingColor: !<Vec4> {x: 1.000000, y: 1.000000, z: 1.000000, w: 0.850000}
       arrowColor: !<Vec4> {x: 1.000000, y: 0.800000, z: 0.450000, w: 1.000000}
       labelText: Tutorial
       labelTextSize: !<float> 60.000000
@@ -755,7 +756,7 @@
   Enabled: true
   ScriptAsset: !<reference> 3fb34918-c45d-42ca-ada0-68dc9a4f418d
   ScriptInputsDefault:
-    silhouetteColor: true
+    silhouetteRingColor: true
     minPinchColliderCm: true
     debugColliders: true
     minSpacingCm: true
@@ -768,7 +769,8 @@
     "":
       silhouetteMaterial: !<reference.Material> f3f98ab7-1547-4b16-a39e-08a3aa623512
       solvedMaterial: !<reference.Material> ba3e1fca-0838-4b40-b31c-c6d8495a1bb0
-      silhouetteColor: !<Vec4> {x: 0.820000, y: 0.840000, z: 0.880000, w: 0.600000}
+      silhouetteColor: !<Vec4> {x: 0.839000, y: 0.863000, z: 0.918000, w: 0.850000}
+      silhouetteRingColor: !<Vec4> {x: 1.000000, y: 1.000000, z: 1.000000, w: 0.850000}
       statueCubeMaxCm: !<float> 5.000000
       statueFootprintCm: !<float> 16.000000
       minPinchColliderCm: !<float> 12.000000

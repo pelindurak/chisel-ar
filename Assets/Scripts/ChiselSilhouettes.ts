@@ -37,7 +37,11 @@ export class ChiselSilhouettes extends BaseScriptComponent {
   @input solvedMaterial: Material;
   @input
   @widget(new ColorWidget())
-  silhouetteColor: vec4 = new vec4(0.82, 0.84, 0.88, 0.6);
+  silhouetteColor: vec4 = new vec4(0.839, 0.863, 0.918, 0.85);
+  @input
+  @widget(new ColorWidget())
+  @hint("Bevel ring colour of the grey statue cubes")
+  silhouetteRingColor: vec4 = new vec4(1, 1, 1, 0.85);
   @input statueCubeMaxCm: number = 5;
   @input statueFootprintCm: number = 16;
   @input minPinchColliderCm: number = 12;
@@ -100,7 +104,7 @@ export class ChiselSilhouettes extends BaseScriptComponent {
       vt.setLocalRotation(quat.quatIdentity());
       vt.setLocalScale(vec3.one());
       const visual = visualObj.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
-      const mesh = buildStatueMesh(clues, cubeCm, this.silhouetteColor, TILE_FLAT);
+      const mesh = buildStatueMesh(clues, cubeCm, this.silhouetteColor, TILE_FLAT, this.silhouetteRingColor);
       if (mesh) {
         visual.mesh = mesh;
       }
@@ -234,7 +238,7 @@ export class ChiselSilhouettes extends BaseScriptComponent {
     entry.solved = solved;
     const mesh = solved
       ? buildStatueMesh(entry.clues, entry.cubeCm, null, TILE_FLAT)
-      : buildStatueMesh(entry.clues, entry.cubeCm, this.silhouetteColor, TILE_FLAT);
+      : buildStatueMesh(entry.clues, entry.cubeCm, this.silhouetteColor, TILE_FLAT, this.silhouetteRingColor);
     if (mesh) {
       entry.visual.mesh = mesh;
     }

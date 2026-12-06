@@ -29,7 +29,7 @@ export interface HandKey {
 export interface HandPathOpts {
   /** World point the object should turn about (the hand moves to keep it there, as a person does). Default: the grip. */
   pivot?: vec3
-  /** Hand tremor, cm (default 0.12) and degrees (default 0.3). 0 for none. */
+  /** Slow hand sway, cm (default 0.03) and degrees (default 0.08). 0 for none. */
   tremorCm?: number
   tremorDeg?: number
   /** Changes the tremor's phases, so repeated grabs don't shake the same way. */
@@ -186,8 +186,8 @@ export class ChiselLeafInteractor extends DefaultLeafInteractor {
       const e0 = this.endPoint
       const grip: vec3 = sik.targetHitPosition ?? this.aim
       const arm = (opts.pivot ?? grip).sub(grip)
-      const tremorCm = opts.tremorCm ?? 0.12
-      const tremorRad = ((opts.tremorDeg ?? 0.3) * Math.PI) / 180
+      const tremorCm = opts.tremorCm ?? 0.03
+      const tremorRad = ((opts.tremorDeg ?? 0.08) * Math.PI) / 180
       const seed = opts.seed ?? 1
       const ph = [0, 1, 2, 3].map((k) => (((seed * 7919 + k * 104729) % 1000) / 1000) * Math.PI * 2)
       // Zero at t = 0, so the tremor never jumps the grip.
@@ -205,9 +205,9 @@ export class ChiselLeafInteractor extends DefaultLeafInteractor {
           u = Math.min(1, (getTime() - k0) / dur)
           const s = u * u * u * (10 - 15 * u + 6 * u * u)
           const t = getTime() - t0
-          const wob = quat.angleAxis(tremorRad * shake(t, 5.3, ph[3]), wobAxis)
+          const wob = quat.angleAxis(tremorRad * shake(t, 1.7, ph[3]), wobAxis)
           turnNow = wob.multiply(quat.slerp(fromTurn, toTurn, s))
-          const jitter = new vec3(shake(t, 4.1, ph[0]), shake(t, 6.3, ph[1]), shake(t, 7.9, ph[2])).uniformScale(tremorCm)
+          const jitter = new vec3(shake(t, 1.3, ph[0]), shake(t, 1.9, ph[1]), shake(t, 2.4, ph[2])).uniformScale(tremorCm)
           const d = vec3.lerp(fromMove, toMove, s).add(arm).sub(turnNow.multiplyVec3(arm)).add(jitter)
           this.startPoint = s0.add(d)
           this.endPoint = e0.add(d)

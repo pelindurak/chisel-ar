@@ -27,6 +27,7 @@ The game was complete on 2026-12-04 and every done-criterion test passed. It has
   - **Picking another statue** still switches at once and keeps progress. If a solved figure is waiting, it is put away at once (no flight) and its statue turns coloured.
   - **Tutorial step 12 "Put it away"** teaches the flick (`8d28bb5`). After Check solves the trophy, the gold trophy waits until a flick (or Skip step / Exit tutorial) sends it home. On other tutorial steps a flick does nothing.
   - Checked in Preview 1: hand flick closes an open house; solved house waits, tip shows after 6 s under "Solved!", flick sends it home; step 12 card shows above the waiting trophy.
+- **Inspecting solved puzzles (`34cc26b`, user's request):** picking a coloured (solved) statue brings its finished figure out (`ChiselMain.inspectPuzzle`): merged and fully coloured (`setVisualStyle(TILE_FLAT, 1)`), no toolbar, no numbers, block in Move mode so pinch and drag moves and turns it. Cubes and Check do nothing. A flick puts it back with the unfinished-puzzle fly home (`closePuzzle`, puff, no flash). `isInspecting()` for tests; test `i1_inspect_solved_statue` passes, as do c4, c5, f1 after the change.
 - **Tests on `35b6779`/`33ffe61`/`6af5be1`:** c1, c2, c3, c4, c5, c6, f1, t1, t2, s1 all pass (c3, c4, c6 re-run on `6af5be1`).
   - c6 was fixed earlier (`dc6cd35`, `874df36`: finder range 700 cm, the test probes for about 3 s because World Query depth is 5 Hz) but is still tight: the third statue often comes 23–28 s into its 30 s wait, so a slow run can fail with "only 2 statues placed".
 - **Visual redesign (v2), where each step stands:**
@@ -386,6 +387,7 @@ Scenarios live in `Assets/Tests/` and are registered in `LeafIndex.ts`. Each `cN
 | `c5_small_and_large_solve` | Apple (4³) and cat (5³) are solved; cubes are at least 4 cm and numbers show. |
 | `c6_statues_on_furniture_grey` | ≥3 statues placed from the start view within 30 s, on real surfaces, spaced, grey. Passes, but timing is tight (see Current state). |
 | `f1_flick_closes_puzzle` | Not a brief criterion. A slow pinch-and-move and a plain pinch in empty space don't close the puzzle; a flick does; reopening keeps progress. Uses `ChiselLeafInteractor.pinchMoveEmpty`. |
+| `i1_inspect_solved_statue` | Not a brief criterion. Solve the house, flick it home, pick it again: figure out, no toolbar, numbers off, grab turns 60° and moves 10 cm, cubes and Check unchanged; a flick puts it back still solved; an unsolved puzzle then opens with the toolbar. |
 | `t1_tutorial_all_steps` | The whole tutorial with real pinches; at step 12 a slow drag doesn't count and a flick sends the trophy home; the gold trophy is earned. |
 | `t2_tutorial_skip_exit_reset` | Skip step, Exit tutorial, restart, picking a statue abandons the tutorial. |
 | `s1_solved_title` | "Solved!" shows in the toolbar's spot, bounces, and hides on `merged`. |

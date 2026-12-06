@@ -316,7 +316,6 @@ export class ChiselMain extends BaseScriptComponent {
     if (!r.changed || r.event === null) {
       return false;
     }
-    this.blockController.setWrongSet(st.wrongSet.size > 0 ? st.wrongSet : null);
     this.blockController.refresh();
     if (r.event === "cube_chiselled") this.blockController.popCube(x, y, z, before === CUBE_MARKED);
     if (r.event === "cube_chiselled") this.audio.playChiselPop();
@@ -348,7 +347,7 @@ export class ChiselMain extends BaseScriptComponent {
     } else {
       const msg = n === 1 ? this.messageWrongSingular : this.messageWrongTemplate.replace("{n}", "" + n);
       this.toast.showCheckResult(msg, false);
-      this.blockController.revealWrong(st.wrongSet);
+      this.blockController.flashWrong(st.wrongSet); // coral for a second, then their own colour
       this.audio.playCheckWrong();
     }
     return { wrong: n, solved: r.solved };
@@ -384,14 +383,13 @@ export class ChiselMain extends BaseScriptComponent {
     const extent = def.size * statue.cubeCm;
     const landBase = statue.pos.sub(new vec3(0, extent / 2 + PLINTH_HEIGHT_CM, 0));
     const landHalf = (extent + PLINTH_EXTRA_CM) / 2;
+    this.showSolvedTitle(hover.pos); // shown from Check until the statue flies home (about 3.4 s)
     this.solveAnimator.play(
       this.blockController,
       targets,
       (phase: string) => {
         if (phase === "color_start") {
           this.audio.playSolveFanfare(); // its peak lands with the colour reaching the top
-        } else if (phase === "color_peak") {
-          this.showSolvedTitle(hover.pos);
         } else if (phase === "merged") {
           this.hideSolvedTitle(); // the statue flies home now
         } else if (phase === "arrived") {

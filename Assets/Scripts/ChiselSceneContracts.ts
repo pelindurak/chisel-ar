@@ -123,8 +123,6 @@ export interface BlockMeshOpts {
   highlightRing?: vec4;
   /** 0 = state colours, 1 = solution palette colours (lerped per vertex). */
   solutionColorT: number;
-  /** Cubes left out of the block mesh because an effect draws them for now (wrong wobble), or null. */
-  hiddenSet?: Set<number> | null;
   /** Solve (M6): 0..1 closes the gaps and flattens the bevels of the bevelled look. */
   mergeT?: number;
   /** Solve (M6): solutionColorT sweeps up the block as a wave, bottom row first. */

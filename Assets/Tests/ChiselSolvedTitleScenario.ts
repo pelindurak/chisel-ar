@@ -32,8 +32,7 @@ export class ChiselSolvedTitleScenario extends Scenario {
     main.applySolution(0) // HOOK: auto-solve the block
     await sleep(100)
     await pressButton(ix, "check")
-    // M6: "Solved!" bounces in when the colour wave reaches the top, about 1.9 s after Check.
-    await waitUntil(() => main.getState().solvedTitleVisible, 3000, () => "Solved! title did not show after Check")
+    await waitUntil(() => main.getState().solvedTitleVisible, 1000, () => "Solved! title did not show after Check")
     await sleep(200)
 
     // Replaces the flat message.

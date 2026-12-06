@@ -272,7 +272,6 @@ export function buildBlockMesh(def: PuzzleDef, cubes: Uint8Array, clues: PuzzleC
         const index = x + y * size + z * size * size;
         const state = cubes[index];
         if (state === CUBE_CHISELLED || state === CUBE_VOID) continue;
-        if (opts.hiddenSet && opts.hiddenSet.has(index)) continue; // drawn by an effect for now
 
         const wrong = !!opts.wrongSet && opts.wrongSet.has(index);
         const hovered = !wrong && index === opts.hoverIndex;
@@ -340,14 +339,7 @@ export function buildBlockMesh(def: PuzzleDef, cubes: Uint8Array, clues: PuzzleC
  * chips, dust). bevelled: the block's cube look (sideCm is the grid pitch, gap and bevel inset);
  * flat: a plain box sideCm wide.
  */
-export function buildSingleCubeMesh(
-  sideCm: number,
-  face: vec4,
-  ringIn: vec4,
-  ringOut: vec4,
-  bevelled: boolean,
-  tiles: number[] | null = null
-): RenderMesh | null {
+export function buildSingleCubeMesh(sideCm: number, face: vec4, ringIn: vec4, ringOut: vec4, bevelled: boolean): RenderMesh | null {
   const h = bevelled ? (sideCm * (1 - CUBE_GAP_FRAC)) / 2 : sideCm / 2;
   const b = h * 2 * CUBE_BEVEL_FRAC;
   const batch = new FaceBatch();
@@ -355,18 +347,10 @@ export function buildSingleCubeMesh(
   for (let fi = 0; fi < 6; fi++) {
     const f = FACES[fi];
     const fc = shaded(face, f.shade);
-    const tile = tiles ? tiles[fi] : TILE_BLANK;
-    if (bevelled) batch.bevelFace(c, h, b, f, tile, fc, ringIn, ringOut, false);
-    else batch.flatFace(c, h, f, tile, fc);
+    if (bevelled) batch.bevelFace(c, h, b, f, TILE_BLANK, fc, ringIn, ringOut, false);
+    else batch.flatFace(c, h, f, TILE_BLANK, fc);
   }
   return batch.build("single_cube");
-}
-
-/** The clue tile on each of cube (x, y, z)'s 6 faces, in face order (+X, -X, +Y, -Y, +Z, -Z). */
-export function cubeFaceTiles(clues: PuzzleClues, x: number, y: number, z: number): number[] {
-  const out: number[] = [];
-  for (let fi = 0; fi < 6; fi++) out.push(faceTile(FACES[fi], x, y, z, clues.size, clues));
-  return out;
 }
 
 /** Statue plinth (v2): marble slab this tall (cm)... */

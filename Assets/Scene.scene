@@ -302,6 +302,7 @@
     highlightPulseSec: true
     highlightPulseMin: true
     popTimeScale: true
+    wrongFlashSec: true
     debugColliders: true
   ScriptTypesDefault:
     {}
@@ -326,6 +327,7 @@
       highlightPulseSec: 1.200000
       highlightPulseMin: 0.400000
       popTimeScale: !<float> 1.000000
+      wrongFlashSec: !<float> 1.000000
       debugColliders: false
   ScriptTypes:
     "":
@@ -459,7 +461,6 @@
     hideAtSec: true
     closeSec: true
     colorSec: true
-    holdSec: true
     flyHomeSec: true
     riseCm: true
     rebuildInterval: true
@@ -471,7 +472,7 @@
       hideAtSec: 0.150000
       closeSec: 0.400000
       colorSec: 0.800000
-      holdSec: 0.500000
+      holdSec: 1.500000
       flyHomeSec: 0.600000
       riseCm: !<float> 6.000000
       rebuildInterval: 0.050000

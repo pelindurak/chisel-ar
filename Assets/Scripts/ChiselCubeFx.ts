@@ -1,17 +1,14 @@
 // ChiselCubeFx.ts — cube effects on the puzzle block (v2 Motion board).
 // Owns: the C7 pop (a stand-in cube flashes sun, squashes to 85%, then breaks into 5 marble chips
-//   and 8 dust specks that fly, fall and fade by 600 ms). A small pool of pop objects at the scene
-//   root, each with its own clone of the atlas material whose tint is animated (darkening = fading
-//   on the additive Specs display).
-//   Also the M5 wrong wobble: coral stand-in cubes that each rock once, ±6°, one after another,
-//   while the block leaves those cubes out of its mesh (callbacks tell the block when).
+//   that fly, fall and fade by 600 ms). A small pool of pop objects at the scene root, each with
+//   its own clone of the atlas material whose tint is animated (darkening = fading on the
+//   additive Specs display). Also the M6 bursts: the sparkle at the colour peak and the landing puff.
 // Must NOT: be a @component, touch puzzle state, or move anything but its own pool objects.
 
 import { buildSingleCubeMesh } from "./ChiselBlockMesh";
 
 const POOL = 4;
 const CHIPS = 5;
-const DUST = 8;
 
 // Timeline (seconds), from the Motion board M3.
 const FLASH_PEAK = 0.06;
@@ -24,12 +21,12 @@ const GRAVITY_CM = 160; // chips fall (cm/s²)
 const SUN_TINT = new vec4(1, 0.86, 0.36, 1); // tint that turns marble into sun #FFC93C
 const WHITE = new vec4(1, 1, 1, 1);
 
-interface Particle {
+interface Chip {
   obj: SceneObject;
+  visual: RenderMeshVisual;
   vel: vec3;
   axis: vec3;
   spin: number; // rad/s
-  dust: boolean;
 }
 
 interface Pop {
@@ -37,20 +34,9 @@ interface Pop {
   cube: SceneObject;
   cubeVisual: RenderMeshVisual;
   material: Material;
-  parts: Particle[];
+  chips: Chip[];
   t: number;
   active: boolean;
-  scale: number;
-}
-
-// Wrong wobble (M5): each wrong cube turns coral in turn and rocks once, ±6°, over 360 ms.
-const WOBBLE_SEC = 0.36;
-const WOBBLE_DEG = 6;
-
-/** A cube's world pose, for effects that follow the block. */
-export interface CubePose {
-  pos: vec3;
-  rot: quat;
   scale: number;
 }
 
@@ -79,23 +65,11 @@ interface Burst {
   active: boolean;
 }
 
-interface Wobble {
-  obj: SceneObject;
-  visual: RenderMeshVisual;
-  index: number;
-  t: number; // seconds since its turn; negative = still waiting
-  active: boolean;
-  started: boolean;
-}
-
 export class ChiselCubeFx {
   private pops: Pop[] = [];
   private next = 0;
   private meshKey = "";
   private chipMeshKey = "";
-  private wobbles: Wobble[] = [];
-  private onTurn: ((index: number) => void) | null = null;
-  private onDone: ((index: number) => void) | null = null;
   private bursts: Burst[] = [];
   private nextBurst = 0;
   private sparkleMeshes: (RenderMesh | null)[] = [];
@@ -208,74 +182,7 @@ export class ChiselCubeFx {
     }
   }
 
-  // ------------------------------------------------------------ wrong wobble
-  /**
-   * Start the wobble on these cubes, in order: cube k turns at delays[k] seconds (onTurn), rocks
-   * once and ends (onDone). meshes[k] is its stand-in (coral, with its numbers).
-   */
-  startWobble(indices: number[], meshes: (RenderMesh | null)[], delays: number[], onTurn: (index: number) => void, onDone: (index: number) => void): void {
-    this.clearWobble();
-    this.onTurn = onTurn;
-    this.onDone = onDone;
-    for (let k = 0; k < indices.length; k++) {
-      if (k >= this.wobbles.length) {
-        const obj = global.scene.createSceneObject("ChiselWobble_" + k);
-        const visual = obj.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
-        visual.mainMaterial = this.material;
-        this.wobbles.push({ obj: obj, visual: visual, index: -1, t: 0, active: false, started: false });
-      }
-      const w = this.wobbles[k];
-      w.index = indices[k];
-      w.visual.mesh = meshes[k];
-      w.t = -delays[k];
-      w.active = true;
-      w.started = false;
-      w.obj.enabled = false;
-    }
-  }
-
-  /** Advance the wobble; poseOf gives each cube's current world pose (the block may move). */
-  updateWobble(dt: number, poseOf: (index: number) => CubePose): void {
-    for (let k = 0; k < this.wobbles.length; k++) {
-      const w = this.wobbles[k];
-      if (!w.active) continue;
-      w.t += dt;
-      if (w.t < 0) continue;
-      if (!w.started) {
-        w.started = true;
-        w.obj.enabled = true;
-        if (this.onTurn) this.onTurn(w.index);
-      }
-      if (w.t >= WOBBLE_SEC) {
-        w.active = false;
-        w.obj.enabled = false;
-        if (this.onDone) this.onDone(w.index);
-        continue;
-      }
-      const pose = poseOf(w.index);
-      const ang = WOBBLE_DEG * (Math.PI / 180) * Math.sin((2 * Math.PI * w.t) / WOBBLE_SEC);
-      const tr = w.obj.getTransform();
-      tr.setWorldPosition(pose.pos);
-      tr.setWorldRotation(pose.rot.multiply(quat.angleAxis(ang, vec3.forward())));
-      tr.setWorldScale(new vec3(pose.scale, pose.scale, pose.scale));
-    }
-  }
-
-  isWobbling(): boolean {
-    for (let k = 0; k < this.wobbles.length; k++) if (this.wobbles[k].active) return true;
-    return false;
-  }
-
-  /** Stop the wobble at once; no more callbacks. */
-  clearWobble(): void {
-    for (let k = 0; k < this.wobbles.length; k++) {
-      this.wobbles[k].active = false;
-      this.wobbles[k].obj.enabled = false;
-    }
-    this.onTurn = null;
-    this.onDone = null;
-  }
-
+  // ------------------------------------------------------------ C7 pop
   private makePop(i: number): Pop {
     const root = global.scene.createSceneObject("ChiselPop_" + i);
     const mat = this.material.clone();
@@ -283,16 +190,16 @@ export class ChiselCubeFx {
     cube.setParent(root);
     const cubeVisual = cube.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
     cubeVisual.mainMaterial = mat;
-    const parts: Particle[] = [];
-    for (let k = 0; k < CHIPS + DUST; k++) {
-      const o = global.scene.createSceneObject(k < CHIPS ? "Chip" : "Dust");
+    const chips: Chip[] = [];
+    for (let k = 0; k < CHIPS; k++) {
+      const o = global.scene.createSceneObject("Chip");
       o.setParent(root);
       const v = o.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
       v.mainMaterial = mat;
-      parts.push({ obj: o, vel: vec3.zero(), axis: vec3.up(), spin: 0, dust: k >= CHIPS });
+      chips.push({ obj: o, visual: v, vel: vec3.zero(), axis: vec3.up(), spin: 0 });
     }
     root.enabled = false;
-    return { root: root, cube: cube, cubeVisual: cubeVisual, material: mat, parts: parts, t: 0, active: false, scale: 1 };
+    return { root: root, cube: cube, cubeVisual: cubeVisual, material: mat, chips: chips, t: 0, active: false, scale: 1 };
   }
 
   /** Meshes depend on the cube size and colour; rebuild them only when those change. */
@@ -307,12 +214,9 @@ export class ChiselCubeFx {
     if (chipKey !== this.chipMeshKey) {
       this.chipMeshKey = chipKey;
       const chip = buildSingleCubeMesh(cubeCm * 0.3, face, face, face, false);
-      const dust = buildSingleCubeMesh(cubeCm * 0.12, new vec4(1, 0.98, 0.94, 1), WHITE, WHITE, false);
       for (let i = 0; i < this.pops.length; i++) {
-        const parts = this.pops[i].parts;
-        for (let k = 0; k < parts.length; k++) {
-          (parts[k].obj.getComponent("Component.RenderMeshVisual") as RenderMeshVisual).mesh = parts[k].dust ? dust : chip;
-        }
+        const chips = this.pops[i].chips;
+        for (let k = 0; k < chips.length; k++) chips[k].visual.mesh = chip;
       }
     }
   }
@@ -336,20 +240,18 @@ export class ChiselCubeFx {
     p.cube.getTransform().setLocalPosition(vec3.zero());
     p.cube.getTransform().setLocalScale(vec3.one());
     // Velocities in world cm/s, turned into the root's local frame when applied.
-    for (let k = 0; k < p.parts.length; k++) {
-      const part = p.parts[k];
+    for (let k = 0; k < p.chips.length; k++) {
+      const c = p.chips[k];
       const a = Math.random() * Math.PI * 2;
-      const up = part.dust ? 0.2 + Math.random() * 0.5 : 0.5 + Math.random() * 0.6;
-      const dir = new vec3(Math.cos(a), up, Math.sin(a)).normalize();
-      const speed = part.dust ? 8 + Math.random() * 10 : 22 + Math.random() * 18;
-      part.vel = dir.uniformScale(speed);
-      part.axis = new vec3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize();
-      part.spin = part.dust ? 0 : 6 + Math.random() * 8;
-      part.obj.enabled = false;
-      const ptr = part.obj.getTransform();
-      ptr.setLocalPosition(new vec3((Math.random() - 0.5) * cubeCm * 0.5, (Math.random() - 0.5) * cubeCm * 0.5, (Math.random() - 0.5) * cubeCm * 0.5));
-      ptr.setLocalRotation(quat.quatIdentity());
-      ptr.setLocalScale(vec3.one());
+      const dir = new vec3(Math.cos(a), 0.5 + Math.random() * 0.6, Math.sin(a)).normalize();
+      c.vel = dir.uniformScale(22 + Math.random() * 18);
+      c.axis = new vec3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize();
+      c.spin = 6 + Math.random() * 8;
+      c.obj.enabled = false;
+      const ctr = c.obj.getTransform();
+      ctr.setLocalPosition(new vec3((Math.random() - 0.5) * cubeCm * 0.5, (Math.random() - 0.5) * cubeCm * 0.5, (Math.random() - 0.5) * cubeCm * 0.5));
+      ctr.setLocalRotation(quat.quatIdentity());
+      ctr.setLocalScale(vec3.one());
     }
     p.material.mainPass.tint = new vec4(1, 1, 1, 1);
     p.root.enabled = true;
@@ -370,13 +272,12 @@ export class ChiselCubeFx {
     return false;
   }
 
-  /** Stop every pop and wobble at once (block hidden, puzzle switched). */
+  /** Stop every pop at once (block hidden, puzzle switched). */
   clear(): void {
     for (let i = 0; i < this.pops.length; i++) {
       this.pops[i].active = false;
       this.pops[i].root.enabled = false;
     }
-    this.clearWobble();
   }
 
   private step(p: Pop, dt: number): void {
@@ -401,38 +302,29 @@ export class ChiselCubeFx {
     }
     p.material.mainPass.tint = tint;
 
-    // Cube: squash from FLASH_PEAK to SQUASH_END (sits on its base), then breaks into the chips.
+    // Cube: squash from FLASH_PEAK to SQUASH_END, then breaks into the chips.
     if (t < SQUASH_END) {
       const k = t <= FLASH_PEAK ? 0 : (t - FLASH_PEAK) / (SQUASH_END - FLASH_PEAK);
       const e = 1 - (1 - k) * (1 - k);
       const sy = 1 + (SQUASH - 1) * e;
       const sxz = 1 + (1 / Math.sqrt(SQUASH) - 1) * e;
-      const ctr = p.cube.getTransform();
-      ctr.setLocalScale(new vec3(sxz, sy, sxz));
+      p.cube.getTransform().setLocalScale(new vec3(sxz, sy, sxz));
       return;
     }
     if (t0 < SQUASH_END) {
       p.cube.enabled = false;
-      for (let k = 0; k < p.parts.length; k++) p.parts[k].obj.enabled = true;
+      for (let k = 0; k < p.chips.length; k++) p.chips[k].obj.enabled = true;
     }
 
-    // Particles: velocities and gravity are in world space; the root may be rotated and scaled.
+    // Chips: velocities and gravity are in world space; the root may be rotated and scaled.
     const inv = p.root.getTransform().getWorldRotation().invert();
     const s = p.scale > 0 ? p.scale : 1;
-    for (let k = 0; k < p.parts.length; k++) {
-      const part = p.parts[k];
-      if (!part.dust) part.vel = part.vel.add(new vec3(0, -GRAVITY_CM * dt, 0));
-      else part.vel = part.vel.uniformScale(Math.max(0, 1 - 3 * dt));
-      const ptr = part.obj.getTransform();
-      const local = inv.multiplyVec3(part.vel).uniformScale(dt / s);
-      ptr.setLocalPosition(ptr.getLocalPosition().add(local));
-      if (part.spin > 0) {
-        ptr.setLocalRotation(quat.angleAxis(part.spin * dt, part.axis).multiply(ptr.getLocalRotation()));
-      } else {
-        const g = 1 + 1.5 * dt; // dust puffs grow a little
-        const sc = ptr.getLocalScale().uniformScale(g);
-        ptr.setLocalScale(sc);
-      }
+    for (let k = 0; k < p.chips.length; k++) {
+      const c = p.chips[k];
+      c.vel = c.vel.add(new vec3(0, -GRAVITY_CM * dt, 0));
+      const ctr = c.obj.getTransform();
+      ctr.setLocalPosition(ctr.getLocalPosition().add(inv.multiplyVec3(c.vel).uniformScale(dt / s)));
+      ctr.setLocalRotation(quat.angleAxis(c.spin * dt, c.axis).multiply(ctr.getLocalRotation()));
     }
   }
 }

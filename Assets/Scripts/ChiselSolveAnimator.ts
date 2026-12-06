@@ -41,7 +41,7 @@ export class ChiselSolveAnimator extends BaseScriptComponent {
 
   @input
   @hint("Seconds the coloured figurine holds (sparkle, Solved!) before flying home")
-  holdSec: number = 0.5;
+  holdSec: number = 1.5;
 
   @input
   @hint("Seconds to fly home on the arc")

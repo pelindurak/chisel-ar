@@ -55,6 +55,14 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
   @hint("Plinth top-edge ring colour (gold under the trophy)")
   plinthRingColor: vec4 = new vec4(1.0, 0.827, 0.42, 1.0);
   @input
+  @widget(new ColorWidget())
+  @hint("Cube colour of the earned (gold) trophy")
+  trophyGoldColor: vec4 = new vec4(1.0, 0.827, 0.42, 1.0);
+  @input
+  @widget(new ColorWidget())
+  @hint("Bevel ring colour of the gold trophy and arrow cubes")
+  goldRingColor: vec4 = new vec4(1.0, 0.953, 0.769, 1.0);
+  @input
   @hint("How far the hovered trophy lifts off its plinth (cm)")
   hoverLiftCm: number = 1.5;
   @input labelText: string = "Tutorial";
@@ -212,7 +220,7 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
 
   private applyLook(): void {
     const mesh = this.solved
-      ? buildStatueMesh(this.clues, this.cubeCm, null, TILE_FLAT)
+      ? buildStatueMesh(this.clues, this.cubeCm, this.trophyGoldColor, TILE_FLAT, this.goldRingColor)
       : buildStatueMesh(this.clues, this.cubeCm, this.silhouetteColor, TILE_FLAT, this.silhouetteRingColor);
     if (mesh) this.visual.mesh = mesh;
     const mat = this.solved ? this.solvedMaterial : this.silhouetteMaterial;
@@ -246,7 +254,7 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
     this.applyPickable();
   }
 
-  /** Finished: the trophy turns gold and the label and arrow go away (the trophy stays pinchable, for a replay). */
+  /** Finished: the trophy turns gold (crisp gold cubes) and the label and arrow go away (the trophy stays pinchable, for a replay). */
   public setSolved(solved: boolean): void {
     this.solved = solved;
     this.applyLook();

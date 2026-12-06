@@ -42,6 +42,7 @@ export class LeafIndex extends BaseScriptComponent {
         puzzle: {default: "0", type: "enum", options: ["0", "1", "2", "3", "4", "5", "6"]},
         solve: {default: "no", type: "enum", options: ["no", "yes"]},
         states: {default: "no", type: "enum", options: ["no", "yes"]},
+        check: {default: "no", type: "enum", options: ["no", "yes"]},
       },
     },
   ]

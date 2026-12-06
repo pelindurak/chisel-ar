@@ -17,7 +17,12 @@ The game was complete on 2026-12-04 and every done-criterion test passed. It has
 
 ## Current state (2026-12-07)
 
-- **Git:** branch `dev`, last code commit `8d28bb5`. Uncommitted: `Assets/Scripts/ChiselBlockController.ts.meta`, `ChiselSolveAnimator.ts.meta` and `ChiselTutorialStatue.ts.meta` (line endings only, leave them; don't reset). `.gitattributes` and `.gitignore` were also modified before the 2026-12-07 session; not ours, left alone.
+- **New (2026-12-07, `35b6779`), asked by the user:**
+  - **The flick flies an unfinished block home** to its grey statue with the solve's fly-home motion (0.6 s, 10 cm arc, shrinks to statue size), then a dust puff, **no plinth flash**, then it hides. Progress kept.
+  - **Solved puzzles no longer go home on their own.** After the colour wave the coloured figure waits in front of the user (Solved! keeps bouncing) until a flick sends it home (landing flash + puff as before). **After 6 s in colour** (`flickTipAfterSec`, counted from the colour peak) a tip pill shows "Pinch and flick to put it away" (`messageFlickTip`, `ChiselToastUI.showTip`: info tint, no badge, stays until the flick).
+  - **Picking another statue** still switches at once and keeps progress. If a solved figure is waiting, it is put away at once (no flight) and the statue turns coloured; statues are pickable while it waits.
+  - On `35b6779`: c1, c2, c3, c4, c5, f1, t1, t2, s1 pass. Shown in Preview 1: tip after 6 s, hand flick sends the house home.
+- **Git:** branch `dev`, last code commit `35b6779` (plus the `util_show_block` `check` option). Uncommitted: `Assets/Scripts/ChiselBlockController.ts.meta`, `ChiselSolveAnimator.ts.meta` and `ChiselTutorialStatue.ts.meta` (line endings only, leave them; don't reset). `.gitattributes` and `.gitignore` were also modified before the 2026-12-07 session; not ours, left alone.
 - **New (2026-12-07, `8d28bb5`): a flick in empty space closes the open puzzle**, replacing the plain empty pinch (`582b0e9`). The user chose a flick in any direction, so a stray pinch no longer closes it. Progress is kept; the start hint comes back. **Tutorial step 12 "Put it away" teaches it** (user's choice): after Check solves the trophy, the gold trophy waits in front of the user until a flick (or Skip step / Exit tutorial) sends it home and finishes the tutorial. Outside step 12 a flick in the tutorial does nothing. Details under "Closing a puzzle". On `8d28bb5`: c1, c2, c3, c4, c5, f1 (new), t1, t2, s1 all pass; c6 not run. Step 12 was checked in Preview 1, including a simulated hand flick.
 - **Logo glow is off** (`6bf9c14`), at the user's request.
 - **Redesign step 5 is partly built** (`60ee05f`…`70c0e55`): cube pop, wrong-cube flash, M6 solve sequence, music duck. The user reviewed it once and asked for three changes, all done in `70c0e55` (pop without dust, wrong cubes flash coral 1 s instead of wobbling, "Solved!" from Check as before). Details under "Motion (step 5)". **Waiting for the user's second look.** Still to do: new sound files (the user runs the node script with your help, last), then M1, M2, M4, M7 only if there is time and the user asks.
@@ -281,7 +286,8 @@ Material: colour = mix(vertexColour, numberInk, atlasAlpha).
 - **`popTimeScale`** on ChiselBlockController (component `2b7a2e59-146b-4a3d-be0f-8138b4724e13`) slows the pop for review (0.05 = 20× slower). Keep it at 1.
 - **M6 solve** (`ChiselSolveAnimator`, component `42549468-dd27-4887-8713-6dff50081c22`), inputs `riseSec` 0.4, `hideAtSec` 0.15, `closeSec` 0.4, `colorSec` 0.8, `holdSec` **1.5**, `flyHomeSec` 0.6, `riseCm` 6:
   - 0–400 ms rise 6 cm and turn upright; 550 numbers off; 700–1100 gaps close and bevels flatten (`mergeT`); 1100–1900 colour wave from the base (`colorWave`), SolveFanfare starts; 1900 sparkle burst; 3400 "Solved!" hides and the statue flies home on a 10 cm arc; 4000 lands: the plinth lights up 0.35 s (`ChiselMain.landFlashSec`, `ChiselSilhouettes.flashPlinth`; not the trophy, it is always gold) and a ring of dust puffs out (`puffAt`).
-  - **"Solved!" shows from Check until the fly-off (about 3.4 s), as before step 5.** The user said the Motion board's 0.5 s was too short and the old timing was good. `holdSec` 1.5 keeps the old 3.4 s.
+  - **Every solve now waits (2026-12-07):** `play(..., waitForRelease = true)`; after the 1.5 s hold the figure stays until the flick (see "Closing a puzzle"), so 3400 and 4000 above happen after the flick, not at fixed times.
+  - **"Solved!" shows from Check until the fly-off, as before step 5** (now: until the flick). The user said the Motion board's 0.5 s was too short and the old timing was good. `holdSec` 1.5 keeps the old 3.4 s.
   - Phases emitted are still exactly rise, numbers_hidden, upright, merged, arrived (c4 checks them). `color_start`, `color_peak` and `waiting` (tutorial trophy only) reach ChiselMain's callback without being recorded.
 - **Music duck:** 0.5 (−6 dB) under SolveFanfare, was 0.4.
 - **Not seen in a capture:** the sparkle (0.5 s), the landing puff (0.4 s) and the 1 s coral flash are shorter than an MCP round trip.
@@ -328,7 +334,8 @@ Material: colour = mix(vertexColour, numberInk, atlasAlpha).
   - Tracked hands: `HandInputData` `onPinchDown` (only if that hand's interactors target nothing) / `onPinchUp`; position = midpoint of thumb and index tips.
   - Mouse and LEAF interactors: polled each frame (trigger on while targeting nothing opens a track; trigger off judges it); position = the point on the interactor's ray at `summonDistanceCm` (so pointer flicks are measured like hand ones). **Don't use the interactor's `onTriggerStart`:** LEAF's `DefaultSikInteractor` never fires it (only the mouse does), which is why polling is used.
   - Every judged pinch logs `empty_pinch` with `source`, `flick`, `sec`, `travelCm`, `peakSpeed`: use these to tune the thresholds.
-- **Effect outside the tutorial:** `state.clearActive()` (cubes and progress kept), block and toolbar hidden, toast hidden, start hint shown, log event `puzzle_closed` with `reason: "flick"`. Ignored during the solve (`busy`), while the block is summoning or in the input lock after it.
+- **Effect on an open, unfinished puzzle (`closePuzzle`):** `busy`, toolbar and toast hidden, then `solveAnimator.flyHome()` flies the block to its statue (same arc and timing as the solve's last beat) and sends `landed` → `puffAt` (no plinth flash) → `finishClose()`: block hidden, scale reset, `state.clearActive()` (progress kept), start hint shown, log `puzzle_closed` with `reason: "flick"` (`puzzle_closing` at the start). Ignored while the block is summoning or in the input lock after it.
+- **Effect on a waiting solved puzzle (`sendSolvedHome`):** tip hidden, `solveAnimator.release()`; the solve continues (merged → fly → arrived, plinth flash + puff) → `finishSolve`.
 - **In the tutorial:** only step 12 uses it (see Tutorial). On other steps a flick does nothing (Exit tutorial is the way out).
 - **Measured in Preview:** LEAF slow drag 3.1 s / 7 cm/s (no), LEAF flick 0.29 s / 18 cm / 90 cm/s (yes), simulated hand flick 0.28 s / 30 cm / 211 cm/s (yes). **Never measured on Specs:** real flick speeds and hand jitter may need the thresholds tuned (scene inputs on ChiselMain).
 - **Check in Preview 1:** pinch a statue, wait for the block, then `PreviewInteractTool` Batch: Pinch `hold: true` at an empty `worldPosition` (e.g. x 45, y 5, z −55), Drag to x 15 in 150 ms with `hold: true`, Release. Look for `empty_pinch` and `puzzle_closed` in the log. By hand: click empty space and flick the mouse quickly.
@@ -390,7 +397,9 @@ Scenarios live in `Assets/Tests/` and are registered in `LeafIndex.ts`. Each `cN
 | `t1_tutorial_all_steps` | The whole tutorial with real pinches; at step 12 a slow drag doesn't count and a flick sends the trophy home; the gold trophy is earned. |
 | `t2_tutorial_skip_exit_reset` | Skip step, Exit tutorial, restart, picking a statue abandons the tutorial. |
 | `s1_solved_title` | "Solved!" shows in the toolbar's spot, bounces, and hides on `merged`. |
-| `util_show_block` | Not a criterion. Leaves a block summoned for screenshots. `states: yes` marks one cube and chisels two. |
+| `util_show_block` | Not a criterion. Leaves a block summoned for screenshots. `states: yes` marks one cube and chisels two. `check: yes` solves it and presses Check, leaving the solved figure waiting (the tip shows 6 s after the colour peak). |
+
+Solves wait for a flick now: `waitSolved(main, i, ix)` flicks (`flickAway`) once the figure waits. c4 also checks the tip; c5 picks the cat's statue while the solved apple waits.
 
 **Running tests:** use `run_leaf_scenario` in **Preview 1**.
 - **Reset the camera first** (`MovePreviewCamera reset`). A moved camera breaks c1 and c6.
@@ -442,6 +451,7 @@ Scenarios live in `Assets/Tests/` and are registered in `LeafIndex.ts`. Each `cN
 ## Open questions
 
 - Flick thresholds (0.6 s, 8 cm, 60 cm/s) are tuned in Preview only; check the feel on a Specs device.
+- The flick tip pill sits in the toast's place, in front of the solved figure's upper half, and is wide (about 30 cm). The user hasn't reviewed its look or place yet.
 - User review of the v2 design: done for panels, toolbar and tutorial buttons; statues tweaked (arrow, label); motion reviewed once (second look pending); sound files not made yet.
 - `devpost/design-brief.md` needs updating: Restore works on lines (lines 68, 78, 95), hovered cubes don't move, and the v2 visuals. Ask the user before changing it.
 - c6 failure: investigate, or leave?

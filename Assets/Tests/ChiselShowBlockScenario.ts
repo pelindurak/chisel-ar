@@ -49,6 +49,12 @@ export class ChiselShowBlockScenario extends Scenario {
     }
     await pickStatue(ix, main, i)
     expect(main.getState().activePuzzle).toBe(i)
+    if ((config?.get("check") ?? "no") === "yes") {
+      // Leave the solved figure waiting for its flick (to look at the wait and the tip).
+      main.applySolution(0) // HOOK
+      await pressButton(ix, "check")
+      return
+    }
     // Observation: first collider a camera ray meets on its way to each toolbar button.
     const probe = Physics.createGlobalProbe()
     const out: string[] = []

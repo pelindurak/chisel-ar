@@ -14,7 +14,7 @@
 import Event, {PublicApi} from "InteractionKit.lspkg/Utils/Event"
 import {Button} from "UIKit.lspkg/Scripts/Components/Button/Button"
 import {addContentToElement} from "UIKit.lspkg/Scripts/Components/Content/ElementContentFactory"
-import {ElementContent, TextAlignment} from "UIKit.lspkg/Scripts/Components/Content/ElementContent"
+import {ElementContent, TextAlignment, TextSizing} from "UIKit.lspkg/Scripts/Components/Content/ElementContent"
 import {RoundedRectangle} from "UIKit.lspkg/Scripts/Visuals/RoundedRectangle/RoundedRectangle"
 import {ChiselMode} from "./ChiselSceneContracts"
 import {
@@ -124,11 +124,15 @@ type Cell = {
 @component
 export class ChiselToolbarUI extends BaseScriptComponent {
   @input
-  @hint("Mode button size (cm), square")
+  @hint("Mode button width (cm)")
   modeButtonCm: number = 3.6
 
   @input
-  @hint("Check pill width (cm); its height is the mode button size")
+  @hint("Mode button height (cm): taller than wide, for room above the icon and below the label")
+  modeButtonHeightCm: number = 4.4
+
+  @input
+  @hint("Check pill width (cm); its height is the mode button width")
   checkWidthCm: number = 6.6
 
   @input
@@ -278,6 +282,7 @@ export class ChiselToolbarUI extends BaseScriptComponent {
     this.built = true
 
     const sq = Math.max(this.modeButtonCm, 1)
+    const modeH = Math.max(this.modeButtonHeightCm, sq)
     const checkW = Math.max(this.checkWidthCm, sq)
     const gap = Math.max(this.modeGapCm, 0)
     const dGap = Math.max(this.dividerGapCm, 0)
@@ -286,7 +291,7 @@ export class ChiselToolbarUI extends BaseScriptComponent {
     const modesW = MODE_IDS.length * sq + (MODE_IDS.length - 1) * gap
     const innerW = modesW + dGap + dividerW + dGap + checkW
     const barW = innerW + 2 * pad.x
-    const barH = sq + 2 * pad.y
+    const barH = modeH + 2 * pad.y
 
     // One host carries the bar and the buttons, so setVisible toggles a single object.
     const content = createChild("ToolbarContent", this.getSceneObject())
@@ -295,7 +300,7 @@ export class ChiselToolbarUI extends BaseScriptComponent {
 
     let x = -innerW / 2
     for (const id of MODE_IDS) {
-      this.buildCell(content, BUTTONS.find((b) => b.id === id)!, new vec2(sq, sq), x + sq / 2)
+      this.buildCell(content, BUTTONS.find((b) => b.id === id)!, new vec2(sq, modeH), x + sq / 2)
       x += sq + gap
     }
     x += dGap - gap
@@ -314,7 +319,7 @@ export class ChiselToolbarUI extends BaseScriptComponent {
 
   private buildCell(parent: SceneObject, spec: ButtonSpec, size: vec2, centerX: number): void {
     const isCheck = spec.id === "check"
-    const radius = isCheck ? size.y / 2 : size.y * 0.275
+    const radius = isCheck ? size.y / 2 : size.x * 0.275
 
     const cellObj = createChild("Cell_" + spec.id, parent, Z_LIFT)
     cellObj.getTransform().setLocalPosition(new vec3(centerX, 0, Z_LIFT))
@@ -348,8 +353,12 @@ export class ChiselToolbarUI extends BaseScriptComponent {
       iconLayout: isCheck ? "left" : "top",
       textAlignment: TextAlignment.Center,
       textSize: isCheck ? this.checkTextSize : this.labelTextSize,
-      spacing: isCheck ? 0.4 : 0.15
+      spacing: isCheck ? 0.25 : 0.15
     })
+    if (isCheck) {
+      // Fit: the label takes its own width, so tick and word sit together in the middle of the pill.
+      content.textSizing = TextSizing.Fit
+    }
     applyContentFont(content, "button")
     content.wrapText = false // labels never wrap; the buttons are sized to fit them
     content.padding = {top: 0.2, right: 0.2, bottom: 0.2, left: 0.2}

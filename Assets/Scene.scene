@@ -921,6 +921,7 @@
   Enabled: true
   ScriptAsset: !<reference> c5fcd71a-e324-46a6-87a1-58aad9cbf22f
   ScriptInputsDefault:
+    modeButtonHeightCm: true
     followOffsetCm: true
     towardCameraCm: true
     tiltDeg: true
@@ -931,6 +932,7 @@
   ScriptInputs:
     "":
       modeButtonCm: 3.600000
+      modeButtonHeightCm: 4.400000
       checkWidthCm: 6.600000
       modeGapCm: 0.500000
       dividerGapCm: 0.700000

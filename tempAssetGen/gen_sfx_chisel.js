@@ -32,21 +32,24 @@ const R = {
     const air = audio.whiteNoise(0.04, 0.5); audio.adsrExp(air, 0.001, 0.01, 0, 0.03, 4);
     return fit(fx(layer(0.12, [[tick, 0, 0.9], [fx(air, { bpf: { center: 4500, Q: 1.2 } }), 0, 0.15]]), { hpf: 200, lpf: 9000 }), 0.12, 0.02);
   },
+  // v2: under 250 ms (was 300 ms).
   RestoreWhoosh: () => {
-    const w = p.whoosh({ duration: 0.28, size: 0.6, direction: 'up' });
+    const w = p.whoosh({ duration: 0.17, size: 0.6, direction: 'up' });
     const click = p.uiClick({ character: 'soft' });
-    return fit(fx(layer(0.3, [[w, 0, 0.7], [click, 0.24, 0.6]]), { hpf: 150 }), 0.3, 0.01);
+    return fit(fx(layer(0.22, [[w, 0, 0.7], [click, 0.15, 0.6]]), { hpf: 150 }), 0.22, 0.01);
   },
   ModeClick: () => fit(fx(p.uiClick({ character: 'soft' }), { hpf: 120 }), 0.08, 0.008),
+  // v2: two soft wooden knocks (lighter, higher, the second one quieter).
   CheckWrong: () => {
-    const k1 = p.impact({ material: 'wood', size: 1.3 });
-    const k2 = p.impact({ material: 'wood', size: 1.4 });
-    return fit(fx(layer(0.35, [[k1, 0, 0.8], [k2, 0.13, 0.7]]), { hpf: 80, lpf: 2200 }), 0.35, 0.03);
+    const k1 = p.impact({ material: 'wood', size: 0.8 });
+    const k2 = p.impact({ material: 'wood', size: 0.9 });
+    return fit(fx(layer(0.32, [[k1, 0, 0.7], [k2, 0.12, 0.5]]), { hpf: 120, lpf: 3200 }), 0.32, 0.03);
   },
+  // v2: about 700 ms (was 600 ms).
   PuzzleSummon: () => {
-    const w = p.whoosh({ duration: 0.6, size: 0.8, direction: 'up' });
-    const sp = p.sparkle({ duration: 0.6 });
-    return fit(fx(layer(0.6, [[w, 0, 0.75], [sp, 0.05, 0.2]]), { hpf: 150, lpf: 9000 }), 0.6, 0.04);
+    const w = p.whoosh({ duration: 0.66, size: 0.8, direction: 'up' });
+    const sp = p.sparkle({ duration: 0.7 });
+    return fit(fx(layer(0.7, [[w, 0, 0.75], [sp, 0.05, 0.2]]), { hpf: 150, lpf: 9000 }), 0.7, 0.04);
   },
   BlockLand: () => {
     const t = p.impact({ material: 'wood', size: 1.6 });
@@ -54,16 +57,58 @@ const R = {
     return fit(fx(layer(0.25, [[t, 0, 0.6], [s, 0, 0.5]]), { hpf: 60, lpf: 1800 }), 0.25, 0.03);
   },
 };
+// Read a 16-bit PCM WAV (as written by WavBuilder) into Float32 channels.
+function readWav(file) {
+  const b = fs.readFileSync(file);
+  let off = 12, ch = 1, data = null;
+  while (off + 8 <= b.length) {
+    const id = b.toString('ascii', off, off + 4), size = b.readUInt32LE(off + 4);
+    if (id === 'fmt ') ch = b.readUInt16LE(off + 10);
+    if (id === 'data') data = b.subarray(off + 8, off + 8 + size);
+    off += 8 + size + (size & 1);
+  }
+  const n = Math.floor(data.length / (2 * ch));
+  const chans = Array.from({ length: ch }, () => new Float32Array(n));
+  for (let i = 0; i < n; i++) for (let c = 0; c < ch; c++) chans[c][i] = data.readInt16LE((i * ch + c) * 2) / 32767;
+  return ch === 2 ? { left: chans[0], right: chans[1] } : chans[0];
+}
+// Pitch-shift by resampling (also changes length, like a tape speed change).
+function repitch(b, semis) {
+  const k = Math.pow(2, semis / 12);
+  const one = (a) => {
+    const n = Math.floor((a.length - 1) / k), o = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const x = i * k, j = Math.floor(x), f = x - j; o[i] = a[j] * (1 - f) + a[j + 1] * f; }
+    audio.fadeOut(o, 0.008); return o;
+  };
+  return isSt(b) ? { left: one(b.left), right: one(b.right) } : one(b);
+}
+// v2: ChiselPop pitch variants. They repitch the existing ChiselPop.wav (left unchanged),
+// so all five pops are the same sound; the Lens plays one at random.
+const POP_VARIANTS = { ChiselPop_m3: -3, ChiselPop_m15: -1.5, ChiselPop_p15: 1.5, ChiselPop_p3: 3 };
+const V = {
+  ChiselPopVariants: () => {
+    const base = readWav(path.join(PROJECT_ASSETS_SFX, 'ChiselPop.wav'));
+    return Object.entries(POP_VARIANTS).map(([name, s]) => [name, repitch(base, s)]);
+  },
+};
+
+// Usage: node gen_sfx_chisel.js [Name ...]   (no names = every sound in R)
+const wanted = process.argv.slice(2);
+const jobs = wanted.length ? wanted : Object.keys(R);
 const results = [];
-for (const name of Object.keys(R)) {
+function save(name, buf, master) {
+  if (master) { const m = audio.mix_bus.masterChain(buf, { normalize: 'peak' }); if (m) buf = m; }
+  const file = path.join(PROJECT_ASSETS_SFX, name + '.wav');
+  audio.WavBuilder.write(buf, file);
+  const chans = isSt(buf) ? [buf.left, buf.right] : [buf]; let pk = 0;
+  for (const c of chans) for (let i = 0; i < c.length; i++) pk = Math.max(pk, Math.abs(c[i]));
+  results.push({ name, path: file, duration_s: +(chans[0].length / SR).toFixed(3), peak_db: +(20 * Math.log10(pk)).toFixed(2), bytes: fs.statSync(file).size });
+}
+for (const name of jobs) {
   try {
-    let buf = R[name]();
-    const m = audio.mix_bus.masterChain(buf, { normalize: 'peak' }); if (m) buf = m;
-    const file = path.join(PROJECT_ASSETS_SFX, name + '.wav');
-    audio.WavBuilder.write(buf, file);
-    const chans = isSt(buf) ? [buf.left, buf.right] : [buf]; let pk = 0;
-    for (const c of chans) for (let i = 0; i < c.length; i++) pk = Math.max(pk, Math.abs(c[i]));
-    results.push({ name, path: file, duration_s: +(chans[0].length / SR).toFixed(3), peak_db: +(20 * Math.log10(pk)).toFixed(2), bytes: fs.statSync(file).size });
+    if (R[name]) save(name, R[name](), true);
+    else if (V[name]) for (const [n, b] of V[name]()) save(n, b, false);
+    else results.push({ name, error: 'unknown sound; use one of ' + Object.keys(R).concat(Object.keys(V)).join(', ') });
   } catch (e) { results.push({ name, error: String(e && e.stack || e) }); }
 }
 console.log(JSON.stringify(results, null, 1));

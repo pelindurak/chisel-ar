@@ -1,7 +1,8 @@
 // ChiselRotateDemoScenario.ts — demo: a player turns a puzzle block by hand in Move mode, the way a person
 // inspects a held object. Not a brief criterion; it is meant to be watched in Preview 1.
 // The hand turns at most about 65 degrees per pinch (a wrist's comfortable range) and re-grabs to keep turning,
-// eases in and out, overshoots a little and settles, pulls the block slightly closer, and shakes faintly.
+// eases in and out, overshoots a little and settles, pulls the block slightly closer, drifts a few cm as it
+// turns, and sways faintly.
 // Checks: each pinch turns the block by the planned amount, the block stays near where it was, cubes are
 // untouched, and the last two pinches bring it back to its starting pose. The block is left open.
 
@@ -77,10 +78,13 @@ export class ChiselRotateDemoScenario extends Scenario {
     log(`DEMO start: ${PUZZLES[i].id}, pace ${pace === 1 ? "normal" : "slow"}`)
 
     // 1. Pinch, lift it a touch and pull it closer, turn to see the left side; overshoot a little and settle.
+    // The hand drifts as it turns: the block slides a little the way it turns and rises slightly,
+    // then eases back a bit as the turn settles.
+    const at = (me: number, u: number, r: number) => toMe.uniformScale(me).add(up.uniformScale(u)).add(right.uniformScale(r))
     await grab("look at the left side", [
-      {sec: 0.25, move: toMe.uniformScale(1).add(up.uniformScale(0.5))},
-      {sec: 0.85, turn: turn(66, 6), move: toMe.uniformScale(4).add(up.uniformScale(1.5))},
-      {sec: 0.3, turn: turn(62, 6)},
+      {sec: 0.25, move: at(1, 0.5, 0)},
+      {sec: 0.85, turn: turn(66, 6), move: at(4, 2, 2.5)},
+      {sec: 0.3, turn: turn(62, 6), move: at(4, 1.6, 2)},
       {sec: 0.8},
     ])
     await regrip(350)
@@ -88,8 +92,8 @@ export class ChiselRotateDemoScenario extends Scenario {
     // 2. Re-grab and keep turning the same way, round toward the back.
     await grab("keep turning toward the back", [
       {sec: 0.2},
-      {sec: 0.9, turn: turn(58, 0)},
-      {sec: 0.25, turn: turn(55, 0)},
+      {sec: 0.9, turn: turn(58, 0), move: at(0.5, 0.6, 1.8)},
+      {sec: 0.25, turn: turn(55, 0), move: at(0.5, 0.4, 1.5)},
       {sec: 0.8},
     ])
     await regrip(400)
@@ -97,8 +101,8 @@ export class ChiselRotateDemoScenario extends Scenario {
     // 3. Tip the top toward the eyes to read the top numbers, with a small corrective twist.
     await grab("tip the top toward me", [
       {sec: 0.2},
-      {sec: 0.8, turn: turn(-8, 38), move: up.uniformScale(1)},
-      {sec: 0.25, turn: turn(-6, 35)},
+      {sec: 0.8, turn: turn(-8, 38), move: at(1.5, 2, -0.8)},
+      {sec: 0.25, turn: turn(-6, 35), move: at(1.2, 1.6, -0.6)},
       {sec: 0.9},
     ])
     await regrip(450)

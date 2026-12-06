@@ -572,7 +572,7 @@
       statueFootprintCm: !<float> 12.000000
       minPinchColliderCm: !<float> 14.000000
       arrowCubeCm: 1.500000
-      labelRefDistanceCm: !<float> 140.000000
+      labelRefDistanceCm: !<float> 120.000000
       labelMaxScale: !<float> 10.000000
       arrowMaxTrophyFrac: 0.700000
       labelGapCm: !<float> 1.000000

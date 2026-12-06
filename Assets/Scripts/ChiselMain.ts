@@ -27,6 +27,7 @@ import {
   CUBE_MARKED,
   CUBE_VOID,
   StatuePose,
+  TILE_FLAT,
 } from "./ChiselSceneContracts";
 import { ChiselState } from "./ChiselState";
 import { ChiselBlockController } from "./ChiselBlockController";
@@ -170,6 +171,7 @@ export class ChiselMain extends BaseScriptComponent {
   private solvedSince = -1; // when it turned fully coloured (the tip timer starts here)
   private tipShown = false;
   private tipPos: vec3 | null = null; // where the flick tip sits: under the "Solved!" title
+  private inspecting = -1; // a solved puzzle (index) brought out to look at: no toolbar, pinch and drag moves it
 
   onAwake(): void {
     this.refsOk = this.validateRefs();
@@ -476,12 +478,45 @@ export class ChiselMain extends BaseScriptComponent {
     this.blockController.setVisible(false);
     this.blockController.resetScale();
     this.state.clearActive();
+    const inspected = this.inspecting === i;
+    this.inspecting = -1;
     this.toolbar.setMode(this.state.mode);
     this.startHint.showStartHint();
     this.silhouettes.setPickable(true);
     this.tutorialStatue.setPickable(true);
     this.busy = false;
-    chiselLog("puzzle_closed", { puzzle: i, id: PUZZLES[i].id, reason: reason });
+    chiselLog("puzzle_closed", { puzzle: i, id: PUZZLES[i].id, reason: reason, inspected: inspected });
+  }
+
+  /**
+   * Picking a solved statue: its finished, coloured figure flies in to look at. No toolbar; the block is in
+   * Move mode, so pinch and drag moves and turns it. A flick puts it back (closePuzzle).
+   */
+  private inspectPuzzle(i: number): void {
+    if (this.inTutorial()) {
+      this.exitTutorial();
+    }
+    const def: PuzzleDef = PUZZLES[i];
+    this.state.select(i);
+    this.inspecting = i;
+    this.blockController.load(def, this.state.activeCubes() as Uint8Array);
+    this.blockController.setVisualStyle(TILE_FLAT, 1); // merged and fully coloured, like the end of the solve
+    this.blockController.setMode("move"); // the puzzle's own mode in state is kept
+    const pose = this.blockPose(def);
+    this.blockController.summon(this.silhouettes.getSilhouetteWorldPos(i), pose.pos, pose.rot, this.summonSeconds);
+    this.blockController.setInputEnabled(true);
+    this.lockUntil = getTime() + this.summonSeconds + this.inputLockSeconds;
+    this.toolbar.setEnabled(false);
+    this.toolbar.setVisible(false);
+    this.toast.hideCheckResult();
+    this.startHint.hideStartHint();
+    this.audio.playPuzzleSummon();
+    chiselLog("puzzle_inspected", { puzzle: i, id: def.id });
+  }
+
+  /** True while a solved puzzle is out to look at (test hook). */
+  isInspecting(): boolean {
+    return this.inspecting >= 0;
   }
 
   selectPuzzle(i: number): void {
@@ -495,9 +530,10 @@ export class ChiselMain extends BaseScriptComponent {
       return;
     }
     if (this.state.solved[i]) {
-      chiselLog("select_ignored", { puzzle: i, reason: "already_solved" });
+      this.inspectPuzzle(i);
       return;
     }
+    this.inspecting = -1;
     if (this.inTutorial()) {
       this.exitTutorial(); // picking a statue abandons the tutorial (its progress is reset)
     }
@@ -525,7 +561,7 @@ export class ChiselMain extends BaseScriptComponent {
   }
 
   setMode(m: ChiselMode): void {
-    if (!this.started || CHISEL_MODES.indexOf(m) < 0) {
+    if (!this.started || CHISEL_MODES.indexOf(m) < 0 || this.inspecting >= 0) {
       return;
     }
     const st = this.cur();
@@ -544,7 +580,7 @@ export class ChiselMain extends BaseScriptComponent {
   /** face: the face the pinch ray entered through (Restore brings back that whole line); -1 = front-to-back line. */
   actOnCube(x: number, y: number, z: number, face: number = -1): boolean {
     const st = this.cur();
-    if (!this.started || this.busy || st.activePuzzle < 0 || this.tutAdvancing) {
+    if (!this.started || this.busy || st.activePuzzle < 0 || this.tutAdvancing || this.inspecting >= 0) {
       return false;
     }
     if (getTime() < this.lockUntil) {
@@ -574,7 +610,7 @@ export class ChiselMain extends BaseScriptComponent {
 
   check(): { wrong: number; solved: boolean } {
     const st = this.cur();
-    if (!this.started || this.busy || st.activePuzzle < 0 || this.tutAdvancing) {
+    if (!this.started || this.busy || st.activePuzzle < 0 || this.tutAdvancing || this.inspecting >= 0) {
       return { wrong: -1, solved: false };
     }
     if (this.inTutorial() && TUTORIAL_STEPS[this.tutStep].goal !== "check") {
@@ -737,6 +773,7 @@ export class ChiselMain extends BaseScriptComponent {
       this.state.clearActive();
       this.blockController.setVisible(false);
     }
+    this.inspecting = -1;
     this.tutGen++;
     this.resetTutorialProgress();
     this.tutState.mode = "chisel";

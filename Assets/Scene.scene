@@ -16,7 +16,7 @@
     - !<own> c0e37a09-a4e9-4275-924d-a64c4d5cdbcb
     - !<own> 6146e78d-7bfb-4315-8250-4c822997ec93
     - !<own> 3f9ef679-698c-44c5-b7a9-95ca47fe68bf
-    - !<own> 1fba1c62-c154-4187-8062-a76cc7756747
+    - !<own> a7277392-bbfd-4879-8324-5bc13584fcc3
   layers: !<Layers/267ee9a7-aff2-4f9d-9a49-f71214747d03>
     userLayers:
       - id: 1
@@ -284,21 +284,6 @@
   ScriptTypes:
     "":
       {}
-- !<SceneObject/1fba1c62-c154-4187-8062-a76cc7756747>
-  PrefabRemaps:
-    []
-  Name: LEAF Plugin Bridge
-  Enabled: true
-  Layers: 1
-  LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
-    HasSegmentScaleCompensation: false
-  Children:
-    []
-  Components:
-    - !<own> b227b2f9-52f0-48de-8e67-cf8333a8c0d7
 - !<ScriptComponent/2b7a2e59-146b-4a3d-be0f-8138b4724e13>
   PrefabRemaps:
     []
@@ -528,6 +513,22 @@
   ScriptInputs:
     "":
       drawDebug: false
+  ScriptTypes:
+    "":
+      {}
+- !<ScriptComponent/5edb1be2-64fb-4a83-821e-e8c9063a7878>
+  PrefabRemaps:
+    []
+  Name: MessagingBridge
+  Enabled: true
+  ScriptAsset: !<reference> 9aa407db-2872-4afc-a162-cf7faf2a0f29
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      {}
   ScriptTypes:
     "":
       {}
@@ -914,6 +915,21 @@
   ScriptTypes:
     "":
       {}
+- !<SceneObject/a7277392-bbfd-4879-8324-5bc13584fcc3>
+  PrefabRemaps:
+    []
+  Name: LEAF Plugin Bridge
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 5edb1be2-64fb-4a83-821e-e8c9063a7878
 - !<ScriptComponent/a734655d-b0eb-447f-a9fd-64cf844e8053>
   PrefabRemaps:
     []
@@ -937,6 +953,7 @@
       checkWidthCm: 6.600000
       modeGapCm: 0.500000
       dividerGapCm: 0.700000
+      dividerGapRightCm: 0.550000
       barPaddingCm: !<Vec2> {x: 0.900000, y: 0.900000}
       leftPaddingCm: 1.600000
       followOffsetCm: 5.500000
@@ -994,22 +1011,6 @@
   Name: AgentInspectScript
   Enabled: true
   ScriptAsset: !<reference> 0b25079c-f5bf-4c6d-96c4-f43b89dfa213
-  ScriptInputsDefault:
-    {}
-  ScriptTypesDefault:
-    {}
-  ScriptInputs:
-    "":
-      {}
-  ScriptTypes:
-    "":
-      {}
-- !<ScriptComponent/b227b2f9-52f0-48de-8e67-cf8333a8c0d7>
-  PrefabRemaps:
-    []
-  Name: MessagingBridge
-  Enabled: true
-  ScriptAsset: !<reference> 9aa407db-2872-4afc-a162-cf7faf2a0f29
   ScriptInputsDefault:
     {}
   ScriptTypesDefault:

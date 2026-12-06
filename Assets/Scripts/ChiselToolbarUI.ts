@@ -140,8 +140,12 @@ export class ChiselToolbarUI extends BaseScriptComponent {
   modeGapCm: number = 0.5
 
   @input
-  @hint("Gap on each side of the divider before Check (cm)")
+  @hint("Gap between the Move button and the divider (cm)")
   dividerGapCm: number = 0.7
+
+  @input
+  @hint("Gap between the divider and Check (cm): smaller, because the pill's round end curves away and looks farther")
+  dividerGapRightCm: number = 0.55
 
   @input
   @hint("Bar padding: left/right, top/bottom (cm). Height = button + 2 x top/bottom")
@@ -290,10 +294,11 @@ export class ChiselToolbarUI extends BaseScriptComponent {
     const checkW = Math.max(this.checkWidthCm, sq)
     const gap = Math.max(this.modeGapCm, 0)
     const dGap = Math.max(this.dividerGapCm, 0)
+    const dGapR = Math.max(this.dividerGapRightCm, 0)
     const pad = this.barPaddingCm
     const dividerW = 0.3
     const modesW = MODE_IDS.length * sq + (MODE_IDS.length - 1) * gap
-    const innerW = modesW + dGap + dividerW + dGap + checkW
+    const innerW = modesW + dGap + dividerW + dGapR + checkW
     const padL = Math.max(this.leftPaddingCm, 0)
     const barW = innerW + padL + pad.x
     const barH = modeH + 2 * pad.y
@@ -314,7 +319,7 @@ export class ChiselToolbarUI extends BaseScriptComponent {
     const divObj = createChild("ToolbarDivider", content, Z_LIFT)
     divObj.getTransform().setLocalPosition(new vec3(x + dividerW / 2, 0, Z_LIFT))
     addRoundedRect(divObj, new vec2(dividerW, sq * 0.8), dividerW / 2, withA(RIM, 0.5), 1)
-    x += dividerW + dGap
+    x += dividerW + dGapR
 
     this.buildCell(content, BUTTONS.find((b) => b.id === "check")!, new vec2(checkW, sq), x + checkW / 2)
 

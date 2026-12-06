@@ -34,6 +34,7 @@
     checkTextSize: false
     checkWidthCm: false
     dividerGapCm: false
+    dividerGapRightCm: false
     followOffsetCm: false
     hoverLiftCm: false
     labelTextSize: false
@@ -58,6 +59,7 @@
       checkWidthCm: !<float> 9.000000
       modeGapCm: !<float> 1.000000
       dividerGapCm: 1.500000
+      dividerGapRightCm: 0.450000
       barPaddingCm: !<Vec2> {x: 2.000000, y: 1.700000}
       leftPaddingCm: 1.600000
       followOffsetCm: 5.500000
@@ -76,7 +78,8 @@
     - '// @input float twoLineShiftCm = 0.38 {"hint":"Two-line label (Move / Rotate): extra icon-label spacing so icon, both lines and the gaps are centred (cm)"}'
     - '// @input float checkWidthCm = 6.6 {"hint":"Check pill width (cm); its height is the mode button width"}'
     - '// @input float modeGapCm = 0.5 {"hint":"Gap between mode buttons (cm)"}'
-    - '// @input float dividerGapCm = 0.7 {"hint":"Gap on each side of the divider before Check (cm)"}'
+    - '// @input float dividerGapCm = 0.7 {"hint":"Gap between the Move button and the divider (cm)"}'
+    - "// @input float dividerGapRightCm = 0.55 {\"hint\":\"Gap between the divider and Check (cm): smaller, because the pill's round end curves away and looks farther\"}"
     - '// @input vec2 barPaddingCm = {0.9,0.9} {"hint":"Bar padding: left/right, top/bottom (cm). Height = button + 2 x top/bottom"}'
     - "// @input float leftPaddingCm = 1.6 {\"hint\":\"Left padding (cm): more than the right, so the square Chisel button clears the bar's rounded end\"}"
     - '// @input float followOffsetCm = 5.5 {"hint":"Vertical gap between block bottom and toolbar centre, added to the block half extent (cm)"}'

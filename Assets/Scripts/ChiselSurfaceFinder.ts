@@ -4,7 +4,7 @@
 // level hits (normal pointing up), and accepts a spot when:
 //   - it is a raised surface (table, shelf, sideboard): above the lowest level surface seen (the floor)
 //     by minAboveFloorCm (floor = lowest level surface 150+ cm below the eyes; until seen, 170 cm below) and below eye height, or — after relaxAfterSec — any level surface incl. the floor;
-//   - a footprint-sized patch around it is flat (4 extra vertical rays land within flatTolCm);
+//   - a footprint-sized patch around it is flat (vertical rays at the spot and 4 around it land within flatTolCm);
 //   - it is at least minSpacingCm (relaxed: relaxedSpacingCm) from every spot already accepted.
 // Works the same in the Lens Studio preview (simulated room) and on Specs (real depth).
 
@@ -100,10 +100,11 @@ export class ChiselSurfaceFinder {
     this.checkFlat(p);
   }
 
-  /** Four vertical rays around the spot must land on the same level surface. */
+  /** A vertical ray at the spot and four around it must land on the same level surface
+   *  (the centre too: a camera ray can hit something a ray from above misses, like a record on a sideboard). */
   private checkFlat(p: vec3): void {
     const r = this.opts.footprintCm / 2 + 2;
-    const offsets = [new vec3(r, 0, 0), new vec3(-r, 0, 0), new vec3(0, 0, r), new vec3(0, 0, -r)];
+    const offsets = [vec3.zero(), new vec3(r, 0, 0), new vec3(-r, 0, 0), new vec3(0, 0, r), new vec3(0, 0, -r)];
     let ok = true;
     this.checking = offsets.length;
     for (const off of offsets) {

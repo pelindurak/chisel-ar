@@ -312,7 +312,7 @@ export class ChiselSilhouettes extends BaseScriptComponent {
         relaxAfterSec: this.relaxAfterSec,
         raysPerUpdate: 6,
         halfFovDeg: 22,
-        maxRangeCm: 500,
+        maxRangeCm: 700, // 500 only just reached a sideboard 4.7 m away (its ends not at all), so spots trickled in
       },
       (p: vec3) => this.placeNext(p)
     );

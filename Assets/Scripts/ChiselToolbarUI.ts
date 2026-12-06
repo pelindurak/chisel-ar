@@ -148,6 +148,10 @@ export class ChiselToolbarUI extends BaseScriptComponent {
   barPaddingCm: vec2 = new vec2(0.9, 0.9)
 
   @input
+  @hint("Left padding (cm): more than the right, so the square Chisel button clears the bar's rounded end")
+  leftPaddingCm: number = 1.6
+
+  @input
   @hint("Vertical gap between block bottom and toolbar centre, added to the block half extent (cm)")
   followOffsetCm: number = 5.5
 
@@ -290,7 +294,8 @@ export class ChiselToolbarUI extends BaseScriptComponent {
     const dividerW = 0.3
     const modesW = MODE_IDS.length * sq + (MODE_IDS.length - 1) * gap
     const innerW = modesW + dGap + dividerW + dGap + checkW
-    const barW = innerW + 2 * pad.x
+    const padL = Math.max(this.leftPaddingCm, 0)
+    const barW = innerW + padL + pad.x
     const barH = modeH + 2 * pad.y
 
     // One host carries the bar and the buttons, so setVisible toggles a single object.
@@ -298,7 +303,7 @@ export class ChiselToolbarUI extends BaseScriptComponent {
     this.content = content
     addGlassPanel(content, new vec2(barW, barH), PanelTints.toolbar, 0, -1)
 
-    let x = -innerW / 2
+    let x = -barW / 2 + padL
     for (const id of MODE_IDS) {
       this.buildCell(content, BUTTONS.find((b) => b.id === id)!, new vec2(sq, modeH), x + sq / 2)
       x += sq + gap

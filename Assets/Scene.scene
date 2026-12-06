@@ -16,7 +16,7 @@
     - !<own> c0e37a09-a4e9-4275-924d-a64c4d5cdbcb
     - !<own> 6146e78d-7bfb-4315-8250-4c822997ec93
     - !<own> 3f9ef679-698c-44c5-b7a9-95ca47fe68bf
-    - !<own> d80e9145-4a9f-4044-93c3-dbc744b227d8
+    - !<own> 1fba1c62-c154-4187-8062-a76cc7756747
   layers: !<Layers/267ee9a7-aff2-4f9d-9a49-f71214747d03>
     userLayers:
       - id: 1
@@ -284,6 +284,21 @@
   ScriptTypes:
     "":
       {}
+- !<SceneObject/1fba1c62-c154-4187-8062-a76cc7756747>
+  PrefabRemaps:
+    []
+  Name: LEAF Plugin Bridge
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> b227b2f9-52f0-48de-8e67-cf8333a8c0d7
 - !<ScriptComponent/2b7a2e59-146b-4a3d-be0f-8138b4724e13>
   PrefabRemaps:
     []
@@ -693,22 +708,6 @@
   Components:
     - !<own> b1a8c50d-de94-4e07-a005-642e3b67aab0
     - !<own> a3ebee35-35e4-4835-8914-99648e106d64
-- !<ScriptComponent/84f0f60c-a45a-473b-bb31-bb3734ab7d96>
-  PrefabRemaps:
-    []
-  Name: MessagingBridge
-  Enabled: true
-  ScriptAsset: !<reference> 9aa407db-2872-4afc-a162-cf7faf2a0f29
-  ScriptInputsDefault:
-    {}
-  ScriptTypesDefault:
-    {}
-  ScriptInputs:
-    "":
-      {}
-  ScriptTypes:
-    "":
-      {}
 - !<ScriptComponent/8560a7e2-59ab-40ed-a999-d40529b73093>
   PrefabRemaps:
     []
@@ -922,25 +921,35 @@
   Enabled: true
   ScriptAsset: !<reference> c5fcd71a-e324-46a6-87a1-58aad9cbf22f
   ScriptInputsDefault:
-    toolbarButtonCm: true
-    buttonGapCm: true
-    panelPaddingCm: true
+    modeButtonCm: true
+    checkWidthCm: true
+    modeGapCm: true
+    dividerGapCm: true
+    barPaddingCm: true
     followOffsetCm: true
     towardCameraCm: true
-    activeColor: true
-    iconSizeCm: true
+    tiltDeg: true
+    checkTextSize: true
+    modeIconCm: true
+    checkIconCm: true
+    hoverLiftCm: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
     "":
-      toolbarButtonCm: 4.800000
-      buttonGapCm: 0.600000
-      panelPaddingCm: !<float> 1.000000
+      modeButtonCm: !<float> 5.000000
+      checkWidthCm: !<float> 9.000000
+      modeGapCm: !<float> 1.000000
+      dividerGapCm: 1.500000
+      barPaddingCm: !<Vec2> {x: 2.000000, y: 1.700000}
       followOffsetCm: 5.500000
       towardCameraCm: !<float> 5.000000
-      activeColor: !<Vec4> {x: 0.450000, y: 1.000000, z: 0.780000, w: 1.000000}
+      tiltDeg: !<float> 20.000000
       labelTextSize: !<float> 32.000000
-      iconSizeCm: 1.900000
+      checkTextSize: !<float> 44.000000
+      modeIconCm: 2.400000
+      checkIconCm: 1.750000
+      hoverLiftCm: 0.800000
   ScriptTypes:
     "":
       {}
@@ -988,6 +997,22 @@
   Name: AgentInspectScript
   Enabled: true
   ScriptAsset: !<reference> 0b25079c-f5bf-4c6d-96c4-f43b89dfa213
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      {}
+  ScriptTypes:
+    "":
+      {}
+- !<ScriptComponent/b227b2f9-52f0-48de-8e67-cf8333a8c0d7>
+  PrefabRemaps:
+    []
+  Name: MessagingBridge
+  Enabled: true
+  ScriptAsset: !<reference> 9aa407db-2872-4afc-a162-cf7faf2a0f29
   ScriptInputsDefault:
     {}
   ScriptTypesDefault:
@@ -1130,21 +1155,6 @@
   ScriptTypes:
     "":
       {}
-- !<SceneObject/d80e9145-4a9f-4044-93c3-dbc744b227d8>
-  PrefabRemaps:
-    []
-  Name: LEAF Plugin Bridge
-  Enabled: true
-  Layers: 1
-  LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
-    HasSegmentScaleCompensation: false
-  Children:
-    []
-  Components:
-    - !<own> 84f0f60c-a45a-473b-bb31-bb3734ab7d96
 - !<ScriptComponent/db59a37b-b1af-4816-845c-3de926ca6ab1>
   PrefabRemaps:
     []

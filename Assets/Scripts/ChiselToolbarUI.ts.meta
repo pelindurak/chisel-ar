@@ -29,13 +29,18 @@
   ExportUid: 00000000-0000-0000-0000-000000000000
   PackagePolicy: CanBeUnpacked
   ScriptInputsHidden:
-    activeColor: false
-    buttonGapCm: false
+    barPaddingCm: false
+    checkIconCm: false
+    checkTextSize: false
+    checkWidthCm: false
+    dividerGapCm: false
     followOffsetCm: false
-    iconSizeCm: false
+    hoverLiftCm: false
     labelTextSize: false
-    panelPaddingCm: false
-    toolbarButtonCm: false
+    modeButtonCm: false
+    modeGapCm: false
+    modeIconCm: false
+    tiltDeg: false
     towardCameraCm: false
   ScriptTypesHidden:
     {}
@@ -46,23 +51,33 @@
   Attachments:
     []
   DefaultScriptInputs:
-    - toolbarButtonCm: 4.800000
-      buttonGapCm: 0.600000
-      panelPaddingCm: !<float> 1.000000
+    - modeButtonCm: !<float> 5.000000
+      checkWidthCm: !<float> 9.000000
+      modeGapCm: !<float> 1.000000
+      dividerGapCm: 1.500000
+      barPaddingCm: !<Vec2> {x: 2.000000, y: 1.700000}
       followOffsetCm: 5.500000
       towardCameraCm: !<float> 5.000000
-      activeColor: !<Vec4> {x: 0.450000, y: 1.000000, z: 0.780000, w: 1.000000}
+      tiltDeg: !<float> 20.000000
       labelTextSize: !<float> 22.000000
-      iconSizeCm: 1.900000
+      checkTextSize: !<float> 44.000000
+      modeIconCm: 2.400000
+      checkIconCm: 1.750000
+      hoverLiftCm: 0.800000
   ScriptTypes:
     -
       {}
   InputLines:
-    - '// @input float toolbarButtonCm = 4.8 {"hint":"Square button cell size (cm). Buttons are big pinch targets."}'
-    - '// @input float buttonGapCm = 0.6 {"hint":"Gap between button cells (cm)"}'
-    - '// @input float panelPaddingCm = 1 {"hint":"Panel padding around the row (cm)"}'
+    - '// @input float modeButtonCm = 5 {"hint":"Mode button size (cm), square"}'
+    - '// @input float checkWidthCm = 9 {"hint":"Check pill width (cm); its height is the mode button size"}'
+    - '// @input float modeGapCm = 1 {"hint":"Gap between mode buttons (cm)"}'
+    - '// @input float dividerGapCm = 1.5 {"hint":"Gap on each side of the divider before Check (cm)"}'
+    - '// @input vec2 barPaddingCm = {2,1.7} {"hint":"Bar padding: left/right, top/bottom (cm). Height = button + 2 x top/bottom"}'
     - '// @input float followOffsetCm = 5.5 {"hint":"Vertical gap between block bottom and toolbar centre, added to the block half extent (cm)"}'
     - '// @input float towardCameraCm = 5 {"hint":"Horizontal offset toward the camera from the block centre (cm)"}'
-    - '// @input vec4 activeColor = {0.45,1,0.78,1} {"hint":"Ring colour marking the current mode", "widget":"color"}'
-    - '// @input float labelTextSize = 32 {"hint":"Label text size (font units, not cm)"}'
-    - '// @input float iconSizeCm = 1.9 {"hint":"Icon size (cm)"}'
+    - '// @input float tiltDeg = 20 {"hint":"Tilt of the bar toward the player (degrees, top leans back)"}'
+    - '// @input float labelTextSize = 32 {"hint":"Mode label text size (font units, not cm)"}'
+    - '// @input float checkTextSize = 44 {"hint":"Check label text size (font units)"}'
+    - '// @input float modeIconCm = 2.4 {"hint":"Mode icon size (cm)"}'
+    - '// @input float checkIconCm = 1.75 {"hint":"Check icon size (cm)"}'
+    - '// @input float hoverLiftCm = 0.8 {"hint":"Hover: distance the button comes toward the hand (cm)"}'

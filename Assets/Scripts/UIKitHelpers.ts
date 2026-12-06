@@ -27,7 +27,7 @@ export const UIColors = {
 /** v2 panel tints ("light on glass"): faint tinted fill, bright rim, faint outer glow in the rim colour. */
 export type PanelTint = {fill: vec4; rim: vec4}
 
-function hex(h: string, a: number): vec4 {
+export function hex(h: string, a: number): vec4 {
   const n = parseInt(h.replace("#", ""), 16)
   return new vec4(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255, a)
 }
@@ -79,6 +79,25 @@ export function applyContentFont(content: ElementContent, role: FontRole): void 
     const t = content.textComponent
     if (t) applyFont(t, role)
   })
+}
+
+/**
+ * Fixed text colour and icon tint for a UIKit ElementContent, whatever the host button's state.
+ * The per-state colour slots are private in UIKit 4.0.1, so they are set through `any`; all four
+ * states get the same colour so UIKit's own state changes don't repaint it.
+ */
+export function setContentColors(content: ElementContent, text: vec4, icon: vec4): void {
+  const c = content as any
+  c._useThemeColors = false
+  c._defaultTextColor = text
+  c._hoveredTextColor = text
+  c._triggeredTextColor = text
+  c._inactiveTextColor = text
+  c._defaultIconTint = icon
+  c._hoveredIconTint = icon
+  c._triggeredIconTint = icon
+  c._inactiveIconTint = icon
+  content.markColorsDirty()
 }
 
 export const PANEL_RIM_CM = 0.35

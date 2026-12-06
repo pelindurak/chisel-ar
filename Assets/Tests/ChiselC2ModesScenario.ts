@@ -38,15 +38,15 @@ export class ChiselC2ModesScenario extends Scenario {
     await waitReady(main)
     const ix = new ChiselLeafInteractor()
     await pickStatue(ix, main, 0) // house 3x3x3
-    const toolbar = main.toolbar as any
+    const toolbar = main.toolbar
 
-    // Mode buttons: mode + highlight ring
+    // Mode buttons: mode + only that button shows as selected (solid mode colour)
     for (const m of ["mark", "restore", "move", "chisel"]) {
       await pressButton(ix, m)
       expect(main.getState().mode).toBe(m)
-      expect(main.toolbar.getMode()).toBe(m)
-      for (const o of ["chisel", "mark", "restore", "move"]) {
-        expect(toolbar.rings[o].opacity).toBe(o === m ? 1 : 0)
+      expect(toolbar.getMode()).toBe(m)
+      for (const o of ["chisel", "mark", "restore", "move"] as const) {
+        expect(toolbar.getButtonState(o) === "selected").toBe(o === m)
       }
       log(`C2 mode ${m}: state+highlight ok`)
     }

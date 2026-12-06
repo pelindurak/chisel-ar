@@ -1,20 +1,20 @@
-// ChiselToolbarUI.ts — passive UIKit toolbar view for Chisel.
-// Row of five big pinch targets under the active puzzle block: four radio-style mode buttons
-// (Chisel / Mark / Restore / Move-Rotate) and a primary Check button.
-// The current mode is highlighted with a vibrant ring; hover/press highlight comes from the
-// UIKit System3 button states. Follows the block via setAnchor() (yaw-only billboard, world-up).
+// ChiselToolbarUI.ts — the v2 toolbar under the active puzzle block (buttons B1–B5).
+// Four mode squares (Chisel / Mark / Restore / Move-Rotate), a divider, then the Check pill.
+// Each mode owns one colour (what it does to cubes). States follow the v2 Buttons board:
+// idle, hover (+0.8 cm toward the hand, x1.08, full rim + glow), pressed (x0.9, mode colour 60%),
+// selected (solid mode colour, white rim, ink content) and disabled (faint glass, content 35%).
+//
+// Each cell: Face_<id> (animated: hover lift and scale) carrying our own rounded rect (fill + rim)
+// and glow band, and Button_<id>, a UIKit Button whose own visual is hidden (Ghost, opacity 0).
+// The Button gives the collider, pinch and hover events, and hosts the icon + Mogra label.
+// LEAF tests pinch the Interactable named Button_<id>.
 //
 // Installed line: UIKit 4.0.1 / InteractionKit 4.0.
-// Host: scene-root authored SceneObject 'ChiselToolbar' carrying this script; the button
-// cells are attached at runtime under one content host on that root.
 
 import Event, {PublicApi} from "InteractionKit.lspkg/Utils/Event"
 import {Button} from "UIKit.lspkg/Scripts/Components/Button/Button"
 import {addContentToElement} from "UIKit.lspkg/Scripts/Components/Content/ElementContentFactory"
-import {TextAlignment} from "UIKit.lspkg/Scripts/Components/Content/ElementContent"
-import {FlexLayout} from "UIKit.lspkg/Scripts/Components/Layout2D/Flex/FlexLayout"
-import {FlexItem} from "UIKit.lspkg/Scripts/Components/Layout2D/Flex/FlexItem"
-import {FlexAlign, FlexDirection, FlexJustify} from "UIKit.lspkg/Scripts/Components/Layout2D/Flex/FlexTypes"
+import {ElementContent, TextAlignment} from "UIKit.lspkg/Scripts/Components/Content/ElementContent"
 import {RoundedRectangle} from "UIKit.lspkg/Scripts/Visuals/RoundedRectangle/RoundedRectangle"
 import {ChiselMode} from "./ChiselSceneContracts"
 import {
@@ -23,7 +23,9 @@ import {
   applyContentFont,
   createChild,
   getCameraWorldPos,
+  hex,
   PanelTints,
+  setContentColors,
   towardCameraFlat,
   UI_THEME,
   yawTowardCamera,
@@ -32,32 +34,114 @@ import {
 
 export type ChiselToolbarButtonId = "chisel" | "mark" | "restore" | "move" | "check"
 
-type ButtonSpec = {id: ChiselToolbarButtonId; label: string; icon: string; style: string}
+type ButtonSpec = {id: ChiselToolbarButtonId; label: string; icon: string}
 
-// Icon paths are the exact assets imported by the icon step (.clad/steps/icon.json), relative to this script.
 const BUTTONS: ButtonSpec[] = [
-  {id: "chisel", label: "Chisel", icon: "../Icons/carpenter.png", style: "Primary"},
-  {id: "mark", label: "Mark", icon: "../Icons/pin_drop.png", style: "Primary"},
-  {id: "restore", label: "Restore", icon: "../Icons/settings_backup_restore.png", style: "Primary"},
-  {id: "move", label: "Move\nRotate", icon: "../Icons/open_with.png", style: "Primary"},
-  {id: "check", label: "Check", icon: "../Icons/task_alt.png", style: "Prism"}
+  {id: "chisel", label: "Chisel", icon: "../Icons/v2/chisel-icon-chisel.png"},
+  {id: "mark", label: "Mark", icon: "../Icons/v2/chisel-icon-mark.png"},
+  {id: "restore", label: "Restore", icon: "../Icons/v2/chisel-icon-restore.png"},
+  {id: "move", label: "Move\nRotate", icon: "../Icons/v2/chisel-icon-move.png"},
+  {id: "check", label: "Check", icon: "../Icons/v2/chisel-icon-check.png"}
 ]
 
 const MODE_IDS: ChiselMode[] = ["chisel", "mark", "restore", "move"]
 
+/** Mode colour, and the light rim it gets when pressed. */
+const MODE_COLOR: Record<string, vec4> = {
+  chisel: hex("#FFC93C", 1),
+  mark: hex("#5FD3F3", 1),
+  restore: hex("#C9B8FF", 1),
+  move: hex("#FFA8D4", 1)
+}
+const MODE_LIGHT: Record<string, vec4> = {
+  chisel: hex("#FFF0C2", 1),
+  mark: hex("#DDF7FF", 1),
+  restore: hex("#EFE8FF", 1),
+  move: hex("#FFE3F1", 1)
+}
+
+const CREAM = hex("#FFFAF0", 1)
+const RIM = hex("#FFF4E0", 1)
+const GLASS = hex("#8E9CF5", 1)
+const INK = hex("#2E2550", 1)
+const NONE = new vec4(0, 0, 0, 0)
+
+const GLOW_CM = 0.5
+
+type VisState = "idle" | "hover" | "pressed" | "selected" | "disabled"
+
+/** What one cell looks like in one state. */
+type Look = {fill: vec4; rim: vec4; rimCm: number; glow: vec4; text: vec4; icon: vec4}
+
+function withA(c: vec4, a: number): vec4 {
+  return new vec4(c.x, c.y, c.z, a)
+}
+
+function modeLook(id: string, st: VisState): Look {
+  const c = MODE_COLOR[id]
+  switch (st) {
+    case "hover":
+      return {fill: withA(GLASS, 0.42), rim: RIM, rimCm: 0.375, glow: withA(RIM, 0.35), text: CREAM, icon: c}
+    case "pressed":
+      return {fill: withA(c, 0.6), rim: MODE_LIGHT[id], rimCm: 0.375, glow: NONE, text: CREAM, icon: CREAM}
+    case "selected":
+      return {fill: c, rim: new vec4(1, 1, 1, 1), rimCm: 0.35, glow: withA(c, 0.4), text: INK, icon: INK}
+    case "disabled":
+      return {fill: withA(GLASS, 0.1), rim: withA(RIM, 0.28), rimCm: 0.25, glow: NONE, text: withA(CREAM, 0.35), icon: withA(CREAM, 0.35)}
+    default:
+      return {fill: withA(GLASS, 0.22), rim: withA(RIM, 0.55), rimCm: 0.25, glow: NONE, text: CREAM, icon: c}
+  }
+}
+
+function checkLook(st: VisState): Look {
+  switch (st) {
+    case "hover":
+      return {fill: hex("#7CF0B6", 1), rim: new vec4(1, 1, 1, 1), rimCm: 0.44, glow: hex("#5EE0A0", 0.5), text: hex("#16523A", 1), icon: hex("#16523A", 1)}
+    case "pressed":
+      return {fill: hex("#3FCB89", 1), rim: hex("#C8FFE4", 1), rimCm: 0.375, glow: NONE, text: hex("#0E3A28", 1), icon: hex("#0E3A28", 1)}
+    case "disabled":
+      return {fill: hex("#5EE0A0", 0.18), rim: hex("#C8FFE4", 0.35), rimCm: 0.25, glow: NONE, text: withA(CREAM, 0.35), icon: withA(CREAM, 0.35)}
+    default:
+      return {fill: hex("#5EE0A0", 1), rim: hex("#E9FFF4", 1), rimCm: 0.375, glow: NONE, text: hex("#16523A", 1), icon: hex("#16523A", 1)}
+  }
+}
+
+type Cell = {
+  spec: ButtonSpec
+  face: SceneObject
+  rect: RoundedRectangle
+  glow: RoundedRectangle
+  button: Button
+  content: ElementContent
+  hovered: boolean
+  pressed: boolean
+  pressedAt: number
+  hoverAmt: number
+  pressAmt: number
+  lastState: VisState | null
+}
+
 @component
 export class ChiselToolbarUI extends BaseScriptComponent {
   @input
-  @hint("Square button cell size (cm). Buttons are big pinch targets.")
-  toolbarButtonCm: number = 4.8
+  @hint("Mode button size (cm), square")
+  modeButtonCm: number = 5
 
   @input
-  @hint("Gap between button cells (cm)")
-  buttonGapCm: number = 0.6
+  @hint("Check pill width (cm); its height is the mode button size")
+  checkWidthCm: number = 9
 
   @input
-  @hint("Panel padding around the row (cm)")
-  panelPaddingCm: number = 1.0
+  @hint("Gap between mode buttons (cm)")
+  modeGapCm: number = 1.0
+
+  @input
+  @hint("Gap on each side of the divider before Check (cm)")
+  dividerGapCm: number = 1.5
+
+  @input
+  @hint("Bar padding: left/right, top/bottom (cm). Height = button + 2 x top/bottom")
+  barPaddingCm: vec2 = new vec2(2.0, 1.7)
 
   @input
   @hint("Vertical gap between block bottom and toolbar centre, added to the block half extent (cm)")
@@ -68,17 +152,28 @@ export class ChiselToolbarUI extends BaseScriptComponent {
   towardCameraCm: number = 5.0
 
   @input
-  @widget(new ColorWidget())
-  @hint("Ring colour marking the current mode")
-  activeColor: vec4 = new vec4(0.45, 1.0, 0.78, 1.0)
+  @hint("Tilt of the bar toward the player (degrees, top leans back)")
+  tiltDeg: number = 20
 
   @input
-  @hint("Label text size (font units, not cm)")
+  @hint("Mode label text size (font units, not cm)")
   labelTextSize: number = 32
 
   @input
-  @hint("Icon size (cm)")
-  iconSizeCm: number = 1.9
+  @hint("Check label text size (font units)")
+  checkTextSize: number = 44
+
+  @input
+  @hint("Mode icon size (cm)")
+  modeIconCm: number = 2.4
+
+  @input
+  @hint("Check icon size (cm)")
+  checkIconCm: number = 1.75
+
+  @input
+  @hint("Hover: distance the button comes toward the hand (cm)")
+  hoverLiftCm: number = 0.8
 
   private onModeSelectedEvent = new Event<ChiselMode>()
   public readonly onModeSelected: PublicApi<ChiselMode> = this.onModeSelectedEvent.publicApi()
@@ -87,21 +182,21 @@ export class ChiselToolbarUI extends BaseScriptComponent {
   public readonly onCheck: PublicApi<void> = this.onCheckEvent.publicApi()
 
   private content: SceneObject | null = null
-  private buttons: Partial<Record<ChiselToolbarButtonId, Button>> = {}
-  private rings: Partial<Record<ChiselToolbarButtonId, RoundedRectangle>> = {}
+  private cells: Partial<Record<ChiselToolbarButtonId, Cell>> = {}
   private mode: ChiselMode = "chisel"
   private enabledState: boolean = true
   private built: boolean = false
 
   onAwake(): void {
     this.build()
+    this.createEvent("UpdateEvent").bind(() => this.animate())
   }
 
-  // ---------------------------------------------------------------- public API (ui_api contract)
+  // ---------------------------------------------------------------- public API
 
   public setMode(mode: ChiselMode): void {
     this.mode = mode
-    this.refreshHighlights()
+    this.refreshLooks()
   }
 
   public setVisible(visible: boolean): void {
@@ -113,11 +208,16 @@ export class ChiselToolbarUI extends BaseScriptComponent {
   public setEnabled(enabled: boolean): void {
     this.enabledState = enabled
     for (const spec of BUTTONS) {
-      const b = this.buttons[spec.id]
-      if (b) {
-        b.inactive = !enabled
+      const c = this.cells[spec.id]
+      if (c) {
+        c.button.inactive = !enabled
+        if (!enabled) {
+          c.hovered = false
+          c.pressed = false
+        }
       }
     }
+    this.refreshLooks()
   }
 
   /** Where the row's centre goes for a block: below it, in front of its front face (big blocks would otherwise hide the row). */
@@ -135,22 +235,28 @@ export class ChiselToolbarUI extends BaseScriptComponent {
     // Keep the row's apparent size constant (as if it were 60 cm away) whatever the block size.
     const s = Math.max(0.5, Math.min(1.4, pos.distance(cam) / 60))
     t.setWorldScale(new vec3(s, s, s))
-    t.setWorldRotation(yawTowardCamera(pos, cam))
+    // Yaw to face the player, then lean the top back so the face points up toward the eyes.
+    const tilt = quat.angleAxis((-this.tiltDeg * Math.PI) / 180, vec3.right())
+    t.setWorldRotation(yawTowardCamera(pos, cam).multiply(tilt))
   }
 
   public getButtonWorldPos(id: ChiselToolbarButtonId): vec3 {
-    const b = this.buttons[id]
-    if (!b) {
+    const c = this.cells[id]
+    if (!c) {
       return this.getTransform().getWorldPosition()
     }
-    return b.getSceneObject().getTransform().getWorldPosition()
+    return c.button.getSceneObject().getTransform().getWorldPosition()
   }
-
-  // ---------------------------------------------------------------- extensions (additive)
 
   /** Current mode shown as selected. */
   public getMode(): ChiselMode {
     return this.mode
+  }
+
+  /** The look a button shows now: idle, hover, pressed, selected or disabled (for tests). */
+  public getButtonState(id: ChiselToolbarButtonId): string {
+    const c = this.cells[id]
+    return c ? this.stateOf(c) : "missing"
   }
 
   /** Whether the toolbar content host is visible. */
@@ -171,71 +277,78 @@ export class ChiselToolbarUI extends BaseScriptComponent {
     }
     this.built = true
 
-    const cell = Math.max(this.toolbarButtonCm, 1)
-    const gap = Math.max(this.buttonGapCm, 0)
-    const pad = Math.max(this.panelPaddingCm, 0)
-    const panelW = BUTTONS.length * cell + (BUTTONS.length - 1) * gap + 2 * pad
-    const panelH = cell + 2 * pad
+    const sq = Math.max(this.modeButtonCm, 1)
+    const checkW = Math.max(this.checkWidthCm, sq)
+    const gap = Math.max(this.modeGapCm, 0)
+    const dGap = Math.max(this.dividerGapCm, 0)
+    const pad = this.barPaddingCm
+    const dividerW = 0.3
+    const modesW = MODE_IDS.length * sq + (MODE_IDS.length - 1) * gap
+    const innerW = modesW + dGap + dividerW + dGap + checkW
+    const barW = innerW + 2 * pad.x
+    const barH = sq + 2 * pad.y
 
-    // One host carries the backing AND the content, so setVisible toggles a single object.
+    // One host carries the bar and the buttons, so setVisible toggles a single object.
     const content = createChild("ToolbarContent", this.getSceneObject())
     this.content = content
-    addGlassPanel(content, new vec2(panelW, panelH), PanelTints.toolbar, 0, -1)
+    addGlassPanel(content, new vec2(barW, barH), PanelTints.toolbar, 0, -1)
 
-    // Row layout: Flex, never hand-placed X/Y.
-    const row = content.createComponent(FlexLayout.getTypeName()) as FlexLayout
-    row.direction = FlexDirection.Row
-    row.width = panelW
-    row.height = panelH
-    row.justifyContent = FlexJustify.Center
-    row.alignItems = FlexAlign.Center
-    row.columnGap = gap
-    row.paddingTop = pad
-    row.paddingBottom = pad
-    row.paddingLeft = pad
-    row.paddingRight = pad
-
-    for (const spec of BUTTONS) {
-      this.buildCell(content, spec, cell)
+    let x = -innerW / 2
+    for (const id of MODE_IDS) {
+      this.buildCell(content, BUTTONS.find((b) => b.id === id)!, new vec2(sq, sq), x + sq / 2)
+      x += sq + gap
     }
-    row.refreshChildren()
+    x += dGap - gap
 
-    this.refreshHighlights()
+    // Divider: thin cream bar, 4/5 of the button height.
+    const divObj = createChild("ToolbarDivider", content, Z_LIFT)
+    divObj.getTransform().setLocalPosition(new vec3(x + dividerW / 2, 0, Z_LIFT))
+    addRoundedRect(divObj, new vec2(dividerW, sq * 0.8), dividerW / 2, withA(RIM, 0.5), 1)
+    x += dividerW + dGap
+
+    this.buildCell(content, BUTTONS.find((b) => b.id === "check")!, new vec2(checkW, sq), x + checkW / 2)
+
+    this.refreshLooks()
     this.setEnabled(this.enabledState)
   }
 
-  private buildCell(parent: SceneObject, spec: ButtonSpec, cell: number): void {
-    // Cell = flex item + selection ring surface (layer 1, lifted +Z over the backing).
-    const cellObj = createChild("Cell_" + spec.id, parent, Z_LIFT)
-    const item = cellObj.createComponent(FlexItem.getTypeName()) as FlexItem
-    item.flexGrow = 0
-    item.flexShrink = 0
-    const ring = addRoundedRect(cellObj, new vec2(cell, cell), 0.9, new vec4(0, 0, 0, 0), 1, {
-      size: 0.32,
-      color: this.activeColor
-    })
-    ring.opacity = 0
-    this.rings[spec.id] = ring
+  private buildCell(parent: SceneObject, spec: ButtonSpec, size: vec2, centerX: number): void {
+    const isCheck = spec.id === "check"
+    const radius = isCheck ? size.y / 2 : 1.375
 
-    // Button face (layer 2, lifted +Z over the ring), inset so the ring frames it.
-    const btnObj = createChild("Button_" + spec.id, cellObj, Z_LIFT)
+    const cellObj = createChild("Cell_" + spec.id, parent, Z_LIFT)
+    cellObj.getTransform().setLocalPosition(new vec3(centerX, 0, Z_LIFT))
+
+    // Face: everything that lifts and scales with hover / press.
+    const face = createChild("Face_" + spec.id, cellObj)
+    const glowObj = createChild("Glow_" + spec.id, face, -Z_LIFT / 2)
+    const glow = addRoundedRect(
+      glowObj,
+      new vec2(size.x + 2 * GLOW_CM, size.y + 2 * GLOW_CM),
+      radius + GLOW_CM,
+      NONE,
+      1,
+      {size: GLOW_CM, color: NONE}
+    )
+    const rect = addRoundedRect(face, size, radius, NONE, 1, {size: 0.25, color: NONE})
+
+    // UIKit Button: input + content host only; its own visual is hidden.
+    const btnObj = createChild("Button_" + spec.id, face, Z_LIFT)
     const button = btnObj.createComponent(Button.getTypeName()) as Button
-    button.setVariant({theme: UI_THEME, shape: "Rectangle", style: spec.style})
-    const face = cell - 0.5
-    button.size = new vec3(face, face, 1)
+    button.setVariant({theme: UI_THEME, shape: "Rectangle", style: "Ghost"})
+    button.opacity = 0
+    button.size = new vec3(size.x, size.y, 1)
     button.renderOrder = 2
     button.initialize()
-    button.onTriggerUp.add(() => this.handlePress(spec.id))
-    this.buttons[spec.id] = button
 
     const icon = this.loadIcon(spec.icon)
     const content = addContentToElement(btnObj, {
       text: spec.label,
       leadingIcon: icon ?? undefined,
-      iconLayout: "top",
+      iconLayout: isCheck ? "left" : "top",
       textAlignment: TextAlignment.Center,
-      textSize: this.labelTextSize,
-      spacing: 0.25
+      textSize: isCheck ? this.checkTextSize : this.labelTextSize,
+      spacing: isCheck ? 0.5 : 0.2
     })
     applyContentFont(content, "button")
     if (spec.label.indexOf("\n") >= 0) {
@@ -246,26 +359,71 @@ export class ChiselToolbarUI extends BaseScriptComponent {
       })
     }
     if (icon) {
-      content.leadingIconSize = this.iconSizeCm
+      content.leadingIconSize = isCheck ? this.checkIconCm : this.modeIconCm
     }
+
+    const cell: Cell = {
+      spec,
+      face,
+      rect,
+      glow,
+      button,
+      content,
+      hovered: false,
+      pressed: false,
+      pressedAt: 0,
+      hoverAmt: 0,
+      pressAmt: 0,
+      lastState: null
+    }
+    this.cells[spec.id] = cell
+
+    // Re-apply our colours once UIKit has built the content (its init paints theme colours).
+    content.onInitialized.add(() => {
+      cell.lastState = null
+      this.applyLook(cell)
+    })
+
+    button.onHoverEnter.add(() => {
+      cell.hovered = true
+      this.applyLook(cell)
+    })
+    button.onHoverExit.add(() => {
+      cell.hovered = false
+      this.applyLook(cell)
+    })
+    button.onTriggerDown.add(() => {
+      cell.pressed = true
+      cell.pressedAt = getTime()
+      this.applyLook(cell)
+    })
+    const endPress = () => {
+      cell.pressed = false
+      this.applyLook(cell)
+    }
+    button.onTriggerUp.add(() => {
+      endPress()
+      this.handlePress(spec.id)
+    })
+    button.onTriggerEndOutside.add(endPress)
+    button.onTriggerCanceled.add(endPress)
   }
 
   // Literal requireAsset calls so Lens Studio resolves and bundles each icon statically.
   private loadIcon(path: string): Texture | null {
     try {
       switch (path) {
-        case "../Icons/carpenter.png": return requireAsset("../Icons/carpenter.png") as Texture
-        case "../Icons/pin_drop.png": return requireAsset("../Icons/pin_drop.png") as Texture
-        case "../Icons/settings_backup_restore.png": return requireAsset("../Icons/settings_backup_restore.png") as Texture
-        case "../Icons/open_with.png": return requireAsset("../Icons/open_with.png") as Texture
-        case "../Icons/task_alt.png": return requireAsset("../Icons/task_alt.png") as Texture
+        case "../Icons/v2/chisel-icon-chisel.png": return requireAsset("../Icons/v2/chisel-icon-chisel.png") as Texture
+        case "../Icons/v2/chisel-icon-mark.png": return requireAsset("../Icons/v2/chisel-icon-mark.png") as Texture
+        case "../Icons/v2/chisel-icon-restore.png": return requireAsset("../Icons/v2/chisel-icon-restore.png") as Texture
+        case "../Icons/v2/chisel-icon-move.png": return requireAsset("../Icons/v2/chisel-icon-move.png") as Texture
+        case "../Icons/v2/chisel-icon-check.png": return requireAsset("../Icons/v2/chisel-icon-check.png") as Texture
       }
     } catch (e) {
       print("[ChiselToolbarUI] icon missing, text-only: " + path + " " + e)
     }
     return null
   }
-
 
   // ---------------------------------------------------------------- behaviour
 
@@ -279,21 +437,53 @@ export class ChiselToolbarUI extends BaseScriptComponent {
     }
     const mode = id as ChiselMode
     this.mode = mode
-    this.refreshHighlights()
+    this.refreshLooks()
     this.onModeSelectedEvent.invoke(mode)
   }
 
-  private refreshHighlights(): void {
-    for (const m of MODE_IDS) {
-      const ring = this.rings[m]
-      if (ring) {
-        ring.borderColor = this.activeColor
-        ring.opacity = m === this.mode ? 1 : 0
-      }
+  private stateOf(c: Cell): VisState {
+    if (!this.enabledState) return "disabled"
+    if (c.pressed) return "pressed"
+    if (c.spec.id !== "check" && c.spec.id === this.mode) return "selected"
+    if (c.hovered) return "hover"
+    return "idle"
+  }
+
+  private refreshLooks(): void {
+    for (const spec of BUTTONS) {
+      const c = this.cells[spec.id]
+      if (c) this.applyLook(c)
     }
-    const cr = this.rings.check
-    if (cr) {
-      cr.opacity = 0
+  }
+
+  private applyLook(c: Cell): void {
+    const st = this.stateOf(c)
+    if (st === c.lastState) return
+    c.lastState = st
+    const look = c.spec.id === "check" ? checkLook(st) : modeLook(c.spec.id, st)
+    c.rect.backgroundColor = look.fill
+    c.rect.borderColor = look.rim
+    c.rect.borderSize = look.rimCm
+    c.glow.borderColor = look.glow
+    setContentColors(c.content, look.text, look.icon)
+  }
+
+  /** Hover lift / scale and press squash, eased every frame. A press shows for at least 90 ms. */
+  private animate(): void {
+    const dt = getDeltaTime()
+    const k = 1 - Math.exp(-dt * 22)
+    const now = getTime()
+    for (const spec of BUTTONS) {
+      const c = this.cells[spec.id]
+      if (!c) continue
+      const hoverOn = this.enabledState && c.hovered ? 1 : 0
+      const pressOn = this.enabledState && (c.pressed || now - c.pressedAt < 0.09) ? 1 : 0
+      c.hoverAmt += (hoverOn - c.hoverAmt) * k
+      c.pressAmt += (pressOn - c.pressAmt) * k
+      const s = (1 + 0.08 * c.hoverAmt) * (1 - 0.1 * c.pressAmt)
+      const t = c.face.getTransform()
+      t.setLocalScale(new vec3(s, s, s))
+      t.setLocalPosition(new vec3(0, 0, this.hoverLiftCm * c.hoverAmt))
     }
   }
 }

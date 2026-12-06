@@ -24,7 +24,8 @@ The game was complete on 2026-12-04 and every done-criterion test passed. It has
   - U1 start hint, U3 toast and U4 tutorial card restyled;
   - logo outline off, soft cream glow 0.4 cm (`c5c1dd3`);
   - fonts: Mogra for titles and buttons, Rubik for body (`b3b11f2`); toolbar labels size 32, "Move / Rotate" on two lines (`face903`).
-- **Next: step 3** (toolbar and buttons).
+- **Redesign step 3 is done** (toolbar B1–B5 `6f0eb9b`, tutorial buttons B6/B7 `c95916a`). c2, c3, c4, s1, t1 and t2 pass after it. Hover and the 90 ms press can't be captured with MCP; check them by hand in Preview 1.
+- **Next: step 4** (statues, plinth, trophy, arrow).
 - **Tests:**
   - c1, c3, t1 and t2 pass after step 2. c2, c4 and c5 passed after step 1.
   - **c6 fails:** "only 2 statues placed" within 30 s, with statues landing at z ≈ −460. This started before step 2; the cause is unknown.
@@ -241,7 +242,15 @@ Material: colour = mix(vertexColour, numberInk, atlasAlpha).
   - `showSuccess("Nice!")` turns it mint until the next step loads. "Nice!" used to show in the toast.
   - `getText()` still returns "Step n of N: title" + body, because the tutorial tests match on it.
 - **Logo:** outline off on ChiselLogo only (`outline` input on `ChiselBlockTitle`). "Solved!" keeps its ink outlines.
-- **U2 and U5:** have the glass panel only. Their sizes and button states are step 3.
+- **U5:** has the glass panel only.
+
+**Buttons (step 3):**
+- **Pattern** (toolbar and tutorial card): each button is a `Face_<id>` object (scaled and lifted on hover/press) holding our own RoundedRectangle (fill + rim) and a border-only glow rect, plus a UIKit Button whose own visual is hidden (style Ghost, opacity 0). The Button gives the collider, pinch and hover events, and hosts the icon and Mogra label. Object names `Button_<id>` and `TutorialButton_<id>` are kept for the tests.
+- **Content colours:** `setContentColors()` in `UIKitHelpers.ts` sets ElementContent's private per-state colours all to one value, so UIKit's own state changes don't repaint them.
+- **Toolbar:** 4 mode squares 5 × 5 cm (icon 2.4 cm, label size 32, "Move / Rotate" on two lines as the user chose), 1 cm gaps, a 0.3 cm divider with 1.5 cm on each side, Check 9 × 5 cm pill (icon 1.75 cm, label 44). Bar 39.3 × 8.4 cm, not the spec's 46 cm: it follows the Buttons board's spacing. Tilted 20° (`tiltDeg`). `getButtonState(id)` returns the look for tests.
+- **Check colours:** dark green content (#16523A) on solid mint, as on the board; it reads as carved on the glasses.
+- **B6/B7:** outline pills 4 cm tall; Skip step 8 cm, Exit tutorial 9 cm (so its label stays on one line), 0.6 cm apart. Exit has the quieter rim (55%) and soft-blue label.
+- Disabled has a faint solid rim, not a dashed one.
 
 ---
 
@@ -387,7 +396,7 @@ Scenarios live in `Assets/Tests/` and are registered in `LeafIndex.ts`. Each `cN
 ## Next steps
 
 1. ~~Step 2~~ done (fonts, logo glow).
-2. **Step 3:** restyle the toolbar and buttons B1–B7: the v2 icons, mode colours, the 46 × 8.4 cm pill 12 cm below the block tilted 20°, and the idle / hover / pressed / selected / disabled states.
+2. ~~Step 3~~ done (toolbar and buttons B1–B7).
 3. **Step 4:** statue materials (grey, hover, solved), plinth mesh, trophy grey/gold, the 1.5 cm gold arrow.
 4. **Step 5:** motion (C7 pop, check-wrong wobble, M6 solve sequence) and the sound changes.
 5. **Step 6:** compare each screen with the Start, Solve and Tutorial mockups.

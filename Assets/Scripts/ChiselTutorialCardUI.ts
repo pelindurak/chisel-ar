@@ -8,15 +8,19 @@
 import Event, {PublicApi} from "InteractionKit.lspkg/Utils/Event"
 import {Button} from "UIKit.lspkg/Scripts/Components/Button/Button"
 import {addContentToElement} from "UIKit.lspkg/Scripts/Components/Content/ElementContentFactory"
-import {TextAlignment} from "UIKit.lspkg/Scripts/Components/Content/ElementContent"
+import {ElementContent, TextAlignment} from "UIKit.lspkg/Scripts/Components/Content/ElementContent"
+import {RoundedRectangle} from "UIKit.lspkg/Scripts/Visuals/RoundedRectangle/RoundedRectangle"
 import {
   addGlassPanel,
+  addRoundedRect,
   addText,
   applyContentFont,
   createChild,
   getCameraWorldPos,
   GlassPanel,
+  hex,
   PanelTints,
+  setContentColors,
   TextColors,
   towardCameraFlat,
   UI_THEME,
@@ -26,11 +30,54 @@ import {
 
 export type TutorialCardButtonId = "skip" | "exit"
 
+type PillState = "idle" | "hover" | "pressed" | "disabled"
+type PillLook = {fill: vec4; rim: vec4; rimCm: number; glow: vec4; text: vec4; scale: number}
+
+const NONE = new vec4(0, 0, 0, 0)
+const GLOW_CM = 0.5
+
+/** B6 (Skip step) and B7 (Exit tutorial, quieter rim and label): outline pills on glass. */
+function pillLook(id: TutorialCardButtonId, st: PillState): PillLook {
+  const quiet = id === "exit"
+  switch (st) {
+    case "hover":
+      return {fill: hex("#8E9CF5", 0.36), rim: hex("#FFF4E0", 1), rimCm: 0.375, glow: hex("#FFF4E0", 0.3), text: TextColors.primary, scale: 1.06}
+    case "pressed":
+      return {fill: hex("#FFF4E0", 0.32), rim: hex("#FFF4E0", 1), rimCm: 0.375, glow: NONE, text: TextColors.primary, scale: 0.92}
+    case "disabled":
+      return {fill: NONE, rim: hex("#FFF4E0", 0.25), rimCm: 0.25, glow: NONE, text: hex("#FFFAF0", 0.32), scale: 1}
+    default:
+      return {
+        fill: hex("#8E9CF5", 0.12),
+        rim: hex("#FFF4E0", quiet ? 0.55 : 0.9),
+        rimCm: 0.25,
+        glow: NONE,
+        text: quiet ? TextColors.secondary : TextColors.primary,
+        scale: 1
+      }
+  }
+}
+
+type Pill = {
+  id: TutorialCardButtonId
+  face: SceneObject
+  rect: RoundedRectangle
+  glow: RoundedRectangle
+  content: ElementContent
+  hovered: boolean
+  pressed: boolean
+  pressedAt: number
+  scale: number
+  lastState: PillState | null
+}
+
 const PAD_X = 2.0 // card padding left/right (cm)
 const PAD_Y = 1.6 // card padding top/bottom (cm)
 const COUNTER_H = 1.6 // counter line height (cm)
 const TITLE_H = 2.4 // title line height (cm)
-const BUTTON_W = 8 // B6/B7 (cm)
+const BUTTON_W = 8 // B6 Skip step (cm)
+const EXIT_W = 9 // B7 Exit tutorial: wider so its label stays on one line
+const BUTTON_GAP = 0.6
 const BUTTON_H = 4
 
 @component
@@ -77,6 +124,7 @@ export class ChiselTutorialCardUI extends BaseScriptComponent {
   private body: Text | null = null
   private stepLine = ""
   private buttons: Partial<Record<TutorialCardButtonId, Button>> = {}
+  private pills: Pill[] = []
   private enabledState = true
 
   onAwake(): void {
@@ -111,23 +159,99 @@ export class ChiselTutorialCardUI extends BaseScriptComponent {
     this.body.verticalAlignment = VerticalAlignment.Top
 
     const by = bottom + BUTTON_H / 2
-    this.buildButton(content, "skip", "Skip step", new vec3(-w / 2 + PAD_X + BUTTON_W / 2, by, Z_LIFT))
-    this.buildButton(content, "exit", "Exit tutorial", new vec3(-w / 2 + PAD_X + BUTTON_W * 1.5 + 0.8, by, Z_LIFT))
+    this.buildButton(content, "skip", "Skip step", BUTTON_W, new vec3(-w / 2 + PAD_X + BUTTON_W / 2, by, Z_LIFT))
+    this.buildButton(content, "exit", "Exit tutorial", EXIT_W, new vec3(-w / 2 + PAD_X + BUTTON_W + BUTTON_GAP + EXIT_W / 2, by, Z_LIFT))
     content.enabled = false
+    this.createEvent("UpdateEvent").bind(() => this.animate())
   }
 
-  private buildButton(parent: SceneObject, id: TutorialCardButtonId, label: string, pos: vec3): void {
-    const obj = createChild("TutorialButton_" + id, parent, Z_LIFT)
-    obj.getTransform().setLocalPosition(pos)
+  // Face (scaled on hover / press) carries our pill rect and glow, and the UIKit Button
+  // (TutorialButton_<id>, visual hidden) that gives the pinch, hover and the Mogra label.
+  private buildButton(parent: SceneObject, id: TutorialCardButtonId, label: string, width: number, pos: vec3): void {
+    const cell = createChild("TutorialCell_" + id, parent, Z_LIFT)
+    cell.getTransform().setLocalPosition(pos)
+    const face = createChild("TutorialFace_" + id, cell)
+    const r = BUTTON_H / 2
+    const glowObj = createChild("TutorialGlow_" + id, face, -Z_LIFT / 2)
+    const glow = addRoundedRect(glowObj, new vec2(width + 2 * GLOW_CM, BUTTON_H + 2 * GLOW_CM), r + GLOW_CM, NONE, 1, {
+      size: GLOW_CM,
+      color: NONE
+    })
+    const rect = addRoundedRect(face, new vec2(width, BUTTON_H), r, NONE, 1, {size: 0.25, color: NONE})
+
+    const obj = createChild("TutorialButton_" + id, face, Z_LIFT)
     const button = obj.createComponent(Button.getTypeName()) as Button
-    button.setVariant({theme: UI_THEME, shape: "Rectangle", style: id === "skip" ? "Primary" : "Secondary"})
-    button.size = new vec3(BUTTON_W, BUTTON_H, 1)
+    button.setVariant({theme: UI_THEME, shape: "Capsule", style: "Ghost"})
+    button.opacity = 0
+    button.size = new vec3(width, BUTTON_H, 1)
     button.renderOrder = 2
     button.initialize()
-    button.onTriggerUp.add(() => this.handlePress(id))
     const content = addContentToElement(obj, {text: label, textAlignment: TextAlignment.Center, textSize: this.buttonTextSize})
     applyContentFont(content, "button")
+    content.wrapText = false // one line, as on the Buttons board
     this.buttons[id] = button
+
+    const pill: Pill = {id, face, rect, glow, content, hovered: false, pressed: false, pressedAt: -1, scale: 1, lastState: null}
+    this.pills.push(pill)
+    content.onInitialized.add(() => {
+      pill.lastState = null
+      this.applyLook(pill)
+    })
+    button.onHoverEnter.add(() => {
+      pill.hovered = true
+      this.applyLook(pill)
+    })
+    button.onHoverExit.add(() => {
+      pill.hovered = false
+      this.applyLook(pill)
+    })
+    button.onTriggerDown.add(() => {
+      pill.pressed = true
+      pill.pressedAt = getTime()
+      this.applyLook(pill)
+    })
+    const endPress = () => {
+      pill.pressed = false
+      this.applyLook(pill)
+    }
+    button.onTriggerUp.add(() => {
+      endPress()
+      this.handlePress(id)
+    })
+    button.onTriggerEndOutside.add(endPress)
+    button.onTriggerCanceled.add(endPress)
+    this.applyLook(pill)
+  }
+
+  private pillState(p: Pill): PillState {
+    if (!this.enabledState) return "disabled"
+    if (p.pressed || getTime() - p.pressedAt < 0.09) return "pressed"
+    if (p.hovered) return "hover"
+    return "idle"
+  }
+
+  private applyLook(p: Pill): void {
+    const st = this.pillState(p)
+    if (st === p.lastState) return
+    p.lastState = st
+    const look = pillLook(p.id, st)
+    p.rect.backgroundColor = look.fill
+    p.rect.borderColor = look.rim
+    p.rect.borderSize = look.rimCm
+    p.glow.borderColor = look.glow
+    setContentColors(p.content, look.text, look.text)
+  }
+
+  /** Ease each pill's scale toward its state's; a press shows for at least 90 ms. */
+  private animate(): void {
+    if (!this.isShowing()) return
+    const k = 1 - Math.exp(-getDeltaTime() * 22)
+    for (const p of this.pills) {
+      this.applyLook(p)
+      const target = pillLook(p.id, this.pillState(p)).scale
+      p.scale += (target - p.scale) * k
+      p.face.getTransform().setLocalScale(new vec3(p.scale, p.scale, p.scale))
+    }
   }
 
   private handlePress(id: TutorialCardButtonId): void {
@@ -184,6 +308,13 @@ export class ChiselTutorialCardUI extends BaseScriptComponent {
     for (const id of ["skip", "exit"] as TutorialCardButtonId[]) {
       const b = this.buttons[id]
       if (b) b.inactive = !enabled
+    }
+    for (const p of this.pills) {
+      if (!enabled) {
+        p.hovered = false
+        p.pressed = false
+      }
+      this.applyLook(p)
     }
   }
 

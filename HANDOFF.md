@@ -17,15 +17,14 @@ The game was complete on 2026-12-04 and every done-criterion test passed. It has
 
 ## Current state (2026-12-05)
 
-- **Git:** branch `dev`, working tree clean. The last code commit is `cc9a79f`; `7a3c2fd` merged the handoff files into this one. Older handoffs are only in git history (e.g. `git show 2d7f470:HANDOFF-chisel-v2.md`).
+- **Git:** branch `dev`.
 - **Redesign step 1 is done** (cubes C1–C6, v2 assets, Restore on lines). It was checked in Preview 1, except C2 hover, which MCP can't capture (see "Tried and ruled out").
-- **Redesign step 2 is mostly done:**
+- **Redesign step 2 is done:**
   - one shared glass panel on U1–U5;
   - U1 start hint, U3 toast and U4 tutorial card restyled;
-  - logo outline off.
-- **Still to do in step 2:**
-  - fonts: Mogra and Rubik (see the spec);
-  - the logo's cream glow.
+  - logo outline off, soft cream glow 0.4 cm (`c5c1dd3`);
+  - fonts: Mogra for titles and buttons, Rubik for body (`b3b11f2`); toolbar labels size 32, "Move / Rotate" on two lines (`face903`).
+- **Next: step 3** (toolbar and buttons).
 - **Tests:**
   - c1, c3, t1 and t2 pass after step 2. c2, c4 and c5 passed after step 1.
   - **c6 fails:** "only 2 statues placed" within 30 s, with statues landing at z ≈ −460. This started before step 2; the cause is unknown.
@@ -387,12 +386,7 @@ Scenarios live in `Assets/Tests/` and are registered in `LeafIndex.ts`. Each `cN
 
 ## Next steps
 
-1. **Finish step 2:**
-   - Import Mogra and Rubik (FontSelector MCP tool or the `ls-clad:font-selector` skill).
-   - Apply Mogra 400 to titles and all button labels, including UIKit button content if it allows a font. Apply Rubik to body (500), secondary (400), toast and badges (700).
-   - Re-check sizes against the cap heights, and the toast's `charWidthCm`.
-   - Then add the logo's cream glow (0.4 cm).
-   - Commit each one separately.
+1. ~~Step 2~~ done (fonts, logo glow).
 2. **Step 3:** restyle the toolbar and buttons B1–B7: the v2 icons, mode colours, the 46 × 8.4 cm pill 12 cm below the block tilted 20°, and the idle / hover / pressed / selected / disabled states.
 3. **Step 4:** statue materials (grey, hover, solved), plinth mesh, trophy grey/gold, the 1.5 cm gold arrow.
 4. **Step 5:** motion (C7 pop, check-wrong wobble, M6 solve sequence) and the sound changes.

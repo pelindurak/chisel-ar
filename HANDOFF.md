@@ -1,6 +1,6 @@
 # Chisel — handoff
 
-_Updated 2026-12-07 (flick in empty space closes a puzzle; tutorial step 12 teaches it). This is the only handoff file. It merges the old `HANDOFF.md`, `HANDOFF-chisel-v2.md` and `HANDOFF-chisel-v2.2.md`. The visual design spec comes from v2.2._
+_Updated 2026-12-07 (flick to put puzzles away, solved puzzles wait for the flick, tip under "Solved!", tutorial step 12). This is the only handoff file. It merges the old `HANDOFF.md`, `HANDOFF-chisel-v2.md` and `HANDOFF-chisel-v2.2.md`. The visual design spec comes from v2.2._
 
 Chisel is a 3D nonogram for Snap Specs, built in Lens Studio. Grey statues appear on the room's real tables and shelves. Pinch one, and its puzzle block appears in front of you. Chisel away cubes using the numbers on the faces. Press Check. When the puzzle is solved, it turns into a coloured statue and flies back to its spot.
 
@@ -17,33 +17,25 @@ The game was complete on 2026-12-04 and every done-criterion test passed. It has
 
 ## Current state (2026-12-07)
 
-- **New (2026-12-07, `35b6779`), asked by the user:**
-  - **The flick flies an unfinished block home** to its grey statue with the solve's fly-home motion (0.6 s, 10 cm arc, shrinks to statue size), then a dust puff, **no plinth flash**, then it hides. Progress kept.
-  - **Solved puzzles no longer go home on their own.** After the colour wave the coloured figure waits in front of the user (Solved! keeps bouncing) until a flick sends it home (landing flash + puff as before). **After 6 s in colour** (`flickTipAfterSec`, counted from the colour peak) a tip pill shows "Pinch and flick to put it away" (`messageFlickTip`, `ChiselToastUI.showTip`: info tint, no badge, stays until the flick).
-  - **Picking another statue** still switches at once and keeps progress. If a solved figure is waiting, it is put away at once (no flight) and the statue turns coloured; statues are pickable while it waits.
-  - On `35b6779`: c1, c2, c3, c4, c5, f1, t1, t2, s1 pass. Shown in Preview 1: tip after 6 s, hand flick sends the house home.
-- **Git:** branch `dev`, last code commit `35b6779` (plus the `util_show_block` `check` option). Uncommitted: `Assets/Scripts/ChiselBlockController.ts.meta`, `ChiselSolveAnimator.ts.meta` and `ChiselTutorialStatue.ts.meta` (line endings only, leave them; don't reset). `.gitattributes` and `.gitignore` were also modified before the 2026-12-07 session; not ours, left alone.
-- **New (2026-12-07, `8d28bb5`): a flick in empty space closes the open puzzle**, replacing the plain empty pinch (`582b0e9`). The user chose a flick in any direction, so a stray pinch no longer closes it. Progress is kept; the start hint comes back. **Tutorial step 12 "Put it away" teaches it** (user's choice): after Check solves the trophy, the gold trophy waits in front of the user until a flick (or Skip step / Exit tutorial) sends it home and finishes the tutorial. Outside step 12 a flick in the tutorial does nothing. Details under "Closing a puzzle". On `8d28bb5`: c1, c2, c3, c4, c5, f1 (new), t1, t2, s1 all pass; c6 not run. Step 12 was checked in Preview 1, including a simulated hand flick.
-- **Logo glow is off** (`6bf9c14`), at the user's request.
-- **Redesign step 5 is partly built** (`60ee05f`…`70c0e55`): cube pop, wrong-cube flash, M6 solve sequence, music duck. The user reviewed it once and asked for three changes, all done in `70c0e55` (pop without dust, wrong cubes flash coral 1 s instead of wobbling, "Solved!" from Check as before). Details under "Motion (step 5)". **Waiting for the user's second look.** Still to do: new sound files (the user runs the node script with your help, last), then M1, M2, M4, M7 only if there is time and the user asks.
-- **Step 4 statues:** the user tuned the tutorial arrow and label; no other review notes came back.
-- **Redesign step 1 is done** (cubes C1–C6, v2 assets, Restore on lines). It was checked in Preview 1, except C2 hover, which MCP can't capture (see "Tried and ruled out").
-- **Redesign step 2 is done:**
-  - one shared glass panel on U1–U5;
-  - U1 start hint, U3 toast and U4 tutorial card restyled;
-  - logo outline off; its soft cream glow (`c5c1dd3`) was turned off again at the user's request (`6bf9c14`);
-  - fonts: Mogra for titles and buttons, Rubik for body (`b3b11f2`); toolbar labels size 32, "Move / Rotate" on two lines (`face903`).
-- **Redesign step 3 is done and approved by the user** (toolbar B1–B5, tutorial buttons B6/B7). The user checked hover and press by hand and tuned the toolbar over several rounds (`1dfbd62`…`f3d804a`): it now fits the Specs view at once, mode buttons are 3.8 cm squares, the Check word sits next to its tick, left padding clears the rounded end, the divider looks centred. Exact values are under "Buttons (step 3)". **Don't change toolbar sizes without asking.**
-- **Redesign step 4 is built** (`4f2487e`…`08b49b1`): crisp stone statues, plinths, hover lift and lit outline, breathing glow, L* 60 palette lift, gold trophy, new arrow. Details under "Statues (step 4)". **Waiting for the user's review in Preview 1.**
-- **Next: step 5** (motion and sound), after the user has reviewed step 4.
-- **Tests:**
-  - On `70c0e55`: c1, c2, c3, c4, c5, t1, t2, s1 all pass.
-  - c6 fixed (`dc6cd35`, `874df36`), 5 passes in a row. Two causes:
-    - The finder's rays reached only 500 cm, and the sideboard is about 491 cm from the eyes, so its ends were out of reach and spots trickled in. Now 700 cm (`maxRangeCm` in `ChiselSilhouettes.onStart`).
-    - World Query answers from a 5 Hz depth map and returns nothing where the map has a gap, so the test's quick burst of rays could miss a real surface. The test now probes for about 3 s (10 rays, up to 6 cm off centre). The finder also casts a ray at the spot's centre now, not only 4 around it.
-  - Still tight: the third statue often comes after the 20 s relax, 23–28 s into c6's 30 s wait. A slow run can still fail with "only 2 statues placed".
-  - **c6 fails:** "only 2 statues placed" within 30 s, with statues landing at z ≈ −460. This started before step 2; the cause is unknown.
-- The user reviews each visual change in Preview 1 and asks for small tweaks; expect the same for step 4.
+- **Git:** branch `dev`, last code commit `6af5be1` (two-line flick tip). Everything from the 2026-12-07 sessions is committed.
+  - **Uncommitted, leave alone (don't reset, don't commit):** `Assets/Scripts/ChiselBlockController.ts.meta`, `ChiselSolveAnimator.ts.meta`, `ChiselTutorialStatue.ts.meta` (line endings only), plus `.gitattributes` and `.gitignore` (changed before 2026-12-07, not by an agent). Also `ChiselFlick.ts.meta` (only its ComponentUid, rewritten by a recompile; unrelated, not committed).
+- **Putting puzzles away with a flick (2026-12-07, all asked for by the user):**
+  - **A flick replaces the plain empty pinch** (`582b0e9` → `8d28bb5`). Pinch empty space, flick the hand in any direction, release. A slow pinch-and-move or a plain pinch does nothing. Details under "Closing a puzzle: flick".
+  - **An unfinished puzzle flies home** to its grey statue with the solve's fly-home motion (0.6 s, 10 cm arc, shrinks to statue size), lands with a dust puff and **no plinth flash**, then hides. Progress is kept (`35b6779`).
+  - **Solved puzzles no longer go home on their own.** After the colour wave, the coloured figure waits in front of the user ("Solved!" keeps bouncing) until a flick sends it home (plinth flash and puff as before) (`35b6779`).
+  - **Tip:** 6 s after the figure turns fully coloured, a blue pill "Pinch empty space and flick / to put it away" (two centred lines, user's request; `\n` in `messageFlickTip`, the toast's `showTip` grows the pill by `lineHeightCm` 2 per extra line) appears **under the "Solved!" title** (`33ffe61`, `6af5be1`). It stays until the flick.
+  - **Picking another statue** still switches at once and keeps progress. If a solved figure is waiting, it is put away at once (no flight) and its statue turns coloured.
+  - **Tutorial step 12 "Put it away"** teaches the flick (`8d28bb5`). After Check solves the trophy, the gold trophy waits until a flick (or Skip step / Exit tutorial) sends it home. On other tutorial steps a flick does nothing.
+  - Checked in Preview 1: hand flick closes an open house; solved house waits, tip shows after 6 s under "Solved!", flick sends it home; step 12 card shows above the waiting trophy.
+- **Tests on `35b6779`/`33ffe61`/`6af5be1`:** c1, c2, c3, c4, c5, c6, f1, t1, t2, s1 all pass (c3, c4, c6 re-run on `6af5be1`).
+  - c6 was fixed earlier (`dc6cd35`, `874df36`: finder range 700 cm, the test probes for about 3 s because World Query depth is 5 Hz) but is still tight: the third statue often comes 23–28 s into its 30 s wait, so a slow run can fail with "only 2 statues placed".
+- **Visual redesign (v2), where each step stands:**
+  - Step 1 cubes: done (C2 hover can't be captured with MCP).
+  - Step 2 panels and fonts: done. Logo outline and glow are off (user's request).
+  - Step 3 toolbar and buttons: done and approved. **Don't change toolbar sizes without asking.**
+  - Step 4 statues: built; the user tuned the tutorial arrow and label; no other notes came back.
+  - Step 5 motion: pop, wrong flash, M6 solve, music duck built and tweaked once (`70c0e55`). **Waiting for the user's second look.** Still to do: new sound files (last), then M1, M2, M4, M7 only if the user asks.
+- The user reviews each visual change in Preview 1 and asks for small tweaks.
 
 ## Working rules (from the user)
 
@@ -392,7 +384,7 @@ Scenarios live in `Assets/Tests/` and are registered in `LeafIndex.ts`. Each `cN
 | `c3_check_two_wrong` | "2 cubes are wrong" message and highlighted cubes. |
 | `c4_solve_after_moving_block` | Solve plays in full after the block was moved. |
 | `c5_small_and_large_solve` | Apple (4³) and cat (5³) are solved; cubes are at least 4 cm and numbers show. |
-| `c6_statues_on_furniture_grey` | ≥3 statues placed from the start view within 30 s, on real surfaces, spaced, grey. **Failing now** (see Current state). |
+| `c6_statues_on_furniture_grey` | ≥3 statues placed from the start view within 30 s, on real surfaces, spaced, grey. Passes, but timing is tight (see Current state). |
 | `f1_flick_closes_puzzle` | Not a brief criterion. A slow pinch-and-move and a plain pinch in empty space don't close the puzzle; a flick does; reopening keeps progress. Uses `ChiselLeafInteractor.pinchMoveEmpty`. |
 | `t1_tutorial_all_steps` | The whole tutorial with real pinches; at step 12 a slow drag doesn't count and a flick sends the trophy home; the gold trophy is earned. |
 | `t2_tutorial_skip_exit_reset` | Skip step, Exit tutorial, restart, picking a statue abandons the tutorial. |
@@ -451,22 +443,20 @@ Solves wait for a flick now: `waitSolved(main, i, ix)` flicks (`flickAway`) once
 ## Open questions
 
 - Flick thresholds (0.6 s, 8 cm, 60 cm/s) are tuned in Preview only; check the feel on a Specs device.
-- The flick tip sits under the bouncing "Solved!" title (user's request): title centre − (title half height + `flickTipGapCm` 1.5 + half the pill), via `ChiselToast.placeAt`; the Check toast keeps its old place. Like "Solved!", it is below the default view: tilt pitch −22 to see both.
+- The flick tip sits under the bouncing "Solved!" title (user's request): title centre − (title half height + `flickTipGapCm` 1.5 + half the pill), via `ChiselToast.placeAt`; the Check toast keeps its old place. Like "Solved!", it is below the default view: tilt pitch −22 to see both. The user hasn't said whether that is fine (the field-of-view rule says text read in one go should fit without turning).
+- Statues can't be picked during the 0.6 s fly home (puzzles are `busy`). Not raised by the user.
+- `devpost/design-brief.md` also doesn't mention the flick, the waiting solve or tutorial step 12.
 - User review of the v2 design: done for panels, toolbar and tutorial buttons; statues tweaked (arrow, label); motion reviewed once (second look pending); sound files not made yet.
 - `devpost/design-brief.md` needs updating: Restore works on lines (lines 68, 78, 95), hovered cubes don't move, and the v2 visuals. Ask the user before changing it.
-- c6 failure: investigate, or leave?
 - Far-pinch twist pivot: offered to the user, not decided.
 - Statue palettes in `puzzles.json` need the L* 60 lift checked.
 - Confirm the sound notes by ear; they were judged by name only.
-- Pinching another statue while a puzzle is open switches puzzles, and progress is kept. Intended so far.
 - `tempAssetGen/`: keep it before the repo goes public?
 - Never tested on Specs: grab feel, real-room surface finding, text readability, the logo's height in view.
 
 ## Next steps
 
-0. ~~Empty-pinch tests and questions~~ done: all tests passed on `582b0e9`; the user then had the empty pinch replaced by a flick, taught in tutorial step 12 (`8d28bb5`). Ask the user to try step 12 and the flick in Preview 1.
-1. ~~Step 2~~ done (fonts; the logo glow was later turned off).
-2. ~~Step 3~~ done (toolbar and buttons B1–B7).
-3. **Step 4:** built (see "Statues (step 4)"); apply the user's review tweaks first.
-4. **Step 5:** pop, wrong flash, M6 solve and the music duck are built and tweaked once (`70c0e55`). Next: re-run c4, c5, t1 on `70c0e55`, then ask the user for their second look and apply any tweaks. Then the sound files with the user: Lens Studio's AudioComponent has no pitch control, so new WAVs are needed. Edit `tempAssetGen/gen_sfx_chisel.js` and give the user the exact node command to run (they run it themselves; don't run node). Wanted: ChiselPop pitch variants ±3 semitones (play one at random), soft wooden knocks for CheckWrong, RestoreWhoosh under 250 ms, PuzzleSummon about 700 ms. Then M1, M2, M4, M7 only if the user asks.
-5. **Step 6:** compare each screen with the Start, Solve and Tutorial mockups.
+1. **Flick review:** the user asked for the tip to say "pinch empty space", on two lines (done, `6af5be1`). Apply any other flick tweaks they send. Still unanswered: is the tip being below the default view fine?
+2. **Step 4:** built (see "Statues (step 4)"); apply any review tweaks the user sends.
+3. **Step 5:** pop, wrong flash, M6 solve and the music duck are built and tweaked once (`70c0e55`). Ask the user for their second look and apply any tweaks. Then the sound files with the user: Lens Studio's AudioComponent has no pitch control, so new WAVs are needed. Edit `tempAssetGen/gen_sfx_chisel.js` and give the user the exact node command to run (they run it themselves; don't run node). Wanted: ChiselPop pitch variants ±3 semitones (play one at random), soft wooden knocks for CheckWrong, RestoreWhoosh under 250 ms, PuzzleSummon about 700 ms. Then M1, M2, M4, M7 only if the user asks.
+4. **Step 6:** compare each screen with the Start, Solve and Tutorial mockups.

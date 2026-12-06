@@ -42,7 +42,7 @@ export class ChiselAudioController extends BaseScriptComponent {
 
   private musicDipEvent: DelayedCallbackEvent | null = null;
 
-  private static readonly FANFARE_DUCK_FACTOR = 0.4;
+  private static readonly FANFARE_DUCK_FACTOR = 0.5; // -6 dB under the fanfare
   private static readonly FANFARE_DUCK_SECONDS = 3.5;
 
   onAwake(): void {

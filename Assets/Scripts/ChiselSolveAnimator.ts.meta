@@ -29,11 +29,14 @@
   ExportUid: 00000000-0000-0000-0000-000000000000
   PackagePolicy: CanBeUnpacked
   ScriptInputsHidden:
-    flySeconds: false
-    mergeRebuildInterval: false
-    mergeSeconds: false
-    riseSeconds: false
-    uprightSeconds: false
+    closeSec: false
+    colorSec: false
+    flyHomeSec: false
+    hideAtSec: false
+    holdSec: false
+    rebuildInterval: false
+    riseCm: false
+    riseSec: false
   ScriptTypesHidden:
     {}
   ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
@@ -43,17 +46,23 @@
   Attachments:
     []
   DefaultScriptInputs:
-    - riseSeconds: !<float> 1.000000
-      uprightSeconds: 1.400000
-      mergeSeconds: !<float> 1.000000
-      flySeconds: 1.600000
-      mergeRebuildInterval: 0.080000
+    - riseSec: 0.400000
+      hideAtSec: 0.150000
+      closeSec: 0.400000
+      colorSec: 0.800000
+      holdSec: 0.500000
+      flyHomeSec: 0.600000
+      riseCm: !<float> 6.000000
+      rebuildInterval: 0.050000
   ScriptTypes:
     -
       {}
   InputLines:
-    - '// @input float riseSeconds = 1 {"hint":"Seconds to rise from the current pose to the hover position"}'
-    - '// @input float uprightSeconds = 1.4 {"hint":"Seconds to rotate to the upright orientation"}'
-    - '// @input float mergeSeconds = 1 {"hint":"Seconds to blend face colours into the solution palette"}'
-    - '// @input float flySeconds = 1.6 {"hint":"Seconds to fly to the statue"}'
-    - '// @input float mergeRebuildInterval = 0.08 {"hint":"Minimum seconds between mesh rebuilds during the merge phase"}'
+    - '// @input float riseSec = 0.4 {"hint":"Seconds to rise and turn upright"}'
+    - '// @input float hideAtSec = 0.15 {"hint":"Seconds after the rise until the numbers go"}'
+    - '// @input float closeSec = 0.4 {"hint":"Seconds for the gaps to close (counted from the end of the rise + 0.3 s)"}'
+    - '// @input float colorSec = 0.8 {"hint":"Seconds for the colour wave from base to top"}'
+    - '// @input float holdSec = 0.5 {"hint":"Seconds the coloured figurine holds (sparkle, Solved!) before flying home"}'
+    - '// @input float flyHomeSec = 0.6 {"hint":"Seconds to fly home on the arc"}'
+    - '// @input float riseCm = 6 {"hint":"Cm the block rises at the start"}'
+    - '// @input float rebuildInterval = 0.05 {"hint":"Minimum seconds between mesh rebuilds while the gaps close and the colour sweeps"}'

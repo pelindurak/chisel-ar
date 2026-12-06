@@ -1,16 +1,20 @@
-// ChiselSolveAnimator.ts — plays the solve sequence on the active puzzle block.
-// Owns: the UpdateEvent-driven solve state machine (rise -> numbers_hidden -> upright -> merge -> fly),
-//       easing, and the throttled merge-colour rebuild cadence.
-// @inputs: riseSeconds, uprightSeconds, mergeSeconds, flySeconds, mergeRebuildInterval (all number).
-// Must NOT: read/write puzzle state, call into any
-//           sibling from onAwake, or move anything but the block root passed to play().
+// ChiselSolveAnimator.ts — plays the solve sequence on the active puzzle block (v2 Motion board M6).
+// Owns: the UpdateEvent-driven solve timeline, about 3 s in three beats:
+//   1. the block becomes a figurine: rise 6 cm and turn upright -> numbers off -> gaps close;
+//   2. colour blooms up from the base (wave), with the sparkle and "Solved!" at the peak;
+//   3. it flies home on an arc and lands (the caller plays the landing flash and puff).
+//   Phases emitted (tests rely on these, in order): rise, numbers_hidden, upright, merged, arrived.
+//   Beats sent to the same callback but not emitted as phases: color_start, color_peak.
+// @inputs: riseSec, hideAtSec, closeSec, colorSec, holdSec, flyHomeSec, rebuildInterval, riseCm.
+// Must NOT: read/write puzzle state, call into any sibling from onAwake,
+//           or move anything but the block root passed to play().
 
 import { ChiselBlockController } from "./ChiselBlockController";
 import { SolveTargets, TILE_BLANK, TILE_FLAT, chiselLog } from "./ChiselSceneContracts";
 
-type SolvePhase = "idle" | "rise" | "upright" | "merge" | "fly";
+type SolvePhase = "idle" | "rise" | "hide" | "close" | "color" | "hold" | "fly";
 
-const ARC_CM = 12;
+const ARC_CM = 10;
 
 function smoothstep(t: number): number {
   const c = Math.max(0, Math.min(1, t));
@@ -20,24 +24,36 @@ function smoothstep(t: number): number {
 @component
 export class ChiselSolveAnimator extends BaseScriptComponent {
   @input
-  @hint("Seconds to rise from the current pose to the hover position")
-  riseSeconds: number = 1.0;
+  @hint("Seconds to rise and turn upright")
+  riseSec: number = 0.4;
 
   @input
-  @hint("Seconds to rotate to the upright orientation")
-  uprightSeconds: number = 1.4;
+  @hint("Seconds after the rise until the numbers go")
+  hideAtSec: number = 0.15;
 
   @input
-  @hint("Seconds to blend face colours into the solution palette")
-  mergeSeconds: number = 1.0;
+  @hint("Seconds for the gaps to close (counted from the end of the rise + 0.3 s)")
+  closeSec: number = 0.4;
 
   @input
-  @hint("Seconds to fly to the statue")
-  flySeconds: number = 1.6;
+  @hint("Seconds for the colour wave from base to top")
+  colorSec: number = 0.8;
 
   @input
-  @hint("Minimum seconds between mesh rebuilds during the merge phase")
-  mergeRebuildInterval: number = 0.08;
+  @hint("Seconds the coloured figurine holds (sparkle, Solved!) before flying home")
+  holdSec: number = 0.5;
+
+  @input
+  @hint("Seconds to fly home on the arc")
+  flyHomeSec: number = 0.6;
+
+  @input
+  @hint("Cm the block rises at the start")
+  riseCm: number = 6;
+
+  @input
+  @hint("Minimum seconds between mesh rebuilds while the gaps close and the colour sweeps")
+  rebuildInterval: number = 0.05;
 
   private phase: SolvePhase = "idle";
   private elapsed: number = 0;
@@ -51,6 +67,7 @@ export class ChiselSolveAnimator extends BaseScriptComponent {
 
   private startPos: vec3 = vec3.zero();
   private startRot: quat = quat.quatIdentity();
+  private risePos: vec3 = vec3.zero();
 
   onAwake(): void {
     this.createEvent("UpdateEvent").bind(() => this.onUpdate());
@@ -97,6 +114,7 @@ export class ChiselSolveAnimator extends BaseScriptComponent {
     this.onDoneCb = onDone;
     this.startPos = this.blockTr.getWorldPosition();
     this.startRot = this.blockTr.getWorldRotation();
+    this.risePos = targets.hoverPos.add(new vec3(0, this.riseCm, 0));
     this.enter("rise");
     chiselLog("solve_start", {});
   }
@@ -120,14 +138,20 @@ export class ChiselSolveAnimator extends BaseScriptComponent {
     this.sinceRebuild = 0;
   }
 
+  /** A phase the tests record, also sent to the caller. */
   private emit(phase: string): void {
     chiselLog("solve_phase", { phase: phase });
+    this.beat(phase);
+  }
+
+  /** Sent to the caller only (not a recorded phase). */
+  private beat(name: string): void {
     const cb = this.onPhaseCb;
     if (cb) {
       try {
-        cb(phase);
+        cb(name);
       } catch (e) {
-        chiselLog("solve_callback_error", { phase: phase, error: "" + e });
+        chiselLog("solve_callback_error", { phase: name, error: "" + e });
       }
     }
   }
@@ -137,6 +161,14 @@ export class ChiselSolveAnimator extends BaseScriptComponent {
       return 1;
     }
     return Math.min(1, this.elapsed / duration);
+  }
+
+  /** Throttled mesh rebuild while a look animates. */
+  private due(dt: number): boolean {
+    this.sinceRebuild += dt;
+    if (this.sinceRebuild < this.rebuildInterval) return false;
+    this.sinceRebuild = 0;
+    return true;
   }
 
   private onUpdate(): void {
@@ -155,46 +187,71 @@ export class ChiselSolveAnimator extends BaseScriptComponent {
 
     switch (this.phase) {
       case "rise": {
-        const raw = this.progress(this.riseSeconds);
-        tr.setWorldPosition(vec3.lerp(this.startPos, tg.hoverPos, smoothstep(raw)));
+        // Rise 6 cm above the hover spot and turn upright together (ease-in-out).
+        const raw = this.progress(this.riseSec);
+        const e = smoothstep(raw);
+        tr.setWorldPosition(vec3.lerp(this.startPos, this.risePos, e));
+        tr.setWorldRotation(quat.slerp(this.startRot, tg.uprightRot, e));
         if (raw >= 1) {
-          tr.setWorldPosition(tg.hoverPos);
+          tr.setWorldPosition(this.risePos);
+          tr.setWorldRotation(tg.uprightRot);
           this.emit("rise");
+          this.enter("hide");
+        }
+        break;
+      }
+      case "hide": {
+        // Numbers go, then a short still moment before the gaps close.
+        if (this.elapsed >= this.hideAtSec && this.block.isNumbersVisible()) {
           this.block.setVisualStyle(TILE_BLANK, 0);
           this.emit("numbers_hidden");
-          this.startRot = tr.getWorldRotation();
-          this.enter("upright");
+        }
+        if (this.elapsed >= 0.3) {
+          if (this.block.isNumbersVisible()) {
+            this.block.setVisualStyle(TILE_BLANK, 0);
+            this.emit("numbers_hidden");
+          }
+          this.enter("close");
         }
         break;
       }
-      case "upright": {
-        const raw = this.progress(this.uprightSeconds);
-        tr.setWorldRotation(quat.slerp(this.startRot, tg.uprightRot, smoothstep(raw)));
+      case "close": {
+        // Gaps close and the bevels flatten into one figurine.
+        const raw = this.progress(this.closeSec);
         if (raw >= 1) {
-          tr.setWorldRotation(tg.uprightRot);
-          this.emit("upright");
-          this.enter("merge");
           this.block.setVisualStyle(TILE_FLAT, 0);
+          this.emit("upright");
+          this.beat("color_start");
+          this.enter("color");
+        } else if (this.due(dt)) {
+          this.block.setVisualStyle(TILE_BLANK, 0, smoothstep(raw));
         }
         break;
       }
-      case "merge": {
-        const raw = this.progress(this.mergeSeconds);
-        this.sinceRebuild += dt;
+      case "color": {
+        // Colour blooms up from the base.
+        const raw = this.progress(this.colorSec);
         if (raw >= 1) {
           this.block.setVisualStyle(TILE_FLAT, 1);
+          this.block.sparkle();
+          this.beat("color_peak");
+          this.enter("hold");
+        } else if (this.due(dt)) {
+          this.block.setVisualStyle(TILE_FLAT, raw, 0, true);
+        }
+        break;
+      }
+      case "hold": {
+        if (this.elapsed >= this.holdSec) {
           this.emit("merged");
           this.startPos = tr.getWorldPosition();
           this.startRot = tr.getWorldRotation();
           this.enter("fly");
-        } else if (this.sinceRebuild >= this.mergeRebuildInterval) {
-          this.sinceRebuild = 0;
-          this.block.setVisualStyle(TILE_FLAT, smoothstep(raw));
         }
         break;
       }
       case "fly": {
-        const raw = this.progress(this.flySeconds);
+        const raw = this.progress(this.flyHomeSec);
         const t = smoothstep(raw);
         const p = vec3.lerp(this.startPos, tg.targetPos, t);
         p.y += ARC_CM * Math.sin(Math.PI * t);

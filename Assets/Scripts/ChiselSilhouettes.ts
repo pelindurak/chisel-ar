@@ -28,6 +28,7 @@ interface StatueEntry {
   plinthLit: RenderMesh | null;
   hovered: boolean;
   lift: number;
+  flash: number; // seconds left of the landing flash (lit plinth)
   collider: ColliderComponent;
   interactable: Interactable;
   clues: PuzzleClues;
@@ -167,6 +168,7 @@ export class ChiselSilhouettes extends BaseScriptComponent {
         plinthLit: plinthLit,
         hovered: false,
         lift: 0,
+        flash: 0,
         collider: collider,
         interactable: interactable,
         clues: clues,
@@ -201,6 +203,10 @@ export class ChiselSilhouettes extends BaseScriptComponent {
     for (let i = 0; i < this.statues.length; i++) {
       const e = this.statues[i];
       if (!e.placed) continue;
+      if (e.flash > 0) {
+        e.flash -= dt;
+        if (e.flash <= 0 && !e.hovered && e.plinthIdle) e.plinthVisual.mesh = e.plinthIdle;
+      }
       const target = e.hovered ? this.hoverLiftCm : 0;
       if (Math.abs(target - e.lift) < 0.001) continue;
       e.lift += (target - e.lift) * ease;
@@ -213,8 +219,25 @@ export class ChiselSilhouettes extends BaseScriptComponent {
     const e = this.statues[i];
     if (!e || e.hovered === on) return;
     e.hovered = on;
-    const mesh = on ? e.plinthLit : e.plinthIdle;
+    const mesh = on || e.flash > 0 ? e.plinthLit : e.plinthIdle;
     if (mesh) e.plinthVisual.mesh = mesh;
+  }
+
+  /** M6 landing: the plinth's lit ring and outline flash on for `sec` seconds. */
+  public flashPlinth(i: number, sec: number): void {
+    const e = this.statues[i];
+    if (!e) return;
+    e.flash = sec;
+    if (e.plinthLit) e.plinthVisual.mesh = e.plinthLit;
+  }
+
+  /** Base of statue i's plinth (world point on the surface) and the plinth's half-width (cm). */
+  public getPlinthBase(i: number): { pos: vec3; half: number } {
+    const e = this.statues[i];
+    if (!e) return { pos: vec3.zero(), half: 0 };
+    const extent = PUZZLES[i].size * e.cubeCm;
+    const p = e.obj.getTransform().getWorldPosition();
+    return { pos: p.sub(new vec3(0, extent / 2 + PLINTH_HEIGHT_CM, 0)), half: (extent + PLINTH_EXTRA_CM) / 2 };
   }
 
   /** True while statue `i` is hovered (lifted, plinth ring lit). For tests. */

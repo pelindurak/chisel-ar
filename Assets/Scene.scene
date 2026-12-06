@@ -455,20 +455,26 @@
   Enabled: true
   ScriptAsset: !<reference> d49e47cf-7617-41f9-863f-c644d5e0c1b5
   ScriptInputsDefault:
-    riseSeconds: true
-    uprightSeconds: true
-    mergeSeconds: true
-    flySeconds: true
-    mergeRebuildInterval: true
+    riseSec: true
+    hideAtSec: true
+    closeSec: true
+    colorSec: true
+    holdSec: true
+    flyHomeSec: true
+    riseCm: true
+    rebuildInterval: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
     "":
-      riseSeconds: !<float> 1.000000
-      uprightSeconds: 1.400000
-      mergeSeconds: !<float> 1.000000
-      flySeconds: 1.600000
-      mergeRebuildInterval: 0.080000
+      riseSec: 0.400000
+      hideAtSec: 0.150000
+      closeSec: 0.400000
+      colorSec: 0.800000
+      holdSec: 0.500000
+      flyHomeSec: 0.600000
+      riseCm: !<float> 6.000000
+      rebuildInterval: 0.050000
   ScriptTypes:
     "":
       {}
@@ -856,6 +862,7 @@
     messageStepDone: true
     messageTutorialCheckEarly: true
     tutorialStepDelaySec: true
+    landFlashSec: true
     noSurfaceAfterSec: true
   ScriptTypesDefault:
     {}
@@ -883,6 +890,7 @@
       messageStepDone: Nice!
       messageTutorialCheckEarly: Follow the card above the block
       tutorialStepDelaySec: 1.100000
+      landFlashSec: 0.350000
       noSurfaceAfterSec: !<float> 30.000000
       messageNoSurface: No surface found. Look at a table
   ScriptTypes:

@@ -54,6 +54,31 @@ export interface CubePose {
   scale: number;
 }
 
+// Bursts (M6): the sparkle when the colour reaches the top, and the dust puff on landing.
+const BURSTS = 2;
+const BURST_N = 18;
+const SPARKLE_COLORS = [new vec4(1, 0.788, 0.235, 1), new vec4(1, 0.827, 0.42, 1), new vec4(1, 0.98, 0.94, 1)]; // sun, gold, cream
+const PUFF_COLOR = new vec4(1, 0.95, 0.86, 1);
+
+interface BurstPart {
+  obj: SceneObject;
+  visual: RenderMeshVisual;
+  vel: vec3;
+  axis: vec3;
+  spin: number;
+}
+
+interface Burst {
+  root: SceneObject;
+  material: Material;
+  parts: BurstPart[];
+  t: number;
+  life: number;
+  grow: number; // scale change per second (dust grows, sparkles shrink)
+  drag: number;
+  active: boolean;
+}
+
 interface Wobble {
   obj: SceneObject;
   visual: RenderMeshVisual;
@@ -71,10 +96,115 @@ export class ChiselCubeFx {
   private wobbles: Wobble[] = [];
   private onTurn: ((index: number) => void) | null = null;
   private onDone: ((index: number) => void) | null = null;
+  private bursts: Burst[] = [];
+  private nextBurst = 0;
+  private sparkleMeshes: (RenderMesh | null)[] = [];
+  private puffMesh: RenderMesh | null = null;
 
   constructor(private material: Material) {
     for (let i = 0; i < POOL; i++) {
       this.pops.push(this.makePop(i));
+    }
+    for (let i = 0; i < BURSTS; i++) {
+      this.bursts.push(this.makeBurst(i));
+    }
+  }
+
+  // ------------------------------------------------------------ bursts (sparkle, puff)
+  private makeBurst(i: number): Burst {
+    const root = global.scene.createSceneObject("ChiselBurst_" + i);
+    const mat = this.material.clone();
+    const parts: BurstPart[] = [];
+    for (let k = 0; k < BURST_N; k++) {
+      const o = global.scene.createSceneObject("Bit");
+      o.setParent(root);
+      const v = o.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
+      v.mainMaterial = mat;
+      parts.push({ obj: o, visual: v, vel: vec3.zero(), axis: vec3.up(), spin: 0 });
+    }
+    root.enabled = false;
+    return { root: root, material: mat, parts: parts, t: 0, life: 1, grow: 0, drag: 0, active: false };
+  }
+
+  private takeBurst(): Burst {
+    const b = this.bursts[this.nextBurst];
+    this.nextBurst = (this.nextBurst + 1) % this.bursts.length;
+    b.t = 0;
+    b.active = true;
+    b.material.mainPass.tint = new vec4(1, 1, 1, 1);
+    b.root.getTransform().setWorldPosition(vec3.zero());
+    b.root.getTransform().setWorldRotation(quat.quatIdentity());
+    b.root.getTransform().setWorldScale(vec3.one());
+    b.root.enabled = true;
+    return b;
+  }
+
+  /** Sparkle: gold, sun and cream bits fly out from the surface of a block of half-size `half`. */
+  sparkle(center: vec3, half: number): void {
+    if (this.sparkleMeshes.length === 0) {
+      for (let c = 0; c < SPARKLE_COLORS.length; c++) {
+        this.sparkleMeshes.push(buildSingleCubeMesh(0.7, SPARKLE_COLORS[c], WHITE, WHITE, false));
+      }
+    }
+    const b = this.takeBurst();
+    b.life = 0.5;
+    b.grow = -1.4;
+    b.drag = 2.5;
+    for (let k = 0; k < b.parts.length; k++) {
+      const p = b.parts[k];
+      const dir = new vec3(Math.random() - 0.5, Math.random() * 0.9 - 0.2, Math.random() - 0.5).normalize();
+      p.visual.mesh = this.sparkleMeshes[k % this.sparkleMeshes.length];
+      const tr = p.obj.getTransform();
+      tr.setLocalPosition(center.add(dir.uniformScale(half * 0.9)));
+      tr.setLocalRotation(quat.quatIdentity());
+      tr.setLocalScale(vec3.one());
+      p.vel = dir.uniformScale(40 + Math.random() * 25);
+      p.axis = new vec3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize();
+      p.spin = 6 + Math.random() * 6;
+    }
+  }
+
+  /** Landing puff: a ring of dust spreading out from a statue's base, radius `r`. */
+  puff(base: vec3, r: number): void {
+    if (!this.puffMesh) this.puffMesh = buildSingleCubeMesh(0.5, PUFF_COLOR, WHITE, WHITE, false);
+    const b = this.takeBurst();
+    b.life = 0.4;
+    b.grow = 2.5;
+    b.drag = 4;
+    for (let k = 0; k < b.parts.length; k++) {
+      const p = b.parts[k];
+      const a = (k / b.parts.length) * Math.PI * 2 + Math.random() * 0.3;
+      const dir = new vec3(Math.cos(a), 0, Math.sin(a));
+      p.visual.mesh = this.puffMesh;
+      const tr = p.obj.getTransform();
+      tr.setLocalPosition(base.add(dir.uniformScale(r)).add(new vec3(0, 0.3, 0)));
+      tr.setLocalRotation(quat.quatIdentity());
+      tr.setLocalScale(vec3.one());
+      p.vel = dir.uniformScale(14 + Math.random() * 8).add(new vec3(0, 3 + Math.random() * 4, 0));
+      p.axis = vec3.up();
+      p.spin = 0;
+    }
+  }
+
+  private stepBurst(b: Burst, dt: number): void {
+    b.t += dt;
+    if (b.t >= b.life) {
+      b.active = false;
+      b.root.enabled = false;
+      return;
+    }
+    const u = b.t / b.life;
+    const fade = u < 0.5 ? 1 : Math.max(0, 1 - (u - 0.5) / 0.5);
+    b.material.mainPass.tint = new vec4(fade, fade, fade, 1);
+    const keep = Math.max(0, 1 - b.drag * dt);
+    const g = Math.max(0.05, 1 + b.grow * dt);
+    for (let k = 0; k < b.parts.length; k++) {
+      const p = b.parts[k];
+      p.vel = p.vel.uniformScale(keep);
+      const tr = p.obj.getTransform();
+      tr.setLocalPosition(tr.getLocalPosition().add(p.vel.uniformScale(dt)));
+      if (p.spin > 0) tr.setLocalRotation(quat.angleAxis(p.spin * dt, p.axis).multiply(tr.getLocalRotation()));
+      tr.setLocalScale(tr.getLocalScale().uniformScale(g));
     }
   }
 
@@ -229,6 +359,9 @@ export class ChiselCubeFx {
     for (let i = 0; i < this.pops.length; i++) {
       const p = this.pops[i];
       if (p.active) this.step(p, dt);
+    }
+    for (let i = 0; i < this.bursts.length; i++) {
+      if (this.bursts[i].active) this.stepBurst(this.bursts[i], dt);
     }
   }
 

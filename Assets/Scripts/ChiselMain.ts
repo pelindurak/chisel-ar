@@ -38,6 +38,7 @@ import { ChiselTutorialStatue } from "./ChiselTutorialStatue";
 import { ChiselBlockTitle } from "./ChiselBlockTitle";
 import { TUTORIAL_STEPS, TUTORIAL_ROTATE_DEG, tutorialGoalMet } from "./ChiselTutorial";
 import { getClues } from "./ChiselClues";
+import { PLINTH_HEIGHT_CM, PLINTH_EXTRA_CM } from "./ChiselBlockMesh";
 
 @component
 export class ChiselMain extends BaseScriptComponent {
@@ -100,6 +101,10 @@ export class ChiselMain extends BaseScriptComponent {
   @input
   @hint("Seconds between finishing a tutorial step and the next one")
   tutorialStepDelaySec: number = 1.1;
+
+  @input
+  @hint("Seconds the statue's plinth lights up when a solved statue lands on it")
+  landFlashSec: number = 0.35;
 
   @input
   @hint("If no statue is placed after this many seconds, the hint asks the user to look at a surface")
@@ -375,14 +380,23 @@ export class ChiselMain extends BaseScriptComponent {
       targetRot: statue.rot,
       targetScale: statue.cubeCm / this.blockController.getCubeCm(),
     };
-    this.showSolvedTitle(hover.pos);
+    // Landing spot for the puff: the base of the statue's plinth.
+    const extent = def.size * statue.cubeCm;
+    const landBase = statue.pos.sub(new vec3(0, extent / 2 + PLINTH_HEIGHT_CM, 0));
+    const landHalf = (extent + PLINTH_EXTRA_CM) / 2;
     this.solveAnimator.play(
       this.blockController,
       targets,
       (phase: string) => {
-        if (phase === "merged") {
-          this.audio.playSolveFanfare();
+        if (phase === "color_start") {
+          this.audio.playSolveFanfare(); // its peak lands with the colour reaching the top
+        } else if (phase === "color_peak") {
+          this.showSolvedTitle(hover.pos);
+        } else if (phase === "merged") {
           this.hideSolvedTitle(); // the statue flies home now
+        } else if (phase === "arrived") {
+          this.blockController.puffAt(landBase, landHalf);
+          if (!tutorial) this.silhouettes.flashPlinth(i, this.landFlashSec);
         }
       },
       () => (tutorial ? this.finishTutorial() : this.finishSolve(i))

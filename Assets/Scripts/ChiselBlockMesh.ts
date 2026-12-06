@@ -251,11 +251,15 @@ export function buildBlockMesh(def: PuzzleDef, cubes: Uint8Array, clues: PuzzleC
   const size = def.size;
   const cubeCm = opts.cubeCm;
   const bevelled = opts.fixedTile !== TILE_FLAT;
-  const h = bevelled ? (cubeCm * (1 - CUBE_GAP_FRAC)) / 2 : cubeCm / 2;
-  const b = h * 2 * CUBE_BEVEL_FRAC;
+  const mT = Math.max(0, Math.min(1, opts.mergeT || 0));
+  const h = bevelled ? (cubeCm * (1 - CUBE_GAP_FRAC * (1 - mT))) / 2 : cubeCm / 2;
+  const b = h * 2 * CUBE_BEVEL_FRAC * (1 - mT);
   const batch = new FaceBatch();
   const rings = new FaceBatch();
-  const solT = Math.max(0, Math.min(1, opts.solutionColorT));
+  const solAll = Math.max(0, Math.min(1, opts.solutionColorT));
+  // Colour wave: row y turns between solAll = y/(size+1) and (y+2)/(size+1).
+  const solFor = (y: number): number =>
+    opts.colorWave ? Math.max(0, Math.min(1, (solAll * (size + 1) - y) / 2)) : solAll;
   const present = (x: number, y: number, z: number): boolean => {
     if (x < 0 || y < 0 || z < 0 || x >= size || y >= size || z >= size) return false;
     const st = cubes[x + y * size + z * size * size];
@@ -285,6 +289,7 @@ export function buildBlockMesh(def: PuzzleDef, cubes: Uint8Array, clues: PuzzleC
           ringIn = opts.highlightRing as vec4;
           ringOut = opts.highlightRing as vec4;
         }
+        const solT = solFor(y);
         if (solT > 0) {
           const sc = clues.colors[index];
           face = towardSolution(face, sc, solT);

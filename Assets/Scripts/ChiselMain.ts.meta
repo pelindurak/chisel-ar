@@ -34,6 +34,7 @@
     cameraObject: false
     debugColliders: false
     inputLockSeconds: false
+    landFlashSec: false
     messageNoSurface: false
     messageSolved: false
     messageStepDone: false
@@ -84,6 +85,7 @@
       messageStepDone: Nice!
       messageTutorialCheckEarly: Follow the card above the block
       tutorialStepDelaySec: 1.100000
+      landFlashSec: 0.350000
       noSurfaceAfterSec: !<float> 30.000000
       messageNoSurface: No surface found yet. Look at a table or the floor
   ScriptTypes:
@@ -112,5 +114,6 @@
     - '// @input string messageStepDone = "Nice!" {"hint":"Tutorial card title when a step is done (the card turns mint until the next step)"}'
     - "// @input string messageTutorialCheckEarly = \"Follow the card above the block\" {\"hint\":\"Toast when Check is pressed before the tutorial's last step\"}"
     - '// @input float tutorialStepDelaySec = 1.1 {"hint":"Seconds between finishing a tutorial step and the next one"}'
+    - "// @input float landFlashSec = 0.35 {\"hint\":\"Seconds the statue's plinth lights up when a solved statue lands on it\"}"
     - '// @input float noSurfaceAfterSec = 30 {"hint":"If no statue is placed after this many seconds, the hint asks the user to look at a surface"}'
     - '// @input string messageNoSurface = "No surface found. Look at a table" {"hint":"Hint first line shown when no surface has been found"}'

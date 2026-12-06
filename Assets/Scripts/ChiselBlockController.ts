@@ -90,6 +90,8 @@ export class ChiselBlockController extends BaseScriptComponent {
   private highlightSet: Set<number> | null = null;
   private fixedTile = -1;
   private solutionColorT = 0;
+  private mergeT = 0;
+  private colorWave = false;
   private visible = false;
   private inputEnabled = true;
   private manipulating = false;
@@ -330,6 +332,8 @@ export class ChiselBlockController extends BaseScriptComponent {
       highlightSet: this.fixedTile === -1 ? this.highlightSet : null,
       highlightRing: this.highlightColor,
       solutionColorT: this.solutionColorT,
+      mergeT: this.mergeT,
+      colorWave: this.colorWave,
     };
     const meshes = buildBlockMesh(this.def, this.cubes, this.clues, opts);
     if (meshes.block) {
@@ -389,6 +393,8 @@ export class ChiselBlockController extends BaseScriptComponent {
     this.resetScale();
     this.fixedTile = -1;
     this.solutionColorT = 0;
+    this.mergeT = 0;
+    this.colorWave = false;
     this.hoverIndex = -1;
     this.stopWobble();
     this.wrongSet = null;
@@ -475,10 +481,26 @@ export class ChiselBlockController extends BaseScriptComponent {
     this.refresh();
   }
 
-  setVisualStyle(fixedTile: number, solutionColorT: number): void {
+  /** Solve looks: fixedTile (TILE_BLANK / TILE_FLAT / -1), palette blend, gap close (0..1), colour as a rising wave. */
+  setVisualStyle(fixedTile: number, solutionColorT: number, mergeT: number = 0, colorWave: boolean = false): void {
     this.fixedTile = fixedTile;
     this.solutionColorT = solutionColorT;
+    this.mergeT = mergeT;
+    this.colorWave = colorWave;
     this.refresh();
+  }
+
+  /** M6 sparkle burst around the block (the colour reaching the top). */
+  sparkle(): void {
+    if (!this.fx || !this.visible) return;
+    const tr = this.getTransform();
+    const half = (this.size * this.cubeCm * tr.getWorldScale().x) / 2;
+    this.fx.sparkle(tr.getWorldPosition(), half);
+  }
+
+  /** M6 landing puff: a ring of dust at a statue's base. */
+  puffAt(pos: vec3, radiusCm: number): void {
+    if (this.fx) this.fx.puff(pos, radiusCm);
   }
 
   setPose(pos: vec3, rot: quat): void {

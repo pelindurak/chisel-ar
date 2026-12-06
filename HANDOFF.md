@@ -1,6 +1,6 @@
 # Chisel — handoff
 
-_Updated 2026-12-06 (late evening: logo glow off, pinch empty space to close a puzzle). This is the only handoff file. It merges the old `HANDOFF.md`, `HANDOFF-chisel-v2.md` and `HANDOFF-chisel-v2.2.md`. The visual design spec comes from v2.2._
+_Updated 2026-12-07 (flick in empty space closes a puzzle; tutorial step 12 teaches it). This is the only handoff file. It merges the old `HANDOFF.md`, `HANDOFF-chisel-v2.md` and `HANDOFF-chisel-v2.2.md`. The visual design spec comes from v2.2._
 
 Chisel is a 3D nonogram for Snap Specs, built in Lens Studio. Grey statues appear on the room's real tables and shelves. Pinch one, and its puzzle block appears in front of you. Chisel away cubes using the numbers on the faces. Press Check. When the puzzle is solved, it turns into a coloured statue and flies back to its spot.
 
@@ -15,10 +15,10 @@ The game was complete on 2026-12-04 and every done-criterion test passed. It has
 
 ---
 
-## Current state (2026-12-06)
+## Current state (2026-12-07)
 
-- **Git:** branch `dev`, last code commit `582b0e9`. Uncommitted: `Assets/Scripts/ChiselBlockController.ts.meta`, `ChiselSolveAnimator.ts.meta` and `ChiselTutorialStatue.ts.meta` (line endings only, leave them; don't reset).
-- **New (2026-12-06, `582b0e9`): pinching or clicking empty space closes the open puzzle.** The user asked for this instead of a close button. Progress is kept; the start hint comes back. Not during the tutorial (agent's choice, not confirmed by the user). Details under "Closing a puzzle". c2 and c4 pass on `582b0e9`; the other tests were not re-run.
+- **Git:** branch `dev`, last code commit `8d28bb5`. Uncommitted: `Assets/Scripts/ChiselBlockController.ts.meta`, `ChiselSolveAnimator.ts.meta` and `ChiselTutorialStatue.ts.meta` (line endings only, leave them; don't reset). `.gitattributes` and `.gitignore` were also modified before the 2026-12-07 session; not ours, left alone.
+- **New (2026-12-07, `8d28bb5`): a flick in empty space closes the open puzzle**, replacing the plain empty pinch (`582b0e9`). The user chose a flick in any direction, so a stray pinch no longer closes it. Progress is kept; the start hint comes back. **Tutorial step 12 "Put it away" teaches it** (user's choice): after Check solves the trophy, the gold trophy waits in front of the user until a flick (or Skip step / Exit tutorial) sends it home and finishes the tutorial. Outside step 12 a flick in the tutorial does nothing. Details under "Closing a puzzle". On `8d28bb5`: c1, c2, c3, c4, c5, f1 (new), t1, t2, s1 all pass; c6 not run. Step 12 was checked in Preview 1, including a simulated hand flick.
 - **Logo glow is off** (`6bf9c14`), at the user's request.
 - **Redesign step 5 is partly built** (`60ee05f`…`70c0e55`): cube pop, wrong-cube flash, M6 solve sequence, music duck. The user reviewed it once and asked for three changes, all done in `70c0e55` (pop without dust, wrong cubes flash coral 1 s instead of wobbling, "Solved!" from Check as before). Details under "Motion (step 5)". **Waiting for the user's second look.** Still to do: new sound files (the user runs the node script with your help, last), then M1, M2, M4, M7 only if there is time and the user asks.
 - **Step 4 statues:** the user tuned the tutorial arrow and label; no other review notes came back.
@@ -83,12 +83,13 @@ tempAssetGen/     scripts that generated the sounds/music (delete before going p
 
 | File | Role |
 |---|---|
-| `ChiselMain.ts` | Orchestrator and game flow: pick statue → summon block → modes / act / Check → solve → statue, and closes the open puzzle on an empty pinch. It also runs the tutorial (its own `ChiselState` over `TUTORIAL_PUZZLES`; `cur()` picks which state gets input) and hosts the test hooks (`getState()`, `applySolution()` …). |
+| `ChiselMain.ts` | Orchestrator and game flow: pick statue → summon block → modes / act / Check → solve → statue, and closes the open puzzle on a flick in empty space. It also runs the tutorial (its own `ChiselState` over `TUTORIAL_PUZZLES`; `cur()` picks which state gets input) and hosts the test hooks (`getState()`, `applySolution()` …). |
 | `ChiselBlockController.ts` | The active puzzle block: mesh, voxel hover and pick, modes, summon, Move-mode grab, and the cube colour `@input`s. |
 | `ChiselBlockMesh.ts`, `ChiselClues.ts`, `ChiselVoxelPick.ts` | Pure helpers: bevelled cube meshes, clues, ray-to-voxel picking. |
 | `ChiselSilhouettes.ts` | The 7 statues (`Statue_<id>`). Hidden until placed. `placeStatueAt(i, pos)`, `onStatuePlaced`, `isPlaced(i)`, `getPlacedCount()`. |
 | `ChiselSurfaceFinder.ts` | Finds free, flat, raised real surfaces with World Query hit tests. A plain class owned by Silhouettes. |
-| `ChiselSolveAnimator.ts` | Solve sequence: rise → numbers hidden → upright → merge → fly to the statue. |
+| `ChiselFlick.ts` | Pure helper: `FlickTrack` tells a quick pinch-and-flick from a slow pinch-and-move. |
+| `ChiselSolveAnimator.ts` | Solve sequence: rise → numbers hidden → upright → merge → fly to the statue. With `waitForRelease` (tutorial trophy) it waits after the hold until `release()`. |
 | `ChiselState.ts` | Pure game state: cubes per puzzle, mode, solved flags. |
 | `UIKitHelpers.ts` | Shared UI helpers: the v2 glass panel (`addGlassPanel`, `GlassPanel`, `PanelTints`), `TextColors`, `addText`, `addRoundedRect`, billboard helpers. |
 | `ChiselToolbarUI.ts` | Mode buttons and Check under the block. |
@@ -281,10 +282,10 @@ Material: colour = mix(vertexColour, numberInk, atlasAlpha).
 - **M6 solve** (`ChiselSolveAnimator`, component `42549468-dd27-4887-8713-6dff50081c22`), inputs `riseSec` 0.4, `hideAtSec` 0.15, `closeSec` 0.4, `colorSec` 0.8, `holdSec` **1.5**, `flyHomeSec` 0.6, `riseCm` 6:
   - 0–400 ms rise 6 cm and turn upright; 550 numbers off; 700–1100 gaps close and bevels flatten (`mergeT`); 1100–1900 colour wave from the base (`colorWave`), SolveFanfare starts; 1900 sparkle burst; 3400 "Solved!" hides and the statue flies home on a 10 cm arc; 4000 lands: the plinth lights up 0.35 s (`ChiselMain.landFlashSec`, `ChiselSilhouettes.flashPlinth`; not the trophy, it is always gold) and a ring of dust puffs out (`puffAt`).
   - **"Solved!" shows from Check until the fly-off (about 3.4 s), as before step 5.** The user said the Motion board's 0.5 s was too short and the old timing was good. `holdSec` 1.5 keeps the old 3.4 s.
-  - Phases emitted are still exactly rise, numbers_hidden, upright, merged, arrived (c4 checks them). `color_start` and `color_peak` reach ChiselMain's callback without being recorded.
+  - Phases emitted are still exactly rise, numbers_hidden, upright, merged, arrived (c4 checks them). `color_start`, `color_peak` and `waiting` (tutorial trophy only) reach ChiselMain's callback without being recorded.
 - **Music duck:** 0.5 (−6 dB) under SolveFanfare, was 0.4.
 - **Not seen in a capture:** the sparkle (0.5 s), the landing puff (0.4 s) and the 1 s coral flash are shorter than an MCP round trip.
-- **Checking motion with MCP:** slow it first (`popTimeScale`, or the solve inputs, then set them back and save), then capture. To solve without LEAF: refresh Preview 1, pinch `Statue_tutorial`, then `TutorialButton_skip` 11 times in one `PreviewInteractTool` Batch with 300 ms waits (the last skip solves the trophy). A LEAF run blocks until it ends, so it can't be captured mid-solve.
+- **Checking motion with MCP:** slow it first (`popTimeScale`, or the solve inputs, then set them back and save), then capture. To solve without LEAF: refresh Preview 1, pinch `Statue_tutorial`, then `TutorialButton_skip` 11 times in one `PreviewInteractTool` Batch with 300 ms waits (the 11th skip solves the trophy, which then waits for step 12; a 12th skip sends it home). A LEAF run blocks until it ends, so it can't be captured mid-solve.
 
 - **Seeing hover with MCP:** `PreviewInteractTool` Hover returns only after it ends. Pinch with `hold: true` on the statue, capture, then Release (the release picks the statue).
 
@@ -321,12 +322,17 @@ Material: colour = mix(vertexColour, numberInk, atlasAlpha).
 - **Only the selected puzzle block can be moved.** The grab works while it is visible, input is on, the mode is Move and it isn't being summoned.
 - **Known trade-off:** a far (ray) pinch grips the front face, about 12 cm from the centre. A twist then swings the centre: about 9 cm at 45°, 17 cm at 90°. The user hasn't decided whether far pinches should twist around the centre instead.
 
-### Closing a puzzle (`ChiselMain.closePuzzle`)
-- **Trigger:** a pinch or mouse click that targets no Interactable. InteractionKit has no event for this, so `ChiselMain` subscribes to every interactor's `onTriggerStart` (called with `null` when nothing is targeted; `watchInteractors()` picks up interactors each frame). Backup for tracked hands: `HandInputData` `onPinchDown`, closing only if that hand's interactors target nothing. The backup was needed because a simulated hand pinch in empty space (`PreviewInteractTool` Pinch at a `worldPosition`) never fired the interactor's trigger.
-- **Effect:** `state.clearActive()` (cubes and progress kept), block and toolbar hidden, toast hidden, start hint shown, log event `puzzle_closed` with `reason: "empty_pinch"`.
-- **Ignored:** during the tutorial (it has Exit tutorial; a stray pinch would reset progress), during the solve (`busy`), while the block is summoning or in the input lock after it.
-- **Check in Preview 1:** pinch a statue, wait for the block, click the empty wall (or `InjectPreviewGesture` tap at x 0.15, y 0.12). Look for `puzzle_closed` in the log.
-- **Not a Snap OS convention:** the Spectacles docs have no system-wide dismiss gesture. The closest is UI Kit Frame's optional close button (top left, no built-in behaviour). Players may not discover empty-pinch without a hint.
+### Closing a puzzle: flick (`ChiselMain.updateFlicks / onFlick / closePuzzle`)
+- **Gesture:** pinch empty space (no Interactable targeted), flick the hand in any direction, release. A flick is a pinch of at most `flickMaxSec` 0.6 s that travels at least `flickMinCm` 8 cm and reaches `flickMinSpeed` 60 cm/s (peak over about 0.1 s). A slow pinch-and-move or a plain pinch does nothing. A pinch that starts on the block or a button is never tracked, so the flick can't clash with cube actions or Move mode.
+- **Tracking:**
+  - Tracked hands: `HandInputData` `onPinchDown` (only if that hand's interactors target nothing) / `onPinchUp`; position = midpoint of thumb and index tips.
+  - Mouse and LEAF interactors: polled each frame (trigger on while targeting nothing opens a track; trigger off judges it); position = the point on the interactor's ray at `summonDistanceCm` (so pointer flicks are measured like hand ones). **Don't use the interactor's `onTriggerStart`:** LEAF's `DefaultSikInteractor` never fires it (only the mouse does), which is why polling is used.
+  - Every judged pinch logs `empty_pinch` with `source`, `flick`, `sec`, `travelCm`, `peakSpeed`: use these to tune the thresholds.
+- **Effect outside the tutorial:** `state.clearActive()` (cubes and progress kept), block and toolbar hidden, toast hidden, start hint shown, log event `puzzle_closed` with `reason: "flick"`. Ignored during the solve (`busy`), while the block is summoning or in the input lock after it.
+- **In the tutorial:** only step 12 uses it (see Tutorial). On other steps a flick does nothing (Exit tutorial is the way out).
+- **Measured in Preview:** LEAF slow drag 3.1 s / 7 cm/s (no), LEAF flick 0.29 s / 18 cm / 90 cm/s (yes), simulated hand flick 0.28 s / 30 cm / 211 cm/s (yes). **Never measured on Specs:** real flick speeds and hand jitter may need the thresholds tuned (scene inputs on ChiselMain).
+- **Check in Preview 1:** pinch a statue, wait for the block, then `PreviewInteractTool` Batch: Pinch `hold: true` at an empty `worldPosition` (e.g. x 45, y 5, z −55), Drag to x 15 in 150 ms with `hold: true`, Release. Look for `empty_pinch` and `puzzle_closed` in the log. By hand: click empty space and flick the mouse quickly.
+- **Not a Snap OS convention:** the Spectacles docs have no system-wide dismiss gesture. Step 12 of the tutorial teaches it.
 
 ### Start hint
 - **Placement:** on the first frame the camera is known, the card is placed 80 cm ahead (`spawnForwardCm`) along the level look direction and 5.6 cm down (`spawnUpCm`). It is turned once to face the user and never moves after that.
@@ -343,7 +349,9 @@ Material: colour = mix(vertexColour, numberInk, atlasAlpha).
   - A done step turns the card mint with "Nice!" and loads the next step after 1.1 s (`tutorialStepDelaySec`). `tutGen` guards a pending advance after an exit or restart.
 - **Restore step:** block `t_groove`, a 3×3 plate with its middle front-to-back line popped. One pinch on the front ghost restores all three.
 - **Exit:** the card button, or picking any puzzle statue, resets all tutorial progress.
-- **Skip:** on the last step, Skip fills in the trophy and checks it, so the trophy is still earned.
+- **Skip:** on step 11 (Check), Skip fills in the trophy and checks it, so the trophy is still earned.
+- **Step 12 "Put it away" (goal `flick`):** 12 steps in all. When Check solves the trophy, `startSolve` plays the solve with `waitForRelease`: after the colour wave and hold, the gold trophy waits where it is ("Solved!" keeps bouncing below) and the animator sends a `waiting` beat. `showFlickStep()` then shows the step 12 card above the trophy ("Pinch empty space and flick your hand to put a puzzle away. Your progress is kept. Flick now to send the trophy home."). A flick, Skip step or Exit tutorial calls `finishFlickStep()`: the card turns mint ("Nice!"), `solveAnimator.release()` flies the trophy home, `finishTutorial()` hides the card when it lands. Exit here does not reset anything: the trophy is already earned.
+- **Check step 12 in Preview 1:** refresh, wait 3 s, pinch `Statue_tutorial`, then `TutorialButton_skip` 11 times with 300 ms waits; the trophy waits. Tilt pitch +16 to see the card. A 12th skip (or a flick, see "Closing a puzzle") finishes.
 
 ### Titles
 - **Logo:** design **F** on the canvas board "Title designs: chunky blocks". Chunky block letters with 2-cube strokes, a 3-cube extrusion and a tall l.
@@ -378,7 +386,8 @@ Scenarios live in `Assets/Tests/` and are registered in `LeafIndex.ts`. Each `cN
 | `c4_solve_after_moving_block` | Solve plays in full after the block was moved. |
 | `c5_small_and_large_solve` | Apple (4³) and cat (5³) are solved; cubes are at least 4 cm and numbers show. |
 | `c6_statues_on_furniture_grey` | ≥3 statues placed from the start view within 30 s, on real surfaces, spaced, grey. **Failing now** (see Current state). |
-| `t1_tutorial_all_steps` | The whole tutorial with real pinches; the gold trophy is earned. |
+| `f1_flick_closes_puzzle` | Not a brief criterion. A slow pinch-and-move and a plain pinch in empty space don't close the puzzle; a flick does; reopening keeps progress. Uses `ChiselLeafInteractor.pinchMoveEmpty`. |
+| `t1_tutorial_all_steps` | The whole tutorial with real pinches; at step 12 a slow drag doesn't count and a flick sends the trophy home; the gold trophy is earned. |
 | `t2_tutorial_skip_exit_reset` | Skip step, Exit tutorial, restart, picking a statue abandons the tutorial. |
 | `s1_solved_title` | "Solved!" shows in the toolbar's spot, bounces, and hides on `merged`. |
 | `util_show_block` | Not a criterion. Leaves a block summoned for screenshots. `states: yes` marks one cube and chisels two. |
@@ -432,7 +441,7 @@ Scenarios live in `Assets/Tests/` and are registered in `LeafIndex.ts`. Each `cN
 
 ## Open questions
 
-- Empty-pinch close: should it also work in the tutorial (as Exit tutorial)? Should the start hint or tutorial card teach it in one line? Offered to the user, no answer yet.
+- Flick thresholds (0.6 s, 8 cm, 60 cm/s) are tuned in Preview only; check the feel on a Specs device.
 - User review of the v2 design: done for panels, toolbar and tutorial buttons; statues tweaked (arrow, label); motion reviewed once (second look pending); sound files not made yet.
 - `devpost/design-brief.md` needs updating: Restore works on lines (lines 68, 78, 95), hovered cubes don't move, and the v2 visuals. Ask the user before changing it.
 - c6 failure: investigate, or leave?
@@ -445,7 +454,7 @@ Scenarios live in `Assets/Tests/` and are registered in `LeafIndex.ts`. Each `cN
 
 ## Next steps
 
-0. Run the remaining tests on `582b0e9` (c1, c3, c5, t1, t2, s1) to confirm the empty-pinch close breaks nothing. Then ask the user about the two empty-pinch questions above.
+0. ~~Empty-pinch tests and questions~~ done: all tests passed on `582b0e9`; the user then had the empty pinch replaced by a flick, taught in tutorial step 12 (`8d28bb5`). Ask the user to try step 12 and the flick in Preview 1.
 1. ~~Step 2~~ done (fonts; the logo glow was later turned off).
 2. ~~Step 3~~ done (toolbar and buttons B1–B7).
 3. **Step 4:** built (see "Statues (step 4)"); apply the user's review tweaks first.

@@ -1,6 +1,6 @@
 # Chisel — handoff
 
-_Updated 2026-12-06 (evening, after step 5's first review). This is the only handoff file. It merges the old `HANDOFF.md`, `HANDOFF-chisel-v2.md` and `HANDOFF-chisel-v2.2.md`. The visual design spec comes from v2.2._
+_Updated 2026-12-06 (late evening: logo glow off, pinch empty space to close a puzzle). This is the only handoff file. It merges the old `HANDOFF.md`, `HANDOFF-chisel-v2.md` and `HANDOFF-chisel-v2.2.md`. The visual design spec comes from v2.2._
 
 Chisel is a 3D nonogram for Snap Specs, built in Lens Studio. Grey statues appear on the room's real tables and shelves. Pinch one, and its puzzle block appears in front of you. Chisel away cubes using the numbers on the faces. Press Check. When the puzzle is solved, it turns into a coloured statue and flies back to its spot.
 
@@ -17,7 +17,9 @@ The game was complete on 2026-12-04 and every done-criterion test passed. It has
 
 ## Current state (2026-12-06)
 
-- **Git:** branch `dev`, last commit `70c0e55`. Uncommitted: this HANDOFF.md (with the user's own earlier edits, don't discard) and `Assets/Scripts/ChiselTutorialStatue.ts.meta` (line endings only, leave it).
+- **Git:** branch `dev`, last code commit `582b0e9`. Uncommitted: `Assets/Scripts/ChiselBlockController.ts.meta`, `ChiselSolveAnimator.ts.meta` and `ChiselTutorialStatue.ts.meta` (line endings only, leave them; don't reset).
+- **New (2026-12-06, `582b0e9`): pinching or clicking empty space closes the open puzzle.** The user asked for this instead of a close button. Progress is kept; the start hint comes back. Not during the tutorial (agent's choice, not confirmed by the user). Details under "Closing a puzzle". c2 and c4 pass on `582b0e9`; the other tests were not re-run.
+- **Logo glow is off** (`6bf9c14`), at the user's request.
 - **Redesign step 5 is partly built** (`60ee05f`…`70c0e55`): cube pop, wrong-cube flash, M6 solve sequence, music duck. The user reviewed it once and asked for three changes, all done in `70c0e55` (pop without dust, wrong cubes flash coral 1 s instead of wobbling, "Solved!" from Check as before). Details under "Motion (step 5)". **Waiting for the user's second look.** Still to do: new sound files (the user runs the node script with your help, last), then M1, M2, M4, M7 only if there is time and the user asks.
 - **Step 4 statues:** the user tuned the tutorial arrow and label; no other review notes came back.
 - **Redesign step 1 is done** (cubes C1–C6, v2 assets, Restore on lines). It was checked in Preview 1, except C2 hover, which MCP can't capture (see "Tried and ruled out").
@@ -81,7 +83,7 @@ tempAssetGen/     scripts that generated the sounds/music (delete before going p
 
 | File | Role |
 |---|---|
-| `ChiselMain.ts` | Orchestrator and game flow: pick statue → summon block → modes / act / Check → solve → statue. It also runs the tutorial (its own `ChiselState` over `TUTORIAL_PUZZLES`; `cur()` picks which state gets input) and hosts the test hooks (`getState()`, `applySolution()` …). |
+| `ChiselMain.ts` | Orchestrator and game flow: pick statue → summon block → modes / act / Check → solve → statue, and closes the open puzzle on an empty pinch. It also runs the tutorial (its own `ChiselState` over `TUTORIAL_PUZZLES`; `cur()` picks which state gets input) and hosts the test hooks (`getState()`, `applySolution()` …). |
 | `ChiselBlockController.ts` | The active puzzle block: mesh, voxel hover and pick, modes, summon, Move-mode grab, and the cube colour `@input`s. |
 | `ChiselBlockMesh.ts`, `ChiselClues.ts`, `ChiselVoxelPick.ts` | Pure helpers: bevelled cube meshes, clues, ray-to-voxel picking. |
 | `ChiselSilhouettes.ts` | The 7 statues (`Statue_<id>`). Hidden until placed. `placeStatueAt(i, pos)`, `onStatuePlaced`, `isPlaced(i)`, `getPlacedCount()`. |
@@ -319,6 +321,13 @@ Material: colour = mix(vertexColour, numberInk, atlasAlpha).
 - **Only the selected puzzle block can be moved.** The grab works while it is visible, input is on, the mode is Move and it isn't being summoned.
 - **Known trade-off:** a far (ray) pinch grips the front face, about 12 cm from the centre. A twist then swings the centre: about 9 cm at 45°, 17 cm at 90°. The user hasn't decided whether far pinches should twist around the centre instead.
 
+### Closing a puzzle (`ChiselMain.closePuzzle`)
+- **Trigger:** a pinch or mouse click that targets no Interactable. InteractionKit has no event for this, so `ChiselMain` subscribes to every interactor's `onTriggerStart` (called with `null` when nothing is targeted; `watchInteractors()` picks up interactors each frame). Backup for tracked hands: `HandInputData` `onPinchDown`, closing only if that hand's interactors target nothing. The backup was needed because a simulated hand pinch in empty space (`PreviewInteractTool` Pinch at a `worldPosition`) never fired the interactor's trigger.
+- **Effect:** `state.clearActive()` (cubes and progress kept), block and toolbar hidden, toast hidden, start hint shown, log event `puzzle_closed` with `reason: "empty_pinch"`.
+- **Ignored:** during the tutorial (it has Exit tutorial; a stray pinch would reset progress), during the solve (`busy`), while the block is summoning or in the input lock after it.
+- **Check in Preview 1:** pinch a statue, wait for the block, click the empty wall (or `InjectPreviewGesture` tap at x 0.15, y 0.12). Look for `puzzle_closed` in the log.
+- **Not a Snap OS convention:** the Spectacles docs have no system-wide dismiss gesture. The closest is UI Kit Frame's optional close button (top left, no built-in behaviour). Players may not discover empty-pinch without a hint.
+
 ### Start hint
 - **Placement:** on the first frame the camera is known, the card is placed 80 cm ahead (`spawnForwardCm`) along the level look direction and 5.6 cm down (`spawnUpCm`). It is turned once to face the user and never moves after that.
 - **Logo:** the "Chisel" logo is its child. `placeLogo()` puts it centred above the card, `logoGapCm` above its top edge.
@@ -423,6 +432,7 @@ Scenarios live in `Assets/Tests/` and are registered in `LeafIndex.ts`. Each `cN
 
 ## Open questions
 
+- Empty-pinch close: should it also work in the tutorial (as Exit tutorial)? Should the start hint or tutorial card teach it in one line? Offered to the user, no answer yet.
 - User review of the v2 design: done for panels, toolbar and tutorial buttons; statues tweaked (arrow, label); motion reviewed once (second look pending); sound files not made yet.
 - `devpost/design-brief.md` needs updating: Restore works on lines (lines 68, 78, 95), hovered cubes don't move, and the v2 visuals. Ask the user before changing it.
 - c6 failure: investigate, or leave?
@@ -435,7 +445,8 @@ Scenarios live in `Assets/Tests/` and are registered in `LeafIndex.ts`. Each `cN
 
 ## Next steps
 
-1. ~~Step 2~~ done (fonts, logo glow).
+0. Run the remaining tests on `582b0e9` (c1, c3, c5, t1, t2, s1) to confirm the empty-pinch close breaks nothing. Then ask the user about the two empty-pinch questions above.
+1. ~~Step 2~~ done (fonts; the logo glow was later turned off).
 2. ~~Step 3~~ done (toolbar and buttons B1–B7).
 3. **Step 4:** built (see "Statues (step 4)"); apply the user's review tweaks first.
 4. **Step 5:** pop, wrong flash, M6 solve and the music duck are built and tweaked once (`70c0e55`). Next: re-run c4, c5, t1 on `70c0e55`, then ask the user for their second look and apply any tweaks. Then the sound files with the user: Lens Studio's AudioComponent has no pitch control, so new WAVs are needed. Edit `tempAssetGen/gen_sfx_chisel.js` and give the user the exact node command to run (they run it themselves; don't run node). Wanted: ChiselPop pitch variants ±3 semitones (play one at random), soft wooden knocks for CheckWrong, RestoreWhoosh under 250 ms, PuzzleSummon about 700 ms. Then M1, M2, M4, M7 only if the user asks.

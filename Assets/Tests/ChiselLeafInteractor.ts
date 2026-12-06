@@ -8,12 +8,33 @@
 //   - grabTwist(target, yawDeg): near-field (direct) pinch-and-turn; single-hand rotation in IK
 //     InteractableManipulation only applies to Direct targeting, so the interactor reports Direct for
 //     the duration of the gesture.
+//   - grabPath(target, keys, opts): far-field pinch that follows an eased, slightly shaky hand path of turns and
+//     moves, keeping the object turning about a pivot (used by the hand-rotation demo).
 
 import {DefaultLeafInteractor} from "Leaf.lspkg/Interactors/interactor/DefaultLeafInteractor"
 import {nextFrame} from "Leaf.lspkg/Utils/common/Utils"
 import {Interactable} from "InteractionKit.lspkg/Components/Interaction/Interactable/Interactable"
 import {InteractorTriggerType, TargetingMode} from "InteractionKit.lspkg/Core/Interactor/Interactor"
 import WorldCameraFinderProvider from "InteractionKit.lspkg/Providers/CameraProvider/WorldCameraFinderProvider"
+
+/** One stretch of a hand path: the turn and move (both relative to the pinch) reached after `sec`, eased in and out. */
+export interface HandKey {
+  sec: number
+  /** World-space hand turn since the pinch; omitted = keep the previous one. */
+  turn?: quat
+  /** Hand travel in cm since the pinch (on top of the pivot correction); omitted = keep the previous one. */
+  move?: vec3
+}
+
+export interface HandPathOpts {
+  /** World point the object should turn about (the hand moves to keep it there, as a person does). Default: the grip. */
+  pivot?: vec3
+  /** Hand tremor, cm (default 0.12) and degrees (default 0.3). 0 for none. */
+  tremorCm?: number
+  tremorDeg?: number
+  /** Changes the tremor's phases, so repeated grabs don't shake the same way. */
+  seed?: number
+}
 
 export class ChiselLeafInteractor extends DefaultLeafInteractor {
   private aim: vec3 | null = null
@@ -136,6 +157,76 @@ export class ChiselLeafInteractor extends DefaultLeafInteractor {
       this.aim = null
       this.resetStartEndPoint()
     }
+  }
+
+  /**
+   * Far-field pinch on `target`, then follow a hand path like a person turning a held object: each key is
+   * reached with minimum-jerk easing (smooth start and stop), the hand moves so the object turns about
+   * `pivot`, and a faint tremor keeps it from looking robotic. Returns the planned final turn (no tremor).
+   */
+  async grabPath(target: Interactable, keys: HandKey[], opts: HandPathOpts = {}): Promise<quat> {
+    this.aim = target.getTransform().getWorldPosition()
+    this.aimFrom = null
+    const sik = this.sikInteractor as any
+    Object.defineProperty(sik, "maxRaycastDistance", {get: () => 500, configurable: true})
+    const dir = this.aim.sub(this.cam.getWorldPosition()).normalize()
+    const base: quat = sik.orientation ?? quat.lookAt(dir, vec3.up())
+    let turnNow = quat.quatIdentity()
+    Object.defineProperty(sik, "orientation", {get: () => turnNow.multiply(base), configurable: true})
+    let fromTurn = quat.quatIdentity()
+    let fromMove = vec3.zero()
+    try {
+      await this.enterHover(target)
+      await nextFrame()
+      await nextFrame()
+      this.setTriggerType(InteractorTriggerType.Select)
+      await nextFrame()
+      await nextFrame()
+      const s0 = this.startPoint
+      const e0 = this.endPoint
+      const grip: vec3 = sik.targetHitPosition ?? this.aim
+      const arm = (opts.pivot ?? grip).sub(grip)
+      const tremorCm = opts.tremorCm ?? 0.12
+      const tremorRad = ((opts.tremorDeg ?? 0.3) * Math.PI) / 180
+      const seed = opts.seed ?? 1
+      const ph = [0, 1, 2, 3].map((k) => (((seed * 7919 + k * 104729) % 1000) / 1000) * Math.PI * 2)
+      // Zero at t = 0, so the tremor never jumps the grip.
+      const shake = (t: number, hz: number, p: number) => Math.sin(t * hz * 2 * Math.PI + p) - Math.sin(p)
+      const wobAxis = new vec3(0.6, 0.3, 0.74).normalize()
+      const t0 = getTime()
+      for (const k of keys) {
+        const toTurn = k.turn ?? fromTurn
+        const toMove = k.move ?? fromMove
+        const k0 = getTime()
+        const dur = Math.max(0.001, k.sec)
+        let u = 0
+        while (u < 1) {
+          await nextFrame()
+          u = Math.min(1, (getTime() - k0) / dur)
+          const s = u * u * u * (10 - 15 * u + 6 * u * u)
+          const t = getTime() - t0
+          const wob = quat.angleAxis(tremorRad * shake(t, 5.3, ph[3]), wobAxis)
+          turnNow = wob.multiply(quat.slerp(fromTurn, toTurn, s))
+          const jitter = new vec3(shake(t, 4.1, ph[0]), shake(t, 6.3, ph[1]), shake(t, 7.9, ph[2])).uniformScale(tremorCm)
+          const d = vec3.lerp(fromMove, toMove, s).add(arm).sub(turnNow.multiplyVec3(arm)).add(jitter)
+          this.startPoint = s0.add(d)
+          this.endPoint = e0.add(d)
+        }
+        fromTurn = toTurn
+        fromMove = toMove
+      }
+      this.setTriggerType(InteractorTriggerType.None)
+      await nextFrame()
+      await nextFrame()
+      await this.exitHover()
+    } finally {
+      this.setTriggerType(InteractorTriggerType.None)
+      delete sik.maxRaycastDistance
+      delete sik.orientation
+      this.aim = null
+      this.resetStartEndPoint()
+    }
+    return fromTurn
   }
 
   /**

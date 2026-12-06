@@ -138,6 +138,10 @@ export class ChiselMain extends BaseScriptComponent {
   @hint("Tip shown on a solved puzzle that is still waiting to be put away")
   messageFlickTip: string = "Pinch and flick to put it away";
 
+  @input
+  @hint("Gap between the bottom of the 'Solved!' title and the top of the flick tip (cm)")
+  flickTipGapCm: number = 1.5;
+
   private state!: ChiselState;
   private started = false;
   private busy = false;
@@ -165,6 +169,7 @@ export class ChiselMain extends BaseScriptComponent {
   private solvedWaiting = -1; // a solved puzzle (index) waiting in front of the user for a flick
   private solvedSince = -1; // when it turned fully coloured (the tip timer starts here)
   private tipShown = false;
+  private tipPos: vec3 | null = null; // where the flick tip sits: under the "Solved!" title
 
   onAwake(): void {
     this.refsOk = this.validateRefs();
@@ -256,7 +261,8 @@ export class ChiselMain extends BaseScriptComponent {
         this.tutorialCard.setAnchor(c, h);
       }
     }
-    this.toast.setAnchor(c, h);
+    if (this.tipPos) this.toast.placeAt(this.tipPos);
+    else this.toast.setAnchor(c, h);
     this.updateTutorialRotateGoal();
   }
 
@@ -378,6 +384,13 @@ export class ChiselMain extends BaseScriptComponent {
     if (this.solvedWaiting < 0 || this.tipShown || this.solvedSince < 0) return;
     if (getTime() - this.solvedSince < this.flickTipAfterSec) return;
     this.tipShown = true;
+    if (this.solvedTitle && this.solvedTitle.isShowing()) {
+      // Under the "Solved!" title: its centre, down by half its height, the gap and half the pill.
+      const title = this.solvedTitle.getTransform().getWorldPosition();
+      const down = this.solvedTitle.getSizeCm().y / 2 + this.flickTipGapCm + this.toast.getHeightCm() / 2;
+      this.tipPos = title.sub(new vec3(0, down, 0));
+      this.toast.placeAt(this.tipPos);
+    }
     this.toast.showTip(this.messageFlickTip);
     chiselLog("flick_tip_shown", { puzzle: this.solvedWaiting });
   }
@@ -387,6 +400,7 @@ export class ChiselMain extends BaseScriptComponent {
     this.solvedSince = -1;
     if (this.tipShown) this.toast.hideCheckResult();
     this.tipShown = false;
+    this.tipPos = null;
   }
 
   /** The flick on a waiting solved puzzle: it flies home (finishSolve runs when it lands). */

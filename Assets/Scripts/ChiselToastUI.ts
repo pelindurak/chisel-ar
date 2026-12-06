@@ -146,6 +146,18 @@ export class ChiselToastUI extends BaseScriptComponent {
     t.setWorldRotation(yawTowardCamera(pos, cam))
   }
 
+  /** Centre the pill at a world point, facing the user (e.g. the flick tip under the "Solved!" title). */
+  public placeAt(pos: vec3): void {
+    const t = this.getTransform()
+    t.setWorldPosition(pos)
+    t.setWorldRotation(yawTowardCamera(pos, getCameraWorldPos()))
+  }
+
+  /** Pill height (cm), for placing it against other things. */
+  public getHeightCm(): number {
+    return this.heightCm
+  }
+
   public isShowing(): boolean {
     return this.showing
   }

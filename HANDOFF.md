@@ -451,7 +451,7 @@ Solves wait for a flick now: `waitSolved(main, i, ix)` flicks (`flickAway`) once
 ## Open questions
 
 - Flick thresholds (0.6 s, 8 cm, 60 cm/s) are tuned in Preview only; check the feel on a Specs device.
-- The flick tip pill sits in the toast's place, in front of the solved figure's upper half, and is wide (about 30 cm). The user hasn't reviewed its look or place yet.
+- The flick tip sits under the bouncing "Solved!" title (user's request): title centre − (title half height + `flickTipGapCm` 1.5 + half the pill), via `ChiselToast.placeAt`; the Check toast keeps its old place. Like "Solved!", it is below the default view: tilt pitch −22 to see both.
 - User review of the v2 design: done for panels, toolbar and tutorial buttons; statues tweaked (arrow, label); motion reviewed once (second look pending); sound files not made yet.
 - `devpost/design-brief.md` needs updating: Restore works on lines (lines 68, 78, 95), hovered cubes don't move, and the v2 visuals. Ask the user before changing it.
 - c6 failure: investigate, or leave?

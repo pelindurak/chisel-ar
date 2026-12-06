@@ -95,6 +95,12 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
   @input
   @hint("Largest label/arrow scale (caps the growth far away)")
   labelMaxScale: number = 10;
+  @input
+  @hint("The arrow never grows taller than this fraction of the trophy's height")
+  arrowMaxTrophyFrac: number = 0.7;
+  @input
+  @hint("Gap (cm, at scale 1) between the arrow's highest bob point and the label")
+  labelGapCm: number = 1.0;
 
   private pickedEvent: Event<void> = new Event<void>();
   /** The statue was pinched (only while pickable). */
@@ -211,25 +217,28 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
     const cam = getCameraWorldPos();
     const top = base.y + this.extent / 2;
     const arrowH = ARROW_ROWS.length * this.arrowCubeCm;
-    // Arrow + label keep a constant on-screen size: one scale (never below 1) from the distance to the
-    // marker, applied to the arrow, the label, the gaps and the bob, so the stack grows up from the trophy top.
+    // The label keeps a constant on-screen size: a scale s (never below 1) from the distance to the marker.
+    // The arrow uses the same scale, capped so it stays smaller than the trophy.
     let s = 1;
     if (cam && this.labelRefDistanceCm > 0) {
       const anchor = new vec3(base.x, top + arrowH, base.z);
       s = Math.min(Math.max(1, cam.distance(anchor) / this.labelRefDistanceCm), Math.max(1, this.labelMaxScale));
     }
-    const scale = new vec3(s, s, s);
-    const bob = ARROW_BOB_CM * s * Math.sin((this.time * 2 * Math.PI) / ARROW_BOB_SEC);
-    const arrowPos = new vec3(base.x, top + (2.5 + arrowH / 2) * s + bob, base.z);
+    // The arrow grows too, but never past arrowMaxTrophyFrac of the trophy's height.
+    const sa = Math.min(s, (this.arrowMaxTrophyFrac * this.extent) / arrowH);
+    const bob = ARROW_BOB_CM * sa * Math.sin((this.time * 2 * Math.PI) / ARROW_BOB_SEC);
+    const arrowPos = new vec3(base.x, top + (2.5 + arrowH / 2) * sa + bob, base.z);
     const at = this.arrowObj.getTransform();
     at.setWorldPosition(arrowPos);
     at.setWorldRotation(yawTowardCamera(arrowPos, cam));
-    at.setLocalScale(scale);
-    const labelPos = new vec3(base.x, top + (2.5 + arrowH + 3.5 + LABEL_HALF_H) * s, base.z);
+    at.setLocalScale(new vec3(sa, sa, sa));
+    // Label: just above the arrow's highest bob point.
+    const arrowTopMax = top + (2.5 + arrowH + ARROW_BOB_CM) * sa;
+    const labelPos = new vec3(base.x, arrowTopMax + (this.labelGapCm + LABEL_HALF_H) * s, base.z);
     const lt = this.labelObj.getTransform();
     lt.setWorldPosition(labelPos);
     lt.setWorldRotation(yawTowardCamera(labelPos, cam));
-    lt.setLocalScale(scale);
+    lt.setLocalScale(new vec3(s, s, s));
   }
 
   private applyLook(): void {

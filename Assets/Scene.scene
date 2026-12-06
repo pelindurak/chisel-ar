@@ -550,6 +550,8 @@
     minPinchColliderCm: true
     labelRefDistanceCm: true
     labelMaxScale: true
+    arrowMaxTrophyFrac: true
+    labelGapCm: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
@@ -573,6 +575,8 @@
       arrowCubeCm: 1.500000
       labelRefDistanceCm: !<float> 70.000000
       labelMaxScale: !<float> 10.000000
+      arrowMaxTrophyFrac: 0.700000
+      labelGapCm: !<float> 1.000000
   ScriptTypes:
     "":
       {}

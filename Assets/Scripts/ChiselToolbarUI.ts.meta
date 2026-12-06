@@ -38,11 +38,11 @@
     hoverLiftCm: false
     labelTextSize: false
     modeButtonCm: false
-    modeButtonHeightCm: false
     modeGapCm: false
     modeIconCm: false
     tiltDeg: false
     towardCameraCm: false
+    twoLineShiftCm: false
   ScriptTypesHidden:
     {}
   ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
@@ -53,7 +53,7 @@
     []
   DefaultScriptInputs:
     - modeButtonCm: !<float> 5.000000
-      modeButtonHeightCm: 4.400000
+      twoLineShiftCm: 0.380000
       checkWidthCm: !<float> 9.000000
       modeGapCm: !<float> 1.000000
       dividerGapCm: 1.500000
@@ -70,8 +70,8 @@
     -
       {}
   InputLines:
-    - '// @input float modeButtonCm = 3.6 {"hint":"Mode button width (cm)"}'
-    - '// @input float modeButtonHeightCm = 4.4 {"hint":"Mode button height (cm): taller than wide, for room above the icon and below the label"}'
+    - '// @input float modeButtonCm = 3.8 {"hint":"Mode button size (cm), square"}'
+    - '// @input float twoLineShiftCm = 0.38 {"hint":"Two-line label (Move / Rotate): extra icon-label spacing so icon, both lines and the gaps are centred (cm)"}'
     - '// @input float checkWidthCm = 6.6 {"hint":"Check pill width (cm); its height is the mode button width"}'
     - '// @input float modeGapCm = 0.5 {"hint":"Gap between mode buttons (cm)"}'
     - '// @input float dividerGapCm = 0.7 {"hint":"Gap on each side of the divider before Check (cm)"}'

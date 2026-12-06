@@ -124,12 +124,12 @@ type Cell = {
 @component
 export class ChiselToolbarUI extends BaseScriptComponent {
   @input
-  @hint("Mode button width (cm)")
-  modeButtonCm: number = 3.6
+  @hint("Mode button size (cm), square")
+  modeButtonCm: number = 3.8
 
   @input
-  @hint("Mode button height (cm): taller than wide, for room above the icon and below the label")
-  modeButtonHeightCm: number = 4.4
+  @hint("Two-line label (Move / Rotate): extra icon-label spacing so icon, both lines and the gaps are centred (cm)")
+  twoLineShiftCm: number = 0.38
 
   @input
   @hint("Check pill width (cm); its height is the mode button width")
@@ -282,7 +282,7 @@ export class ChiselToolbarUI extends BaseScriptComponent {
     this.built = true
 
     const sq = Math.max(this.modeButtonCm, 1)
-    const modeH = Math.max(this.modeButtonHeightCm, sq)
+    const modeH = sq
     const checkW = Math.max(this.checkWidthCm, sq)
     const gap = Math.max(this.modeGapCm, 0)
     const dGap = Math.max(this.dividerGapCm, 0)
@@ -353,7 +353,7 @@ export class ChiselToolbarUI extends BaseScriptComponent {
       iconLayout: isCheck ? "left" : "top",
       textAlignment: TextAlignment.Center,
       textSize: isCheck ? this.checkTextSize : this.labelTextSize,
-      spacing: isCheck ? 0.25 : 0
+      spacing: isCheck ? 0.25 : spec.label.indexOf("\n") >= 0 ? this.twoLineShiftCm : 0
     })
     // Fit: the label takes its own size, so icon and word sit together in the middle of the button
     // (mode buttons: icon close above the label, with the free space above the icon and below the label).
@@ -362,14 +362,11 @@ export class ChiselToolbarUI extends BaseScriptComponent {
     content.wrapText = false // labels never wrap; the buttons are sized to fit them
     content.padding = {top: 0.2, right: 0.2, bottom: 0.2, left: 0.2}
     if (spec.label.indexOf("\n") >= 0) {
-      // Two-line label: UIKit gives the text a one-line slot and truncates; let the second line show,
-      // flowing down from the slot's top so line 1 sits where one-line labels sit and the icons stay level.
+      // Two-line label: UIKit measures a one-line slot and truncates; let both lines show, centred on
+      // the slot (half a line spills above, half below). The extra spacing above keeps line 1 off the icon.
       content.onInitialized.add(() => {
         const t = content.textComponent
-        if (t) {
-          t.verticalOverflow = VerticalOverflow.Overflow
-          t.verticalAlignment = VerticalAlignment.Top
-        }
+        if (t) t.verticalOverflow = VerticalOverflow.Overflow
       })
     }
     if (icon) {

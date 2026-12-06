@@ -77,8 +77,11 @@ export class ChiselC6StartLayoutScenario extends Scenario {
       // what real surface is directly under the statue?
       let hitY = NaN
       let hitUp = 0
-      // up to 5 tries, the later ones a few cm off centre (still under the statue's base)
-      const offs = [vec3.zero(), new vec3(2, 0, 0), new vec3(-2, 0, 0), new vec3(0, 0, 2), new vec3(0, 0, -2)]
+      // World Query answers from a 5 Hz depth map of the view and returns nothing where that map has a gap,
+      // so a burst of rays can all miss a real surface. Try for about 3 s: 10 rays, the later ones up to
+      // 6 cm off centre (still under the 16 cm plinth).
+      const offs = [vec3.zero(), new vec3(2, 0, 0), new vec3(-2, 0, 0), new vec3(0, 0, 2), new vec3(0, 0, -2),
+        vec3.zero(), new vec3(6, 0, 0), new vec3(-6, 0, 0), new vec3(0, 0, 6), new vec3(0, 0, -6)]
       for (const off of offs) {
         let done = false
         const top = new vec3(c.x, baseY + 20, c.z).add(off)
@@ -92,7 +95,7 @@ export class ChiselC6StartLayoutScenario extends Scenario {
         })
         await waitUntil(() => done, 3000, () => "hit test did not answer")
         if (!isNaN(hitY)) break
-        await sleep(100)
+        await sleep(300)
       }
       log(`C6 ${statueName(i)} centre=${fmt(c)} base=${baseY.toFixed(1)} surfaceY=${hitY.toFixed(1)} normalY=${hitUp.toFixed(2)}`)
       expect(Math.abs(hitY - baseY)).toBeLessThan(3)

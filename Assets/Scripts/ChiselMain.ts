@@ -9,6 +9,10 @@
 // Must NOT: build meshes, create UI (Hard Rule 3), or call sibling components from onAwake
 //           (everything cross-component happens in onStart via OnStartEvent).
 
+import { InteractionManager } from "InteractionKit.lspkg/Core/InteractionManager/InteractionManager";
+import { Interactor, InteractorInputType } from "InteractionKit.lspkg/Core/Interactor/Interactor";
+import { Interactable } from "InteractionKit.lspkg/Components/Interaction/Interactable/Interactable";
+import { HandInputData } from "InteractionKit.lspkg/Providers/HandInputData/HandInputData";
 import { PUZZLES, PuzzleDef, TUTORIAL_PUZZLES } from "./ChiselPuzzleData";
 import {
   ChiselMode,
@@ -132,6 +136,9 @@ export class ChiselMain extends BaseScriptComponent {
   private tutDelay: DelayedCallbackEvent | null = null;
   private tutDelayGen = -1;
 
+  // Pinching empty space closes the open puzzle: every interactor is watched for a pinch that targets nothing.
+  private watchedInteractors = new Set<Interactor>();
+
   onAwake(): void {
     this.refsOk = this.validateRefs();
     if (!this.refsOk) {
@@ -176,6 +183,9 @@ export class ChiselMain extends BaseScriptComponent {
     this.silhouettes.onTutorialSpot.add((p: vec3) => this.tutorialStatue.placeAt(p));
     this.tutorialCard.onSkip.add(() => this.skipTutorialStep());
     this.tutorialCard.onExit.add(() => this.exitTutorial());
+    const hands = HandInputData.getInstance();
+    hands.getHand("left").onPinchDown.add(() => this.onHandPinchDown(InteractorInputType.LeftHand));
+    hands.getHand("right").onPinchDown.add(() => this.onHandPinchDown(InteractorInputType.RightHand));
     this.tutDelay = this.createEvent("DelayedCallbackEvent") as DelayedCallbackEvent;
     this.tutDelay.bind(() => this.onTutorialDelay());
 
@@ -199,6 +209,7 @@ export class ChiselMain extends BaseScriptComponent {
   private onUpdate(): void {
     if (this.started) {
       this.updateNoSurfaceHint();
+      this.watchInteractors();
     }
     if (!this.started || this.cur().activePuzzle < 0) {
       return;
@@ -238,7 +249,51 @@ export class ChiselMain extends BaseScriptComponent {
     chiselLog("no_surface_hint", { shown: want });
   }
 
+  /** Subscribes to each interactor once (hands, mouse, test interactors may register after start). */
+  private watchInteractors(): void {
+    const all = InteractionManager.getInstance().getInteractorsByType(InteractorInputType.All);
+    for (const it of all) {
+      if (this.watchedInteractors.has(it)) continue;
+      this.watchedInteractors.add(it);
+      it.onTriggerStart.add((target: Interactable | null) => {
+        if (target === null) this.closePuzzle("empty_pinch");
+      });
+    }
+  }
+
+  /** Backup for tracked hands: a pinch-down while that hand's interactor targets nothing. */
+  private onHandPinchDown(side: InteractorInputType): void {
+    const its = InteractionManager.getInstance().getInteractorsByType(side);
+    for (const it of its) {
+      if (it.currentInteractable !== null) return;
+    }
+    this.closePuzzle("empty_pinch");
+  }
+
   // ------------------------------------------------------------------ flow
+  /**
+   * Put the open puzzle away (a pinch on empty space): the block hides, its progress is kept, the start hint returns.
+   * Not during the tutorial (it has Exit tutorial), a solve, or the summon.
+   */
+  closePuzzle(reason: string = "test"): boolean {
+    const i = this.state ? this.state.activePuzzle : -1;
+    if (!this.started || this.busy || this.inTutorial() || i < 0) {
+      return false;
+    }
+    if (this.blockController.isSummoning() || getTime() < this.lockUntil) {
+      return false;
+    }
+    this.state.clearActive();
+    this.blockController.setWrongSet(null);
+    this.blockController.setVisible(false);
+    this.toolbar.setVisible(false);
+    this.toast.hideCheckResult();
+    this.startHint.showStartHint();
+    this.silhouettes.setPickable(true);
+    chiselLog("puzzle_closed", { puzzle: i, id: PUZZLES[i].id, reason: reason });
+    return true;
+  }
+
   selectPuzzle(i: number): void {
     if (!this.started || this.busy) {
       chiselLog("select_ignored", { puzzle: i, reason: this.busy ? "busy" : "not_started" });

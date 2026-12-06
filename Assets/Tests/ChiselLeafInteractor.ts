@@ -139,6 +139,33 @@ export class ChiselLeafInteractor extends DefaultLeafInteractor {
   }
 
   /**
+   * Pinch in empty space (no Interactable targeted) with the ray from the camera at `aim`, move the ray tip by
+   * `delta` over `frames`, then release. Few frames = a flick; many frames = a slow pinch-and-move.
+   */
+  async pinchMoveEmpty(aim: vec3, delta: vec3, frames: number): Promise<void> {
+    this.overrideInteractable = undefined
+    this.startPoint = this.cam.getWorldPosition()
+    this.endPoint = aim
+    try {
+      await nextFrame()
+      this.setTriggerType(InteractorTriggerType.Select)
+      await nextFrame()
+      await nextFrame()
+      for (let i = 1; i <= frames; i++) {
+        this.endPoint = aim.add(delta.uniformScale(i / frames))
+        await nextFrame()
+      }
+      this.setTriggerType(InteractorTriggerType.None)
+      await nextFrame()
+      await nextFrame()
+      await nextFrame()
+    } finally {
+      this.setTriggerType(InteractorTriggerType.None)
+      this.resetStartEndPoint()
+    }
+  }
+
+  /**
    * Near-field pinch on the centre of `target` and turn the pinch about world Y by `yawDeg`
    * (the ray tip stays on the object centre, the ray origin orbits it), then release.
    */

@@ -33,6 +33,9 @@
     blockController: false
     cameraObject: false
     debugColliders: false
+    flickMaxSec: false
+    flickMinCm: false
+    flickMinSpeed: false
     inputLockSeconds: false
     landFlashSec: false
     messageNoSurface: false
@@ -88,6 +91,9 @@
       landFlashSec: 0.350000
       noSurfaceAfterSec: !<float> 30.000000
       messageNoSurface: No surface found yet. Look at a table or the floor
+      flickMaxSec: 0.600000
+      flickMinCm: !<float> 8.000000
+      flickMinSpeed: !<float> 60.000000
   ScriptTypes:
     -
       {}
@@ -117,3 +123,6 @@
     - "// @input float landFlashSec = 0.35 {\"hint\":\"Seconds the statue's plinth lights up when a solved statue lands on it\"}"
     - '// @input float noSurfaceAfterSec = 30 {"hint":"If no statue is placed after this many seconds, the hint asks the user to look at a surface"}'
     - '// @input string messageNoSurface = "No surface found. Look at a table" {"hint":"Hint first line shown when no surface has been found"}'
+    - '// @input float flickMaxSec = 0.6 {"hint":"Flick to close: longest pinch in empty space that still counts as a flick (s)"}'
+    - '// @input float flickMinCm = 8 {"hint":"Flick to close: shortest distance the hand (or the pointer, at block distance) travels (cm)"}'
+    - '// @input float flickMinSpeed = 60 {"hint":"Flick to close: peak speed the hand (or pointer) must reach (cm/s)"}'

@@ -22,8 +22,9 @@ export interface TutorialStep {
   /** Cubes already chiselled when the step starts (shown as ghosts in Restore). */
   startChiselled?: number[];
   /** cubes: every listed cube meets its goal. solve: the block matches its solution.
-   *  rotate: the block was turned by rotateDeg. check: Check says the block is solved (last step). */
-  goal: "cubes" | "solve" | "rotate" | "check";
+   *  rotate: the block was turned by rotateDeg. check: Check says the block is solved.
+   *  flick: the solved trophy waits until a flick in empty space puts it away (last step; ChiselMain runs it). */
+  goal: "cubes" | "solve" | "rotate" | "check" | "flick";
   cubes?: { i: number; g: CubeGoal }[];
 }
 
@@ -137,8 +138,15 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
   {
     puzzle: TUTORIAL_PUZZLE_TROPHY,
     title: "Check",
-    text: "Last one! Solve this block, then pinch Check. Check says how many cubes are wrong and shows them. A wrong pop says nothing until you check.",
+    text: "Solve this block, then pinch Check. Check says how many cubes are wrong and shows them. A wrong pop says nothing until you check.",
     goal: "check",
+  },
+  {
+    puzzle: TUTORIAL_PUZZLE_TROPHY,
+    keepBlock: true,
+    title: "Put it away",
+    text: "Pinch empty space and flick your hand to put a puzzle away. Your progress is kept. Flick now to send the trophy home.",
+    goal: "flick",
   },
 ];
 

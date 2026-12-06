@@ -8,6 +8,7 @@ import {sleep, waitUntil} from "Leaf.lspkg/Utils/common/Utils"
 import {ChiselMain} from "../Scripts/ChiselMain"
 import {CUBE_CHISELLED, CUBE_MARKED, CUBE_PRESENT, cubeIndex} from "../Scripts/ChiselSceneContracts"
 import {ChiselLeafInteractor} from "./ChiselLeafInteractor"
+import {emptyAim, flickDelta} from "./ChiselFlickScenario"
 import {blockInteractable, camForward, camPos, fmt, getMain, interactable, log, pickStatue, pinchCube, pressButton, waitReady} from "./ChiselTestUtils"
 
 export function tutCube(main: ChiselMain, x: number, y: number, z: number): number {
@@ -127,10 +128,21 @@ export class ChiselTutorialScenario extends Scenario {
     await pinchCube(ix, main, 2, 0, 1)
     expect(tutCube(main, 1, 2, 1)).toBe(CUBE_CHISELLED)
     await waitStep(main, 11)
-    // 11 Check: skipping the last step fills in the trophy and checks it, so the trophy is still earned
+    // 11 Check: skipping it fills in the trophy and checks it, so the trophy is still earned
     await ix.trigger(interactable("TutorialButton_skip"))
     await waitUntil(() => main.isBusy(), 3000, () => "trophy solve did not start")
-    await waitUntil(() => !main.isBusy() && main.getState().tutorialDone, 15000, () => "trophy solve did not finish")
+    // 12 Put it away: the solved trophy waits in front of the user until a flick
+    await waitUntil(() => main.getState().tutorialStep === 12, 10000, () => `tutorial did not reach step 12 (at ${main.getState().tutorialStep})`)
+    await waitUntil(() => main.solveAnimator.isWaiting(), 3000, () => "trophy is not waiting for the flick")
+    s = main.getState()
+    log(`TUT step 12: ${s.tutorialCardText.split("\n")[0]}`)
+    expect(s.tutorialCardVisible).toBe(true)
+    await ix.pinchMoveEmpty(emptyAim(main), flickDelta(main), 90) // a slow pinch-and-move is not a flick
+    await sleep(500)
+    expect(main.solveAnimator.isWaiting()).toBe(true)
+    expect(main.getState().tutorialDone).toBe(false)
+    await ix.pinchMoveEmpty(emptyAim(main), flickDelta(main), 6)
+    await waitUntil(() => !main.isBusy() && main.getState().tutorialDone, 8000, () => "flick did not send the trophy home")
     s = main.getState()
     log(`TUT done: active=${s.tutorialActive} statueSolved=${s.tutorialStatueSolved} arrow=${s.tutorialArrowVisible}`)
     expect(s.tutorialActive).toBe(false)

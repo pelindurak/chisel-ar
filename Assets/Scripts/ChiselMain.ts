@@ -10,8 +10,7 @@
 //           (everything cross-component happens in onStart via OnStartEvent).
 
 import { InteractionManager } from "InteractionKit.lspkg/Core/InteractionManager/InteractionManager";
-import { Interactor, InteractorInputType } from "InteractionKit.lspkg/Core/Interactor/Interactor";
-import { Interactable } from "InteractionKit.lspkg/Components/Interaction/Interactable/Interactable";
+import { Interactor, InteractorInputType, InteractorTriggerType } from "InteractionKit.lspkg/Core/Interactor/Interactor";
 import { HandInputData } from "InteractionKit.lspkg/Providers/HandInputData/HandInputData";
 import { PUZZLES, PuzzleDef, TUTORIAL_PUZZLES } from "./ChiselPuzzleData";
 import {
@@ -43,6 +42,7 @@ import { ChiselBlockTitle } from "./ChiselBlockTitle";
 import { TUTORIAL_STEPS, TUTORIAL_ROTATE_DEG, tutorialGoalMet } from "./ChiselTutorial";
 import { getClues } from "./ChiselClues";
 import { PLINTH_HEIGHT_CM, PLINTH_EXTRA_CM } from "./ChiselBlockMesh";
+import { FlickRule, FlickTrack } from "./ChiselFlick";
 
 @component
 export class ChiselMain extends BaseScriptComponent {
@@ -118,6 +118,18 @@ export class ChiselMain extends BaseScriptComponent {
   @hint("Hint first line shown when no surface has been found")
   messageNoSurface: string = "No surface found. Look at a table";
 
+  @input
+  @hint("Flick to close: longest pinch in empty space that still counts as a flick (s)")
+  flickMaxSec: number = 0.6;
+
+  @input
+  @hint("Flick to close: shortest distance the hand (or the pointer, at block distance) travels (cm)")
+  flickMinCm: number = 8;
+
+  @input
+  @hint("Flick to close: peak speed the hand (or pointer) must reach (cm/s)")
+  flickMinSpeed: number = 60;
+
   private state!: ChiselState;
   private started = false;
   private busy = false;
@@ -136,8 +148,12 @@ export class ChiselMain extends BaseScriptComponent {
   private tutDelay: DelayedCallbackEvent | null = null;
   private tutDelayGen = -1;
 
-  // Pinching empty space closes the open puzzle: every interactor is watched for a pinch that targets nothing.
-  private watchedInteractors = new Set<Interactor>();
+  // A flick (quick pinch-and-flick in empty space) closes the open puzzle; a slow pinch-and-move does nothing.
+  // Tracked hands: the pinch point between thumb and index. Mouse / test interactors: a point on their ray at block distance.
+  private rayDown = new Map<Interactor, boolean>();
+  private rayFlicks = new Map<Interactor, FlickTrack>();
+  private handFlicks: { [side: string]: FlickTrack | null } = { left: null, right: null };
+  private tutFlickReady = false; // the tutorial's last step: the solved trophy waits for a flick
 
   onAwake(): void {
     this.refsOk = this.validateRefs();
@@ -183,9 +199,12 @@ export class ChiselMain extends BaseScriptComponent {
     this.silhouettes.onTutorialSpot.add((p: vec3) => this.tutorialStatue.placeAt(p));
     this.tutorialCard.onSkip.add(() => this.skipTutorialStep());
     this.tutorialCard.onExit.add(() => this.exitTutorial());
-    const hands = HandInputData.getInstance();
-    hands.getHand("left").onPinchDown.add(() => this.onHandPinchDown(InteractorInputType.LeftHand));
-    hands.getHand("right").onPinchDown.add(() => this.onHandPinchDown(InteractorInputType.RightHand));
+    for (const side of ["left", "right"]) {
+      const hand = HandInputData.getInstance().getHand(side as "left" | "right");
+      hand.onPinchDown.add(() => this.onHandPinchDown(side));
+      hand.onPinchUp.add(() => this.onHandPinchUp(side));
+      hand.onPinchCancel.add(() => (this.handFlicks[side] = null));
+    }
     this.tutDelay = this.createEvent("DelayedCallbackEvent") as DelayedCallbackEvent;
     this.tutDelay.bind(() => this.onTutorialDelay());
 
@@ -209,7 +228,7 @@ export class ChiselMain extends BaseScriptComponent {
   private onUpdate(): void {
     if (this.started) {
       this.updateNoSurfaceHint();
-      this.watchInteractors();
+      this.updateFlicks();
     }
     if (!this.started || this.cur().activePuzzle < 0) {
       return;
@@ -249,31 +268,99 @@ export class ChiselMain extends BaseScriptComponent {
     chiselLog("no_surface_hint", { shown: want });
   }
 
-  /** Subscribes to each interactor once (hands, mouse, test interactors may register after start). */
-  private watchInteractors(): void {
-    const all = InteractionManager.getInstance().getInteractorsByType(InteractorInputType.All);
-    for (const it of all) {
-      if (this.watchedInteractors.has(it)) continue;
-      this.watchedInteractors.add(it);
-      it.onTriggerStart.add((target: Interactable | null) => {
-        if (target === null) this.closePuzzle("empty_pinch");
-      });
+  /** Where a mouse / test interactor points, at the block's distance (so a pointer flick is measured like a hand one). */
+  private rayPoint(it: Interactor): vec3 | null {
+    const s = it.startPoint;
+    const d = it.direction;
+    return s && d ? s.add(d.normalize().uniformScale(this.summonDistanceCm)) : null;
+  }
+
+  /** The pinch point of a tracked hand, or null. */
+  private handPoint(side: string): vec3 | null {
+    const hand = HandInputData.getInstance().getHand(side as "left" | "right");
+    if (!hand.isTracked()) return null;
+    return hand.thumbTip.position.add(hand.indexTip.position).uniformScale(0.5);
+  }
+
+  /** A hand pinch while that hand's interactors target nothing starts a flick track. */
+  private onHandPinchDown(side: string): void {
+    const type = side === "left" ? InteractorInputType.LeftHand : InteractorInputType.RightHand;
+    for (const it of InteractionManager.getInstance().getInteractorsByType(type)) {
+      if (it.currentInteractable !== null) return;
+    }
+    const p = this.handPoint(side);
+    this.handFlicks[side] = p ? new FlickTrack(getTime(), p) : null;
+  }
+
+  private onHandPinchUp(side: string): void {
+    const track = this.handFlicks[side];
+    this.handFlicks[side] = null;
+    if (!track) return;
+    const p = this.handPoint(side);
+    if (p) track.sample(getTime(), p);
+    this.judgeFlick(track, side + "_hand");
+  }
+
+  /**
+   * Samples every open track. Mouse / test interactors are polled (not every interactor fires onTriggerStart):
+   * a trigger that starts while targeting nothing opens a track, which is judged when the trigger ends.
+   * Hands are tracked from HandInputData instead (onHandPinchDown / onHandPinchUp).
+   */
+  private updateFlicks(): void {
+    const t = getTime();
+    for (const side of ["left", "right"]) {
+      const track = this.handFlicks[side];
+      const p = track ? this.handPoint(side) : null;
+      if (track && p) track.sample(t, p);
+    }
+    for (const it of InteractionManager.getInstance().getInteractorsByType(InteractorInputType.All)) {
+      if ((it.inputType & InteractorInputType.BothHands) !== 0) continue;
+      const down = it.currentTrigger !== InteractorTriggerType.None;
+      const was = this.rayDown.get(it) === true;
+      this.rayDown.set(it, down);
+      const track = this.rayFlicks.get(it);
+      if (down && !was) {
+        const p = it.currentInteractable === null ? this.rayPoint(it) : null;
+        if (p) this.rayFlicks.set(it, new FlickTrack(t, p));
+      } else if (down && track) {
+        const p = this.rayPoint(it);
+        if (p) track.sample(t, p);
+      } else if (!down && track) {
+        this.rayFlicks.delete(it);
+        this.judgeFlick(track, "ray");
+      }
     }
   }
 
-  /** Backup for tracked hands: a pinch-down while that hand's interactor targets nothing. */
-  private onHandPinchDown(side: InteractorInputType): void {
-    const its = InteractionManager.getInstance().getInteractorsByType(side);
-    for (const it of its) {
-      if (it.currentInteractable !== null) return;
+  private flickRule(): FlickRule {
+    return { maxSec: this.flickMaxSec, minCm: this.flickMinCm, minSpeed: this.flickMinSpeed };
+  }
+
+  private judgeFlick(track: FlickTrack, source: string): void {
+    const r = track.finish(getTime(), this.flickRule());
+    chiselLog("empty_pinch", {
+      source: source,
+      flick: r.isFlick,
+      sec: Math.round(r.sec * 100) / 100,
+      travelCm: Math.round(r.travelCm * 10) / 10,
+      peakSpeed: Math.round(r.peakSpeed),
+    });
+    if (r.isFlick) this.onFlick();
+  }
+
+  /** A flick in empty space: finishes the tutorial's last step, or puts the open puzzle away. */
+  onFlick(): void {
+    if (this.tutFlickReady) {
+      this.finishFlickStep("flick");
+      return;
     }
-    this.closePuzzle("empty_pinch");
+    this.closePuzzle("flick");
   }
 
   // ------------------------------------------------------------------ flow
   /**
-   * Put the open puzzle away (a pinch on empty space): the block hides, its progress is kept, the start hint returns.
-   * Not during the tutorial (it has Exit tutorial), a solve, or the summon.
+   * Put the open puzzle away (a flick in empty space): the block hides, its progress is kept, the start hint returns.
+   * Not during the tutorial (it has Exit tutorial; its last step uses the flick itself), a solve, or the summon.
    */
   closePuzzle(reason: string = "test"): boolean {
     const i = this.state ? this.state.activePuzzle : -1;
@@ -445,6 +532,8 @@ export class ChiselMain extends BaseScriptComponent {
       (phase: string) => {
         if (phase === "color_start") {
           this.audio.playSolveFanfare(); // its peak lands with the colour reaching the top
+        } else if (phase === "waiting") {
+          if (tutorial) this.showFlickStep(); // the gold trophy waits for the last step's flick
         } else if (phase === "merged") {
           this.hideSolvedTitle(); // the statue flies home now
         } else if (phase === "arrived") {
@@ -452,8 +541,35 @@ export class ChiselMain extends BaseScriptComponent {
           if (!tutorial) this.silhouettes.flashPlinth(i, this.landFlashSec);
         }
       },
-      () => (tutorial ? this.finishTutorial() : this.finishSolve(i))
+      () => (tutorial ? this.finishTutorial() : this.finishSolve(i)),
+      tutorial
     );
+  }
+
+  /** Tutorial's last step: the solved trophy waits in front of the user until a flick (or Skip / Exit) puts it away. */
+  private showFlickStep(): void {
+    const k = TUTORIAL_STEPS.length - 1;
+    if (!this.inTutorial() || TUTORIAL_STEPS[k].goal !== "flick") {
+      this.solveAnimator.release();
+      return;
+    }
+    const step = TUTORIAL_STEPS[k];
+    this.tutStep = k;
+    this.tutFlickReady = true;
+    this.tutorialCard.setEnabled(true);
+    this.tutorialCard.showStep(k + 1, TUTORIAL_STEPS.length, step.title, step.text);
+    this.tutorialCard.setAnchor(this.blockController.getCenterWorld(), this.blockController.getHalfExtentCm());
+    chiselLog("tutorial_step", { step: k + 1, title: step.title, puzzle: TUTORIAL_PUZZLES[step.puzzle].id });
+  }
+
+  /** The last step is done: the card says so and the trophy flies home (finishTutorial runs when it lands). */
+  private finishFlickStep(how: string): void {
+    if (!this.tutFlickReady) return;
+    this.tutFlickReady = false;
+    this.tutorialCard.showSuccess(this.messageStepDone);
+    this.audio.playMarkTick();
+    chiselLog("tutorial_step_done", { step: this.tutStep + 1, how: how });
+    this.solveAnimator.release();
   }
 
   /** Bouncing "Solved!" in the toolbar's place under the block, at the point where the block hovers during the solve. */
@@ -516,6 +632,10 @@ export class ChiselMain extends BaseScriptComponent {
 
   /** Abandon the tutorial at any point: everything it did is reset, so the next start is step 1. */
   exitTutorial(): void {
+    if (this.tutFlickReady) {
+      this.finishFlickStep("exit"); // the trophy is already solved: send it home rather than throw it away
+      return;
+    }
     if (!this.inTutorial() || this.busy) {
       return;
     }
@@ -539,6 +659,10 @@ export class ChiselMain extends BaseScriptComponent {
 
   /** Skip the current step. On the last step the answer is filled in and checked, so the trophy is still earned. */
   skipTutorialStep(): void {
+    if (this.tutFlickReady) {
+      this.finishFlickStep("skip");
+      return;
+    }
     if (!this.inTutorial() || this.busy || this.tutAdvancing) {
       return;
     }
@@ -663,6 +787,8 @@ export class ChiselMain extends BaseScriptComponent {
     this.hideSolvedTitle();
     this.tutStep = -1;
     this.tutDone = true;
+    this.tutFlickReady = false;
+    this.tutorialCard.hide();
     this.tutGen++;
     this.resetTutorialProgress();
     this.tutorialStatue.setSolved(true);

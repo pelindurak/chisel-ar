@@ -6,6 +6,7 @@ import {ChiselC3CheckWrongScenario} from "./ChiselC3CheckWrongScenario"
 import {ChiselC4SolveFromTableScenario} from "./ChiselC4SolveFromTableScenario"
 import {ChiselC5SizesScenario} from "./ChiselC5SizesScenario"
 import {ChiselC6StartLayoutScenario} from "./ChiselC6StartLayoutScenario"
+import {ChiselFlickScenario} from "./ChiselFlickScenario"
 import {ChiselShowBlockScenario} from "./ChiselShowBlockScenario"
 import {ChiselSolvedTitleScenario} from "./ChiselSolvedTitleScenario"
 import {ChiselTutorialScenario} from "./ChiselTutorialScenario"
@@ -24,6 +25,7 @@ export class LeafIndex extends BaseScriptComponent {
     },
     {id: "c5_small_and_large_solve", typename: ChiselC5SizesScenario.getTypeName()},
     {id: "c6_statues_on_furniture_grey", typename: ChiselC6StartLayoutScenario.getTypeName()},
+    {id: "f1_flick_closes_puzzle", typename: ChiselFlickScenario.getTypeName()},
     {id: "t1_tutorial_all_steps", typename: ChiselTutorialScenario.getTypeName()},
     {id: "t2_tutorial_skip_exit_reset", typename: ChiselTutorialExitScenario.getTypeName()},
     {

@@ -4,7 +4,9 @@
 //   2. colour blooms up from the base (wave), with the sparkle and "Solved!" at the peak;
 //   3. it flies home on an arc and lands (the caller plays the landing flash and puff).
 //   Phases emitted (tests rely on these, in order): rise, numbers_hidden, upright, merged, arrived.
-//   Beats sent to the same callback but not emitted as phases: color_start, color_peak.
+//   Beats sent to the same callback but not emitted as phases: color_start, color_peak, waiting.
+//   play(..., waitForRelease = true) (the tutorial trophy): after the hold the figurine stays put and sends
+//   "waiting"; it flies home only once release() is called.
 // @inputs: riseSec, hideAtSec, closeSec, colorSec, holdSec, flyHomeSec, rebuildInterval, riseCm.
 // Must NOT: read/write puzzle state, call into any sibling from onAwake,
 //           or move anything but the block root passed to play().
@@ -64,6 +66,9 @@ export class ChiselSolveAnimator extends BaseScriptComponent {
   private targets: SolveTargets | null = null;
   private onPhaseCb: ((phase: string) => void) | null = null;
   private onDoneCb: (() => void) | null = null;
+  private waitForRelease = false;
+  private released = false;
+  private waitingSent = false;
 
   private startPos: vec3 = vec3.zero();
   private startRot: quat = quat.quatIdentity();
@@ -88,7 +93,8 @@ export class ChiselSolveAnimator extends BaseScriptComponent {
     block: ChiselBlockController,
     targets: SolveTargets,
     onPhase: (phase: string) => void,
-    onDone: () => void
+    onDone: () => void,
+    waitForRelease: boolean = false
   ): void {
     if (!block || isNull(block)) {
       chiselLog("solve_ignored", { reason: "null_block" });
@@ -112,6 +118,9 @@ export class ChiselSolveAnimator extends BaseScriptComponent {
     this.targets = targets;
     this.onPhaseCb = onPhase;
     this.onDoneCb = onDone;
+    this.waitForRelease = waitForRelease;
+    this.released = false;
+    this.waitingSent = false;
     this.startPos = this.blockTr.getWorldPosition();
     this.startRot = this.blockTr.getWorldRotation();
     this.risePos = targets.hoverPos.add(new vec3(0, this.riseCm, 0));
@@ -119,10 +128,23 @@ export class ChiselSolveAnimator extends BaseScriptComponent {
     chiselLog("solve_start", {});
   }
 
+  /** Lets a figurine started with waitForRelease fly home (at once if it is already waiting). */
+  release(): void {
+    this.released = true;
+  }
+
+  /** True while a figurine started with waitForRelease has finished its hold and waits for release(). */
+  isWaiting(): boolean {
+    return this.phase === "hold" && this.waitingSent && !this.released;
+  }
+
   // ------------------------------------------------------------------ internals
 
   private reset(): void {
     this.phase = "idle";
+    this.waitForRelease = false;
+    this.released = false;
+    this.waitingSent = false;
     this.elapsed = 0;
     this.sinceRebuild = 0;
     this.block = null;
@@ -242,7 +264,12 @@ export class ChiselSolveAnimator extends BaseScriptComponent {
         break;
       }
       case "hold": {
-        if (this.elapsed >= this.holdSec) {
+        if (this.elapsed >= this.holdSec && this.waitForRelease && !this.released) {
+          if (!this.waitingSent) {
+            this.waitingSent = true;
+            this.beat("waiting");
+          }
+        } else if (this.elapsed >= this.holdSec) {
           this.emit("merged");
           this.startPos = tr.getWorldPosition();
           this.startRot = tr.getWorldRotation();

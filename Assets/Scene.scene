@@ -541,6 +541,7 @@
   ScriptInputsDefault:
     arrowColor: true
     plinthRingColor: true
+    hoverLiftCm: true
     labelText: true
     labelTextSize: true
     labelTextColor: true
@@ -559,6 +560,7 @@
       arrowColor: !<Vec4> {x: 1.000000, y: 0.800000, z: 0.450000, w: 1.000000}
       plinthColor: !<Vec4> {x: 1.000000, y: 0.937000, z: 0.824000, w: 1.000000}
       plinthRingColor: !<Vec4> {x: 1.000000, y: 0.827000, z: 0.420000, w: 1.000000}
+      hoverLiftCm: 1.500000
       labelText: Tutorial
       labelTextSize: !<float> 60.000000
       labelTextColor: !<Vec4> {x: 1.000000, y: 0.990000, z: 0.950000, w: 1.000000}
@@ -758,6 +760,10 @@
   Enabled: true
   ScriptAsset: !<reference> 3fb34918-c45d-42ca-ada0-68dc9a4f418d
   ScriptInputsDefault:
+    plinthHoverRingColor: true
+    hoverLiftCm: true
+    breathePeriodSec: true
+    breatheMinTint: true
     minPinchColliderCm: true
     debugColliders: true
     minSpacingCm: true
@@ -774,6 +780,10 @@
       silhouetteRingColor: !<Vec4> {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
       plinthColor: !<Vec4> {x: 1.000000, y: 0.937000, z: 0.824000, w: 1.000000}
       plinthRingColor: !<Vec4> {x: 1.000000, y: 1.000000, z: 1.000000, w: 1.000000}
+      plinthHoverRingColor: !<Vec4> {x: 1.000000, y: 0.788000, z: 0.235000, w: 1.000000}
+      hoverLiftCm: 1.500000
+      breathePeriodSec: 2.400000
+      breatheMinTint: 0.860000
       statueCubeMaxCm: !<float> 5.000000
       statueFootprintCm: !<float> 16.000000
       minPinchColliderCm: !<float> 12.000000

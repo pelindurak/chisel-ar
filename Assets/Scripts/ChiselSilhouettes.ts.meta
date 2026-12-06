@@ -29,11 +29,15 @@
   ExportUid: 00000000-0000-0000-0000-000000000000
   PackagePolicy: CanBeUnpacked
   ScriptInputsHidden:
+    breatheMinTint: false
+    breathePeriodSec: false
     debugColliders: false
+    hoverLiftCm: false
     minAboveFloorCm: false
     minPinchColliderCm: false
     minSpacingCm: false
     plinthColor: false
+    plinthHoverRingColor: false
     plinthRingColor: false
     relaxAfterSec: false
     relaxedSpacingCm: false
@@ -58,6 +62,10 @@
       silhouetteRingColor: !<Vec4> {x: 1.000000, y: 1.000000, z: 1.000000, w: 0.850000}
       plinthColor: !<Vec4> {x: 1.000000, y: 0.937000, z: 0.824000, w: 0.900000}
       plinthRingColor: !<Vec4> {x: 1.000000, y: 1.000000, z: 1.000000, w: 0.950000}
+      plinthHoverRingColor: !<Vec4> {x: 1.000000, y: 0.788000, z: 0.235000, w: 1.000000}
+      hoverLiftCm: 1.500000
+      breathePeriodSec: 2.400000
+      breatheMinTint: 0.860000
       statueCubeMaxCm: 1.600000
       statueFootprintCm: !<float> 20.000000
       minPinchColliderCm: !<float> 12.000000
@@ -76,6 +84,10 @@
     - '// @input vec4 silhouetteRingColor = {1,1,1,1} {"hint":"Bevel ring colour of the grey statue cubes", "widget":"color"}'
     - '// @input vec4 plinthColor = {1,0.937,0.824,1} {"hint":"Plinth slab colour (marble)", "widget":"color"}'
     - '// @input vec4 plinthRingColor = {1,1,1,1} {"hint":"Plinth top-edge ring colour", "widget":"color"}'
+    - '// @input vec4 plinthHoverRingColor = {1,0.788,0.235,1} {"hint":"Plinth top-edge ring colour while the statue is hovered", "widget":"color"}'
+    - '// @input float hoverLiftCm = 1.5 {"hint":"How far a hovered statue lifts off its plinth (cm)"}'
+    - '// @input float breathePeriodSec = 2.4 {"hint":"Breathing glow of the grey statues: one cycle (s)"}'
+    - '// @input float breatheMinTint = 0.86 {"hint":"Breathing glow: darkest tint (1 = no breathing)"}'
     - // @input float statueCubeMaxCm = 5
     - // @input float statueFootprintCm = 16
     - // @input float minPinchColliderCm = 12

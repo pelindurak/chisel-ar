@@ -16,13 +16,18 @@ import Event, { PublicApi } from "InteractionKit.lspkg/Utils/Event";
 import { yawQuat, statueCubeCmFor, StatuePose, TILE_FLAT, chiselLog, PuzzleClues } from "./ChiselSceneContracts";
 import { PUZZLES } from "./ChiselPuzzleData";
 import { getClues } from "./ChiselClues";
-import { buildStatueMesh, buildPlinthMesh, PLINTH_HEIGHT_CM, PLINTH_EXTRA_CM, PLINTH_BEVEL_CM } from "./ChiselBlockMesh";
+import { buildStatueMesh, buildPlinthMesh, PLINTH_HEIGHT_CM, PLINTH_EXTRA_CM, PLINTH_BEVEL_CM, PLINTH_HALO_CM } from "./ChiselBlockMesh";
 import { ChiselSurfaceFinder } from "./ChiselSurfaceFinder";
 import WorldCameraFinderProvider from "InteractionKit.lspkg/Providers/CameraProvider/WorldCameraFinderProvider";
 
 interface StatueEntry {
   obj: SceneObject;
   visual: RenderMeshVisual;
+  plinthVisual: RenderMeshVisual;
+  plinthIdle: RenderMesh | null;
+  plinthLit: RenderMesh | null;
+  hovered: boolean;
+  lift: number;
   collider: ColliderComponent;
   interactable: Interactable;
   clues: PuzzleClues;
@@ -50,6 +55,19 @@ export class ChiselSilhouettes extends BaseScriptComponent {
   @widget(new ColorWidget())
   @hint("Plinth top-edge ring colour")
   plinthRingColor: vec4 = new vec4(1, 1, 1, 1);
+  @input
+  @widget(new ColorWidget())
+  @hint("Plinth top-edge ring colour while the statue is hovered")
+  plinthHoverRingColor: vec4 = new vec4(1.0, 0.788, 0.235, 1);
+  @input
+  @hint("How far a hovered statue lifts off its plinth (cm)")
+  hoverLiftCm: number = 1.5;
+  @input
+  @hint("Breathing glow of the grey statues: one cycle (s)")
+  breathePeriodSec: number = 2.4;
+  @input
+  @hint("Breathing glow: darkest tint (1 = no breathing)")
+  breatheMinTint: number = 0.86;
   @input statueCubeMaxCm: number = 5;
   @input statueFootprintCm: number = 16;
   @input minPinchColliderCm: number = 12;
@@ -82,6 +100,7 @@ export class ChiselSilhouettes extends BaseScriptComponent {
   /** The first free surface spot found (world point on the surface), meant for the tutorial trophy. */
   public readonly onTutorialSpot: PublicApi<vec3> = this.tutorialSpotEvent.publicApi();
   private tutorialSpotGiven = false;
+  private time = 0;
 
   onAwake(): void {
     if (!this.silhouetteMaterial) {
@@ -125,8 +144,9 @@ export class ChiselSilhouettes extends BaseScriptComponent {
       plinthObj.setParent(obj);
       plinthObj.getTransform().setLocalPosition(new vec3(0, -extent / 2 - PLINTH_HEIGHT_CM, 0));
       const plinthVisual = plinthObj.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
-      const plinthMesh = buildPlinthMesh(extent + PLINTH_EXTRA_CM, PLINTH_HEIGHT_CM, PLINTH_BEVEL_CM, this.plinthColor, this.plinthRingColor);
-      if (plinthMesh) plinthVisual.mesh = plinthMesh;
+      const plinthIdle = buildPlinthMesh(extent + PLINTH_EXTRA_CM, PLINTH_HEIGHT_CM, PLINTH_BEVEL_CM, this.plinthColor, this.plinthRingColor);
+      const plinthLit = buildPlinthMesh(extent + PLINTH_EXTRA_CM, PLINTH_HEIGHT_CM, PLINTH_BEVEL_CM, this.plinthColor, this.plinthHoverRingColor, PLINTH_HALO_CM);
+      if (plinthIdle) plinthVisual.mesh = plinthIdle;
       if (this.silhouetteMaterial) plinthVisual.mainMaterial = this.silhouetteMaterial;
 
       const collider = obj.createComponent("Physics.ColliderComponent") as ColliderComponent;
@@ -142,6 +162,11 @@ export class ChiselSilhouettes extends BaseScriptComponent {
       this.statues.push({
         obj: obj,
         visual: visual,
+        plinthVisual: plinthVisual,
+        plinthIdle: plinthIdle,
+        plinthLit: plinthLit,
+        hovered: false,
+        lift: 0,
         collider: collider,
         interactable: interactable,
         clues: clues,
@@ -158,8 +183,44 @@ export class ChiselSilhouettes extends BaseScriptComponent {
   }
 
   private onUpdate(): void {
+    const dt = getDeltaTime();
+    this.animateStatues(dt);
     if (!this.finder) return;
-    this.finder.update(WorldCameraFinderProvider.getInstance().getTransform(), getDeltaTime());
+    this.finder.update(WorldCameraFinderProvider.getInstance().getTransform(), dt);
+  }
+
+  /** Hover lift (eased) on each placed statue, and the slow breathing glow of the grey statues. */
+  private animateStatues(dt: number): void {
+    this.time += dt;
+    if (this.silhouetteMaterial && this.breathePeriodSec > 0) {
+      const wave = 0.5 + 0.5 * Math.sin((this.time * 2 * Math.PI) / this.breathePeriodSec);
+      const k = this.breatheMinTint + (1 - this.breatheMinTint) * wave;
+      this.silhouetteMaterial.mainPass.tint = new vec4(k, k, k, 1);
+    }
+    const ease = 1 - Math.exp(-dt * 14); // about 0.2 s to settle
+    for (let i = 0; i < this.statues.length; i++) {
+      const e = this.statues[i];
+      if (!e.placed) continue;
+      const target = e.hovered ? this.hoverLiftCm : 0;
+      if (Math.abs(target - e.lift) < 0.001) continue;
+      e.lift += (target - e.lift) * ease;
+      if (Math.abs(target - e.lift) < 0.01) e.lift = target;
+      e.visual.getSceneObject().getTransform().setLocalPosition(new vec3(0, e.lift, 0));
+    }
+  }
+
+  private setHovered(i: number, on: boolean): void {
+    const e = this.statues[i];
+    if (!e || e.hovered === on) return;
+    e.hovered = on;
+    const mesh = on ? e.plinthLit : e.plinthIdle;
+    if (mesh) e.plinthVisual.mesh = mesh;
+  }
+
+  /** True while statue `i` is hovered (lifted, plinth ring lit). For tests. */
+  public isHovered(i: number): boolean {
+    const e = this.statues[i];
+    return e ? e.hovered : false;
   }
 
   /** Put the next unplaced statue on `surface` (world point on the surface), facing the user. */
@@ -236,6 +297,8 @@ export class ChiselSilhouettes extends BaseScriptComponent {
     for (let i = 0; i < this.statues.length; i++) {
       const index = i;
       const entry = this.statues[i];
+      entry.interactable.onHoverEnter.add(() => this.setHovered(index, this.pickable));
+      entry.interactable.onHoverExit.add(() => this.setHovered(index, false));
       entry.interactable.onTriggerEnd.add(() => {
         if (!this.pickable) {
           return;
@@ -277,6 +340,7 @@ export class ChiselSilhouettes extends BaseScriptComponent {
       const entry = this.statues[i];
       entry.interactable.enabled = enabled;
       entry.collider.enabled = enabled;
+      if (!enabled) this.setHovered(i, false);
     }
   }
 

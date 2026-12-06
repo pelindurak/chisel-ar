@@ -11,7 +11,7 @@ import { Interactable } from "InteractionKit.lspkg/Components/Interaction/Intera
 import Event, { PublicApi } from "InteractionKit.lspkg/Utils/Event";
 import { TUTORIAL_PUZZLES, PuzzleDef } from "./ChiselPuzzleData";
 import { getClues } from "./ChiselClues";
-import { buildStatueMesh, buildPlinthMesh, PLINTH_HEIGHT_CM, PLINTH_EXTRA_CM, PLINTH_BEVEL_CM } from "./ChiselBlockMesh";
+import { buildStatueMesh, buildPlinthMesh, PLINTH_HEIGHT_CM, PLINTH_EXTRA_CM, PLINTH_BEVEL_CM, PLINTH_HALO_CM } from "./ChiselBlockMesh";
 import { PuzzleClues, StatuePose, TILE_FLAT, chiselLog, statueCubeCmFor, yawQuat } from "./ChiselSceneContracts";
 import { TUTORIAL_PUZZLE_TROPHY } from "./ChiselTutorial";
 import { addGlassPanel, addText, createChild, getCameraWorldPos, PanelTints, yawTowardCamera, Z_LIFT } from "./UIKitHelpers";
@@ -54,6 +54,9 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
   @widget(new ColorWidget())
   @hint("Plinth top-edge ring colour (gold under the trophy)")
   plinthRingColor: vec4 = new vec4(1.0, 0.827, 0.42, 1.0);
+  @input
+  @hint("How far the hovered trophy lifts off its plinth (cm)")
+  hoverLiftCm: number = 1.5;
   @input labelText: string = "Tutorial";
   @input
   @hint("Label text size (font units, not cm)")
@@ -92,6 +95,8 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
   private active = false;
   private pickable = true;
   private time = 0;
+  private hovered = false;
+  private lift = 0;
 
   onAwake(): void {
     const root = this.getSceneObject();
@@ -109,7 +114,7 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
     plinthObj.setParent(this.statueObj);
     plinthObj.getTransform().setLocalPosition(new vec3(0, -this.extent / 2 - PLINTH_HEIGHT_CM, 0));
     const plinthVisual = plinthObj.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
-    const plinthMesh = buildPlinthMesh(this.extent + PLINTH_EXTRA_CM, PLINTH_HEIGHT_CM, PLINTH_BEVEL_CM, this.plinthColor, this.plinthRingColor);
+    const plinthMesh = buildPlinthMesh(this.extent + PLINTH_EXTRA_CM, PLINTH_HEIGHT_CM, PLINTH_BEVEL_CM, this.plinthColor, this.plinthRingColor, PLINTH_HALO_CM);
     if (plinthMesh) plinthVisual.mesh = plinthMesh;
     if (this.silhouetteMaterial) plinthVisual.mainMaterial = this.silhouetteMaterial;
     this.collider = this.statueObj.createComponent("Physics.ColliderComponent") as ColliderComponent;
@@ -143,6 +148,17 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
 
   private onStart(): void {
     this.interactable.onTriggerEnd.add(() => this.pick());
+    this.interactable.onHoverEnter.add(() => (this.hovered = true));
+    this.interactable.onHoverExit.add(() => (this.hovered = false));
+  }
+
+  /** Eased lift of the trophy (not its plinth) while hovered. */
+  private animateLift(dt: number): void {
+    const target = this.hovered && this.interactable.enabled ? this.hoverLiftCm : 0;
+    if (Math.abs(target - this.lift) < 0.001) return;
+    this.lift += (target - this.lift) * (1 - Math.exp(-dt * 14));
+    if (Math.abs(target - this.lift) < 0.01) this.lift = target;
+    this.visual.getSceneObject().getTransform().setLocalPosition(new vec3(0, this.lift, 0));
   }
 
   private setChildrenEnabled(on: boolean): void {
@@ -168,6 +184,7 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
   private onUpdate(): void {
     if (!this.spawned) return;
     this.time += getDeltaTime();
+    this.animateLift(getDeltaTime());
     const base = this.statueObj.getTransform().getWorldPosition();
     const cam = getCameraWorldPos();
     const top = base.y + this.extent / 2;

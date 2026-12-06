@@ -335,13 +335,16 @@ export const PLINTH_HEIGHT_CM = 1.2;
 export const PLINTH_EXTRA_CM = 1.5;
 /** Width of the plinth's bevelled top edge (cm), which carries the ring colour. */
 export const PLINTH_BEVEL_CM = 0.35;
+/** Width of the flat lit outline around the plinth top (hovered statue, trophy) (cm). */
+export const PLINTH_HALO_CM = 0.6;
 
 /**
  * Plinth slab: a square box `sideCm` wide and `heightCm` tall, centred on X/Z, from y = 0 up to
  * y = heightCm. The top is an inner quad in `body` with a bevelled edge in `ring` (lit on hover,
  * gold under the trophy); the sides are `body` with the cube face shades. No bottom face.
+ * haloCm > 0 adds a flat outline of that width in `ring` around the top edge (the lit look).
  */
-export function buildPlinthMesh(sideCm: number, heightCm: number, bevelCm: number, body: vec4, ring: vec4): RenderMesh | null {
+export function buildPlinthMesh(sideCm: number, heightCm: number, bevelCm: number, body: vec4, ring: vec4, haloCm: number = 0): RenderMesh | null {
   const batch = new FaceBatch();
   const buv = blankUV();
   const uvs = [buv[0], buv[1], buv[0], buv[1], buv[0], buv[1], buv[0], buv[1]];
@@ -368,6 +371,10 @@ export function buildPlinthMesh(sideCm: number, heightCm: number, bevelCm: numbe
     const nb: V3 = axis === 0 ? [sgn * 0.7071, 0.7071, 0] : [0, 0.7071, sgn * 0.7071];
     batch.quad([p(sgn * i, -i, top), p(sgn * i, i, top), p(sgn * o, o, edge), p(sgn * o, -o, edge)], nb, uvs, [ring, ring, ring, ring]);
     batch.quad([p(sgn * o, -o, edge), p(sgn * o, o, edge), p(sgn * o, o, 0), p(sgn * o, -o, 0)], n, uvs, [sideCol, sideCol, sideCol, sideCol]);
+    if (haloCm > 0) {
+      const g = o + haloCm;
+      batch.quad([p(sgn * o, -o, edge), p(sgn * o, o, edge), p(sgn * g, g, edge), p(sgn * g, -g, edge)], [0, 1, 0], uvs, [ring, ring, ring, ring]);
+    }
   }
   return batch.build("plinth");
 }

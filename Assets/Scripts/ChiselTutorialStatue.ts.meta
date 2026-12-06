@@ -31,6 +31,7 @@
   ScriptInputsHidden:
     arrowColor: false
     arrowCubeCm: false
+    hoverLiftCm: false
     labelMaxScale: false
     labelRefDistanceCm: false
     labelText: false
@@ -61,6 +62,7 @@
       arrowColor: !<Vec4> {x: 1.000000, y: 0.800000, z: 0.450000, w: 1.000000}
       plinthColor: !<Vec4> {x: 1.000000, y: 0.937000, z: 0.824000, w: 0.900000}
       plinthRingColor: !<Vec4> {x: 1.000000, y: 0.827000, z: 0.420000, w: 1.000000}
+      hoverLiftCm: 1.500000
       labelText: Tutorial
       labelTextSize: !<float> 60.000000
       labelTextColor: !<Vec4> {x: 1.000000, y: 0.990000, z: 0.950000, w: 1.000000}
@@ -81,6 +83,7 @@
     - '// @input vec4 arrowColor = {1,0.8,0.45,1} {"widget":"color"}'
     - '// @input vec4 plinthColor = {1,0.937,0.824,1} {"hint":"Plinth slab colour (marble)", "widget":"color"}'
     - '// @input vec4 plinthRingColor = {1,0.827,0.42,1} {"hint":"Plinth top-edge ring colour (gold under the trophy)", "widget":"color"}'
+    - '// @input float hoverLiftCm = 1.5 {"hint":"How far the hovered trophy lifts off its plinth (cm)"}'
     - '// @input string labelText = "Tutorial"'
     - '// @input float labelTextSize = 60 {"hint":"Label text size (font units, not cm)"}'
     - '// @input vec4 labelTextColor = {1,0.99,0.95,1} {"widget":"color"}'

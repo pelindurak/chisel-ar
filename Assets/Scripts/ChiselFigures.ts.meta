@@ -32,6 +32,7 @@
     figureIds: false
     figurePrefabs: false
     figureSizeCm: false
+    figureYawDeg: false
     fitFrac: false
   ScriptTypesHidden:
     {}
@@ -46,6 +47,8 @@
         []
       figurePrefabs: !<reference.ObjectPrefab[]>
         []
+      figureYawDeg: !<float[]>
+        []
       figureSizeCm: !<float> 10.000000
       fitFrac: 0.950000
   ScriptTypes:
@@ -54,5 +57,6 @@
   InputLines:
     - '// @input string[] figureIds = {} {"hint":"Puzzle id of each figure prefab below (same order), e.g. house, apple, _tutorial_trophy"}'
     - '// @input Asset.ObjectPrefab[] figurePrefabs = {} {"hint":"Figure prefabs (generated GLBs), one per id above"}'
+    - "// @input float[] figureYawDeg = {} {\"hint\":\"Turn of each figure about the vertical axis (degrees, same order as the ids; missing = 0). The GLBs face the user (+Z); 90 turns one to face +X (the user's right), like the duck puzzle\"}"
     - '// @input float figureSizeCm = 10 {"hint":"Largest side of the figure GLBs as imported (cm): every GLB is normalized to this"}'
     - "// @input float fitFrac = 0.95 {\"hint\":\"A figure's largest side as a fraction of its puzzle's grid width\"}"

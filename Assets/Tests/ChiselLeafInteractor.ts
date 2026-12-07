@@ -58,14 +58,15 @@ export class ChiselLeafInteractor extends DefaultLeafInteractor {
     this.endPoint = this.aim
   }
 
-  /** Pinch (hover + select + release) on `target` with the ray aimed from the camera at `worldPoint`. */
-  async pinchAt(target: Interactable, worldPoint: vec3): Promise<void> {
+  /** Pinch (hover + select + release) on `target` with the ray aimed at `worldPoint`, from `from` (default: the camera). */
+  async pinchAt(target: Interactable, worldPoint: vec3, from: vec3 | null = null): Promise<void> {
     this.aim = worldPoint
-    this.aimFrom = null
+    this.aimFrom = from
     try {
       await this.trigger(target)
     } finally {
       this.aim = null
+      this.aimFrom = null
       this.resetStartEndPoint()
     }
   }

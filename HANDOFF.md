@@ -1,6 +1,6 @@
 # Chisel — handoff
 
-_Updated 2026-12-07 (LEAF hand-rotation demo d1, flick to put puzzles away, solved puzzles wait for the flick, two-line tip under "Solved!", tutorial step 12; flick review done, c6 passes). This is the only handoff file. It merges the old `HANDOFF.md`, `HANDOFF-chisel-v2.md` and `HANDOFF-chisel-v2.2.md`. The visual design spec comes from v2.2._
+_Updated 2026-12-07 (inspecting solved statues + test i1 with natural hand movement; LEAF hand-rotation demo d1, flick to put puzzles away, solved puzzles wait for the flick, two-line tip under "Solved!", tutorial step 12; flick review done, c6 passes). This is the only handoff file. It merges the old `HANDOFF.md`, `HANDOFF-chisel-v2.md` and `HANDOFF-chisel-v2.2.md`. The visual design spec comes from v2.2._
 
 Chisel is a 3D nonogram for Snap Specs, built in Lens Studio. Grey statues appear on the room's real tables and shelves. Pinch one, and its puzzle block appears in front of you. Chisel away cubes using the numbers on the faces. Press Check. When the puzzle is solved, it turns into a coloured statue and flies back to its spot.
 
@@ -17,7 +17,7 @@ The game was complete on 2026-12-04 and every done-criterion test passed. It has
 
 ## Current state (2026-12-07)
 
-- **Git:** branch `dev`, last code commit `d7f7c2f` (LEAF demo `d1_rotate_by_hand_demo`, see Tests; `adfa196`, `be43f96`, `d7f7c2f`). Everything from the 2026-12-07 sessions is committed.
+- **Git:** branch `dev`, last commit `21d9a26` (inspect solved statues `34cc26b`, i1 test with natural hand movement `21d9a26`; before that the d1 demo `adfa196`–`d7f7c2f`). Everything from the 2026-12-07 sessions is committed.
   - **Uncommitted, leave alone (don't reset, don't commit):** `Assets/Scripts/ChiselBlockController.ts.meta`, `ChiselSolveAnimator.ts.meta`, `ChiselTutorialStatue.ts.meta` (line endings only), plus `.gitattributes` and `.gitignore` (changed before 2026-12-07, not by an agent). Also `ChiselFlick.ts.meta` (only its ComponentUid, rewritten by a recompile; unrelated, not committed).
 - **Putting puzzles away with a flick (2026-12-07, all asked for by the user):**
   - **A flick replaces the plain empty pinch** (`582b0e9` → `8d28bb5`). Pinch empty space, flick the hand in any direction, release. A slow pinch-and-move or a plain pinch does nothing. Details under "Closing a puzzle: flick".
@@ -35,7 +35,8 @@ The game was complete on 2026-12-04 and every done-criterion test passed. It has
   - Step 2 panels and fonts: done. Logo outline and glow are off (user's request).
   - Step 3 toolbar and buttons: done and approved. **Don't change toolbar sizes without asking.**
   - Step 4 statues: built; the user tuned the tutorial arrow and label; no other notes came back.
-  - Step 5 motion: pop, wrong flash, M6 solve, music duck built and tweaked once (`70c0e55`). **Waiting for the user's second look.** Still to do: new sound files (last), then M1, M2, M4, M7 only if the user asks.
+  - Step 5 motion: pop, wrong flash, M6 solve, music duck built and tweaked once (`70c0e55`). **Waiting for the user's second look.**
+  - Step 5 sounds: done (`a76dd2a` generator, `d348f4f` files). CheckWrong is two soft wooden knocks, RestoreWhoosh 0.22 s, PuzzleSummon 0.7 s, and ChiselPop plays one of 5 pitches at random (−3, −1.5, 0, +1.5, +3 semitones; never the same twice in a row; `ChiselAudioController.playChiselPop`). **Waiting for the user to listen.** Then M1, M2, M4, M7 only if the user asks.
 - The user reviews each visual change in Preview 1 and asks for small tweaks.
 
 ## Working rules (from the user)
@@ -445,6 +446,10 @@ Solves wait for a flick now: `waitSolved(main, i, ix)` flicks (`flickAway`) once
 
 ## Open questions
 
+- Inspect mode (not raised by the user, decide only if asked):
+  - the solved tutorial trophy can't be inspected; its pick still starts the tutorial;
+  - an inspected figure lands with a puff but no plinth flash;
+  - i1's closing flick is still the plain straight `flickAway` (offered to make it natural, no answer yet).
 - Flick thresholds (0.6 s, 8 cm, 60 cm/s) are tuned in Preview only; check the feel on a Specs device.
 - The flick tip sits under the bouncing "Solved!" title (user's request): title centre − (title half height + `flickTipGapCm` 1.5 + half the pill), via `ChiselToast.placeAt`; the Check toast keeps its old place. Like "Solved!", it is below the default view: tilt pitch −22 to see both. The user confirmed (2026-12-07) that below the view is fine for these two.
 - Statues can't be picked during the 0.6 s fly home (puzzles are `busy`). Not raised by the user.
@@ -453,13 +458,14 @@ Solves wait for a flick now: `waitSolved(main, i, ix)` flicks (`flickAway`) once
 - `devpost/design-brief.md` needs updating: Restore works on lines (lines 68, 78, 95), hovered cubes don't move, and the v2 visuals. Ask the user before changing it.
 - Far-pinch twist pivot: offered to the user, not decided.
 - Statue palettes in `puzzles.json` need the L* 60 lift checked.
-- Confirm the sound notes by ear; they were judged by name only.
+- Confirm the sounds by ear (agents can't listen).
 - `tempAssetGen/`: keep it before the repo goes public?
 - Never tested on Specs: grab feel, real-room surface finding, text readability, the logo's height in view.
 
 ## Next steps
 
-1. **Ask the user for their second look at step 5 motion** (see step 3 below) and for any step 4 statue notes. The flick review is done: the tip says "pinch empty space" on two lines (`6af5be1`), and the tip and "Solved!" sitting below the default view is fine (user confirmed). Apply any further flick tweaks the user sends.
-2. **Step 4:** built (see "Statues (step 4)"); apply any review tweaks the user sends.
-3. **Step 5:** pop, wrong flash, M6 solve and the music duck are built and tweaked once (`70c0e55`). Ask the user for their second look and apply any tweaks. Then the sound files with the user: Lens Studio's AudioComponent has no pitch control, so new WAVs are needed. Edit `tempAssetGen/gen_sfx_chisel.js` and give the user the exact node command to run (they run it themselves; don't run node). Wanted: ChiselPop pitch variants ±3 semitones (play one at random), soft wooden knocks for CheckWrong, RestoreWhoosh under 250 ms, PuzzleSummon about 700 ms. Then M1, M2, M4, M7 only if the user asks.
-4. **Step 6:** compare each screen with the Start, Solve and Tutorial mockups.
+1. **Inspect mode is done** (`34cc26b`, `21d9a26`): ask whether the user wants i1's closing flick made natural too, and apply any tweaks they send. Then:
+2. **Ask the user for their second look at step 5 motion** (see step 4 below) and for any step 4 statue notes. The flick review is done: the tip says "pinch empty space" on two lines (`6af5be1`), and the tip and "Solved!" sitting below the default view is fine (user confirmed). Apply any further flick tweaks the user sends.
+3. **Step 4:** built (see "Statues (step 4)"); apply any review tweaks the user sends.
+4. **Step 5:** pop, wrong flash, M6 solve and the music duck are built and tweaked once (`70c0e55`). Ask the user for their second look and apply any tweaks. The sound files are made and wired in (`d348f4f`); ask the user to listen and apply tweaks. To re-render: edit `tempAssetGen/gen_sfx_chisel.js`, then `node tempAssetGen/gen_sfx_chisel.js <Name ...>` from the project root (the user allowed agents to run it on 2026-12-07). Then M1, M2, M4, M7 only if the user asks.
+5. **Step 6:** compare each screen with the Start, Solve and Tutorial mockups.

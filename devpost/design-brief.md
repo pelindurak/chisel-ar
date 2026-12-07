@@ -46,47 +46,63 @@ Testing the puzzles (CLAD's job, before building them into the Lens):
 - Report the result for each puzzle.
 
 ## Visual style
-- Overall: smooth cubes, soft and vibrant colours. Light and bright throughout, since dark colours turn see-through on glasses.
-- Unsolved cubes: smooth, slightly soft-edged cubes in a soft, light colour (default); numbers in high contrast and a clean, rounded font so they read easily (default).
-- Marked cubes: a soft, vibrant tint (default).
-- Solved models: smooth, merged shapes in soft, vibrant colours suited to each object or animal.
-- Title: "Chisel" in chunky 3D block letters, after `References/title-1.png`. Strokes are 2 cubes wide with a deep extrusion and thick ink outlines, and the l stands taller than the rest. The letter fronts are uncarved marble, and each letter's cube colour shows only on its cut sides (tomato, clay, sun, leaf, sky, grape). It floats above the start hint and shows and hides with it.
-- "Solved!" in the same block letters, sun yellow, its letters bouncing in a wave, in the toolbar's place under the block (the toolbar hides during the solve) from Check until the statue flies home. It replaces the flat "Solved!" message. No flying chips.
+- Overall: light on glass. Light and bright throughout, since black and dark colours turn see-through on glasses. No dark panels, outlines or shadows.
+- Panels (start hint, Check message, tutorial card, "Tutorial" label): faint periwinkle glass with a bright cream rim and a soft glow, cream text. The Check message turns coral when cubes are wrong and mint when all are right. The tutorial card has a gold rim.
+- Fonts: Mogra for titles and button labels, Rubik for body text.
+- Unsolved cubes: 4 cm marble cubes (#FFEFD2) with a bevelled white edge and small gaps between them. Each face is shaded a little differently (top brightest) so the block reads as 3D.
+- Numbers: deep ink (#2E2550) on the light cubes, so on the glasses they look carved in. This is the one intended dark colour.
+- Hovered cubes: 35% whiter with a glowing edge. They stay in place.
+- Marked cubes: aqua (#5FD3F3) with a double light rim.
+- Wrong cubes after Check: coral (#FF7A63) for about 1 second.
+- Ghost cubes (Restore mode): faint grape (#C9B8FF).
+- Chiselling a cube: a quick sun flash and squash, then it breaks into a few marble chips that fall and fade.
+- Mode colours: Chisel sun, Mark aqua, Restore grape, Move pink, Check mint. The selected mode button is filled with its colour.
+- Grey statues: crisp stone voxels (#D6DCEA) with white edges, on a cream plinth, with a slow breathing glow.
+- Solved models: smooth, merged shapes in soft, vibrant colours suited to each object or animal. Colours too dark to read on glasses are lifted to a lightness of at least 60.
+- Title: "Chisel" in chunky 3D block letters, after `References/title-1.png`. Strokes are 2 cubes wide with a deep extrusion, and the l stands taller than the rest. The letter fronts are uncarved marble, and each letter's cube colour shows only on its cut sides (tomato, clay, sun, leaf, sky, grape). No outlines or glow. It floats just above the start hint and shows and hides with it.
+- "Solved!" in the same block letters, sun yellow, its letters bouncing in a wave, in the toolbar's place under the block (the toolbar hides during the solve). It shows from Check until the player puts the solved model away. No flying chips.
 
 ## Where things live
 - Where the user is looking during the main task: at the active puzzle block in front of them.
 - Active puzzle block: hovers in the centre of view, about 60 to 70 cm in front of the user and slightly below eye level (default). About 24 cm across, like a real basketball, for small puzzles.
-- Cube size: changes with puzzle size so the numbers on cubes are always readable. Each cube stays at least about 4 cm (default), so big puzzles make a bigger block (a 12×12×12 is about 50 cm across).
-- Mode buttons (Chisel, Mark, Restore, Move/Rotate) and the Check button: in a row at the bottom of the puzzle. They follow the puzzle but stay upright and facing the user when the block is rotated (default).
-- Level silhouettes: blurry grey silhouettes of each puzzle's final shape, sitting on the room's real level surfaces (tables, shelves, sideboards), spread apart (at least 50 cm) so the user walks between them. Each statue appears on a free, flat spot as the user looks around, facing the user. If not all have a spot after 20 seconds, the floor also counts and spacing drops to 30 cm.
+- Cube size: each cube is at least about 4 cm so the numbers are always readable, so bigger puzzles make a bigger block (a 5×5×5 is about 21 cm across).
+- Mode buttons (Chisel, Mark, Restore, Move/Rotate) and the Check button: in one glass toolbar under the puzzle, tilted 20° toward the user. Small enough to read in one go without turning the head. They follow the puzzle but stay upright and facing the user when the block is rotated.
+- Check message: a pill in front of the block's upper half, so it stays in the glasses' view.
+- Grey statues: crisp grey models of each puzzle's final shape on small plinths, sitting on the room's real level surfaces (tables, shelves, sideboards), spread apart (at least 50 cm) so the user walks between them. Each statue appears on a free, flat spot as the user looks around, facing the user. If not all have a spot after 20 seconds, the floor also counts and spacing drops to 30 cm. A statue lifts 1.5 cm and its plinth edge lights up when aimed at.
 
 ## Hands and input
 - Pick a puzzle: pinch a grey silhouette on a real surface; the puzzle block comes in front of the user.
 - Switch modes: pinch one of the big mode buttons. The current mode is clearly highlighted. One pinch on a cube then does what the mode says.
 - Chisel mode: pinch a cube to pop it away.
 - Mark mode: pinch a cube to mark it as one to keep (pinch again to unmark (default)). Marked cubes look clearly different (default: a colour tint).
-- Restore mode: faint ghost cubes appear where cubes were chiselled (default); pinch a ghost to bring that cube back.
+- Restore mode: faint ghost cubes appear where cubes were chiselled. Pinch a ghost to bring back every chiselled cube on the line running into the block from the face you pinch, which is the line that face's number counts. It works the same from any side.
 - Move/Rotate mode: the block is held like a real object in the pinching fingers: it follows the hand's movement and rotation 1:1, and a twist turns it around the point where it is held. Bring it closer to see it bigger. Let go and it stays hovering where it was left.
 - Check button: tells the player whether the puzzle is finished, or says how many cubes are wrong, e.g. "2 cubes are wrong", and shows which cubes are wrong. Wrong cubes counted: chiselled cubes that belonged to the shape, and remaining cubes that should be gone (default).
+- Put a puzzle away: pinch empty space, flick the hand quickly in any direction, and let go. An unfinished puzzle flies back to its grey statue and its progress is kept. A solved puzzle waits in front of the user until this flick, then flies home and replaces its grey statue. A slow pinch-and-move or a plain pinch in empty space does nothing.
+- Pick another statue while a puzzle is open: it switches at once, and progress on both is kept.
+- Inspect a solved puzzle: pinch its coloured statue. The finished model comes out in front of the user, with no numbers and no buttons. Pinch and move it to turn it and look at it. A flick puts it back.
 - Targets are big and highlight when aimed at.
 - Voice: none.
 
 ## Tutorial
 - A grey trophy statue goes on the first real surface found, before any puzzle statue, with a floating "Tutorial" label above it and a bobbing arrow pointing down at it. Pinch it to start the tutorial.
 - The tutorial is optional and can be abandoned at any point with "Exit tutorial" on the step card. Abandoning resets its progress, so the next start is step 1. Picking a puzzle statue also abandons it. "Skip step" skips one step.
-- A step card above the block shows "Step n of 11", the step's title and one or two sentences. Each step moves on by itself once its goal is done ("Nice!").
-- Steps: 1 Chisel (pop the glowing cubes), 2 Mark, 3 Restore (bring back a ghost), 4 a 0 (pop the whole row), 5 a full row (mark all), 6 a plain number (one group: mark the middle 3 of a 4 in 5), 7 a circled number (two groups), 8 a squared number (three or more groups), 9 Move/Rotate (turn the block to read numbers on its edges), 10 lines cross (solve a flat 3×3 using rows and columns; blank faces have no hint), 11 Check (solve a trophy and press Check).
+- A step card above the block shows "Step n of 12", the step's title and one or two sentences. Each step moves on by itself once its goal is done: the card turns mint and says "Nice!".
+- Steps: 1 Chisel (pop the glowing cubes), 2 Mark, 3 Restore (bring back a line of ghosts with one pinch), 4 a 0 (pop the whole row), 5 a full row (mark all), 6 a plain number (one group: mark the middle 3 of a 4 in 5), 7 a circled number (two groups), 8 a squared number (three or more groups), 9 Move/Rotate (turn the block to read numbers on its edges), 10 lines cross (solve a flat 3×3 using rows and columns; blank faces have no hint), 11 Check (solve a trophy and press Check), 12 Put it away (flick to send the solved trophy home).
 - Tutorial blocks are single rows or flat slabs. Their numbers sit on the row ends and slab edges, since the faces pointing straight at the user would give the answer away.
-- Solving the last step plays the normal solve, and the trophy flies back and turns gold. The tutorial can be replayed.
+- Solving step 11 plays the normal solve, and the gold trophy waits in front of the user. Step 12 teaches the flick, which sends it home. Skip step or Exit tutorial also sends it home; the trophy is earned either way. The tutorial can be replayed.
+- A flick does nothing on steps 1 to 11; Exit tutorial is the way out.
 
 ## When things show
 - Start hint: one card in front of the user with two lines, "Look around to find the grey statues" and "Pinch a grey statue to start solving", in large, easily readable text. It stays until the user picks a puzzle, and comes back after a solve. If no statue has been placed after 30 seconds (no surface found, not even the floor), the first line becomes "No surface found. Look at a table" until the first statue appears.
 - Grey silhouettes: hidden until placed on a real surface; then stay there until solved, when they are replaced by the coloured solved model.
-- Active puzzle and its buttons: show when a puzzle is picked, until it is solved.
+- Active puzzle and its buttons: show when a puzzle is picked, until it is solved or put away with a flick.
 - Ghost cubes: show only in Restore mode.
-- Wrong cubes: highlighted after pressing Check, until the player fixes them or presses Check again (default).
-- Check result message: shows near the puzzle for a few seconds after pressing Check, then fades (default).
-- On solve: input locks for a moment and the puzzle slowly rises to hover in front of the user. The numbers on the cubes disappear. While the cube edges round off, the shape slowly rotates upright to the solution's correct orientation. The cubes merge into a smoothed-out model, colour fades in, and the shape flies back to its spot on its surface.
+- Wrong cubes: turn coral for about 1 second after pressing Check, then go back to their own colour.
+- Check result message: shows in front of the puzzle for 2.4 seconds after pressing Check, then fades. Copy: "2 cubes are wrong", "1 cube is wrong", "All cubes are right", with the count in a round badge.
+- On solve: input locks and the puzzle rises to hover in front of the user. The numbers on the cubes disappear. The shape turns upright to the solution's correct orientation, the gaps close and the edges flatten into one merged model, and colour sweeps up from the base with a sparkle. The solved model then waits in front of the user, with "Solved!" still bouncing below it.
+- Put-away tip: 6 seconds after the solved model is fully coloured, a pill under "Solved!" says "Pinch empty space and flick / to put it away". It stays until the flick.
+- After the flick: "Solved!" hides and the model flies home on a short arc, shrinking to statue size. When it lands, the plinth edge lights up and a ring of dust puffs out. An unfinished puzzle that is put away lands with the dust puff only.
 - If something needs attention out of view: none.
 
 ## Done criteria
@@ -94,20 +110,21 @@ Each one can be checked in Lens Studio's preview.
 1. Pinching a grey silhouette on a real surface brings that puzzle's block in front of me.
 2. Pinching each mode button switches the mode and highlights it: in Chisel mode pinching a cube removes it, in Mark mode pinching a cube marks it, in Restore mode pinching a ghost cube brings it back, and in Move/Rotate mode the block follows my pinching hand's movement and rotation like a real object.
 3. With 2 wrong cubes, pressing Check says "2 cubes are wrong" and shows which ones.
-4. Completing a puzzle and pressing Check plays the solve, even if the block was moved away: it rises to hover in front of me, numbers disappear, it turns upright to the solution's orientation while the edges round, cubes merge into a smooth coloured model, and it flies back to its spot, where it replaces the grey silhouette.
+4. Completing a puzzle and pressing Check plays the solve, even if the block was moved away: it rises to hover in front of me, numbers disappear, it turns upright to the solution's orientation while the edges round, cubes merge into a smooth coloured model, and after a flick it flies back to its spot, where it replaces the grey silhouette.
 5. Puzzles of different sizes (at least a small one like 3×3×3 or 4×4×4 and a larger one) can be picked and solved, and their numbers are readable from where I stand.
 6. Grey silhouettes appear on the room's real level surfaces (no Lens-made furniture), spaced apart, each has exactly one solution from its numbers (solver check), and each solved statue clearly reads as its thing in its colours.
-7. A "Tutorial" statue with a label and an arrow appears on the first real surface found in view at the start. Pinching it starts an 11-step tutorial that can be completed step by step (ending with a gold trophy statue), skipped a step at a time, or abandoned at any point, after which it starts again from step 1.
+7. A "Tutorial" statue with a label and an arrow appears on the first real surface found in view at the start. Pinching it starts a 12-step tutorial that can be completed step by step (ending with a gold trophy statue), skipped a step at a time, or abandoned at any point, after which it starts again from step 1.
 
 ## Out of scope
 - Saving progress between sessions.
-- Two-hand or custom gestures; all input is pinch, grab and buttons.
+- Two-hand gestures. All input is pinch, grab, buttons, and the pinch-and-flick that puts a puzzle away.
 - Voice commands.
 
 ## Risks and open questions
-- Very large puzzles (10×10×10, 12×12×12) mean a big block and over 1,000 cubes: heavy to draw on glasses and a lot of chiselling for a demo video. Learner kept them; limit the biggest size to what CLAD can build and run smoothly.
 - Readability of numbers at larger puzzle sizes and on far sides of the block: logic can be checked in the preview, feel unproven.
 - Comfort of holding and turning the block for a long puzzle: feel unproven.
+- Flick speed and distance thresholds are tuned in the preview only: feel unproven on real hands.
+- A far pinch in Move/Rotate mode grips the block's front face, so a twist swings the block around that point rather than its centre.
 
 ## Build notes for CLAD
 - Build for SPECS so it runs and can be demonstrated in Lens Studio's preview. No SPECS device is available.

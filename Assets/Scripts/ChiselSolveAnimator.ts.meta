@@ -34,6 +34,7 @@
     flyHomeSec: false
     hideAtSec: false
     holdSec: false
+    morphSec: false
     rebuildInterval: false
     riseCm: false
     riseSec: false
@@ -50,6 +51,7 @@
       hideAtSec: 0.150000
       closeSec: 0.400000
       colorSec: 0.800000
+      morphSec: 1.500000
       holdSec: 0.500000
       flyHomeSec: 0.600000
       riseCm: !<float> 6.000000
@@ -62,7 +64,8 @@
     - '// @input float hideAtSec = 0.15 {"hint":"Seconds after the rise until the numbers go"}'
     - '// @input float closeSec = 0.4 {"hint":"Seconds for the gaps to close (counted from the end of the rise + 0.3 s)"}'
     - '// @input float colorSec = 0.8 {"hint":"Seconds for the colour wave from base to top"}'
-    - '// @input float holdSec = 0.5 {"hint":"Seconds the coloured figurine holds (sparkle, Solved!) before flying home"}'
+    - '// @input float morphSec = 1.5 {"hint":"Seconds for the coloured cube figure to morph into its low poly figure"}'
+    - '// @input float holdSec = 1.5 {"hint":"Seconds the coloured figurine holds (sparkle, Solved!) before flying home"}'
     - '// @input float flyHomeSec = 0.6 {"hint":"Seconds to fly home on the arc"}'
     - '// @input float riseCm = 6 {"hint":"Cm the block rises at the start"}'
     - '// @input float rebuildInterval = 0.05 {"hint":"Minimum seconds between mesh rebuilds while the gaps close and the colour sweeps"}'

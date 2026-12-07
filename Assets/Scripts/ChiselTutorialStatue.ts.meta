@@ -101,7 +101,7 @@
     - // @input float statueFootprintCm = 12
     - // @input float minPinchColliderCm = 14
     - '// @input float arrowCubeCm = 1.5 {"hint":"Arrow cube size (cm)"}'
-    - '// @input float labelRefDistanceCm = 70 {"hint":"Distance (cm) at which the label and arrow are their authored size; farther away they grow to look the same size"}'
+    - '// @input float labelRefDistanceCm = 120 {"hint":"Distance (cm) at which the label and arrow are their authored size; farther away they grow to look the same size"}'
     - '// @input float labelMaxScale = 10 {"hint":"Largest label/arrow scale (caps the growth far away)"}'
     - "// @input float arrowMaxTrophyFrac = 0.7 {\"hint\":\"The arrow never grows taller than this fraction of the trophy's height\"}"
     - "// @input float labelGapCm = 1 {\"hint\":\"Gap (cm, at scale 1) between the arrow's highest bob point and the label\"}"

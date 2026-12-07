@@ -39,8 +39,8 @@ import { ChiselCubeFx } from "./ChiselCubeFx";
 export class ChiselBlockController extends BaseScriptComponent {
   @input atlasMaterial: Material;
   @input ghostMaterial: Material;
-  @input baseBlockWidthCm: number = 24;
-  @input minCubeCm: number = 4;
+  @input baseBlockWidthCm: number = 18;
+  @input minCubeCm: number = 3;
   // Cube looks (v2 spec C1-C6). Face colours are shaded per face in the mesh; rings are not.
   @input @widget(new ColorWidget()) @hint("C1 marble face") unsolvedColor: vec4 = new vec4(1.0, 0.937, 0.824, 1); // #FFEFD2
   @input @widget(new ColorWidget()) @hint("C1 bevel ring") unsolvedRing: vec4 = new vec4(1, 1, 1, 1);

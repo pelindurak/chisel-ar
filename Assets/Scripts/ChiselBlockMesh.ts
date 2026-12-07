@@ -9,7 +9,7 @@
 // index = x + y*size + z*size*size; y up; +Z is the front (toward the viewer).
 // Vertex layout: position(3), normal(3), texture0(2), color(4). Triangles, UInt16 indices.
 //
-// v2 cube (spec at a 4 cm cube): 0.25 cm gap between cubes, 0.3 cm bevel. Only exposed faces are
+// v2 cube (spec at a 4 cm cube): 0.12 cm gap between cubes, 0.3 cm bevel. Only exposed faces are
 // drawn; each is an inner quad carrying the clue tile plus a ring of 4 bevel trapezoids that slope
 // down to half the bevel depth, so neighbouring rings of one cube meet and close the shape. The ring
 // has its own vertex colours (inner edge -> outer edge). Material: ChiselCube shader,
@@ -33,8 +33,8 @@ import { PuzzleDef } from "./ChiselPuzzleData";
 const FLOATS_PER_VERT = 12;
 const MAX_VERTS = 65532; // UInt16 index limit, multiple of 4
 
-/** Gap between neighbouring cubes as a fraction of the grid pitch (0.25 cm at a 4 cm cube). */
-export const CUBE_GAP_FRAC = 0.25 / 4.25;
+/** Gap between neighbouring cubes as a fraction of the grid pitch (0.12 cm at a 4 cm cube). */
+export const CUBE_GAP_FRAC = 0.12 / 4.12;
 /** Bevel width as a fraction of the drawn cube (0.3 cm on a 4 cm cube). */
 export const CUBE_BEVEL_FRAC = 0.3 / 4;
 

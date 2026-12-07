@@ -176,7 +176,7 @@ export function lineAxisForFace(face: number): number {
 }
 
 // ---------------------------------------------------------------- sizing rules
-export function cubeCmFor(size: number, baseBlockWidthCm: number = 24, minCubeCm: number = 4): number {
+export function cubeCmFor(size: number, baseBlockWidthCm: number = 18, minCubeCm: number = 3): number {
   return Math.max(minCubeCm, baseBlockWidthCm / size);
 }
 export function statueCubeCmFor(size: number, maxCm: number = 5, footprintCm: number = 16): number {

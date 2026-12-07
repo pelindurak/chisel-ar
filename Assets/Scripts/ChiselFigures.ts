@@ -4,7 +4,7 @@
 //   scaled to fit it. The solve morph, the solved statues, inspect mode and the gold trophy use it.
 // A puzzle without a prefab has no figure (callers fall back to the voxel low poly shape, ChiselLowPoly).
 // Host: scene-root SceneObject 'ChiselFigures', above the components that use it.
-// @inputs: figureIds, figurePrefabs, figureSizeCm, fitFrac.
+// @inputs: figureIds, figurePrefabs, figureYawDeg, figureSizeCm, fitFrac.
 // Must NOT: call sibling components or hold game state.
 
 import { WORLD_RENDER_ORDER, chiselLog } from "./ChiselSceneContracts";
@@ -20,6 +20,10 @@ export class ChiselFigures extends BaseScriptComponent {
   figurePrefabs: ObjectPrefab[] = [];
 
   @input
+  @hint("Turn of each figure about the vertical axis (degrees, same order as the ids; missing = 0). The GLBs face the user (+Z); 90 turns one to face +X (the user's right), like the duck puzzle")
+  figureYawDeg: number[] = [];
+
+  @input
   @hint("Largest side of the figure GLBs as imported (cm): every GLB is normalized to this")
   figureSizeCm: number = 10;
 
@@ -29,12 +33,14 @@ export class ChiselFigures extends BaseScriptComponent {
 
   private static instance: ChiselFigures | null = null;
   private byId = new Map<string, ObjectPrefab>();
+  private yawById = new Map<string, number>();
 
   onAwake(): void {
     ChiselFigures.instance = this;
     const n = Math.min(this.figureIds.length, this.figurePrefabs.length);
     for (let i = 0; i < n; i++) {
       if (this.figurePrefabs[i]) this.byId.set(this.figureIds[i], this.figurePrefabs[i]);
+      this.yawById.set(this.figureIds[i], i < this.figureYawDeg.length ? this.figureYawDeg[i] : 0);
     }
     chiselLog("figures_ready", { count: this.byId.size });
   }
@@ -64,7 +70,7 @@ export class ChiselFigures extends BaseScriptComponent {
     const s = (extentCm * lib.fitFrac) / Math.max(0.01, lib.figureSizeCm);
     const t = root.getTransform();
     t.setLocalPosition(new vec3(0, -extentCm / 2, 0));
-    t.setLocalRotation(quat.quatIdentity());
+    t.setLocalRotation(quat.angleAxis(((lib.yawById.get(id) || 0) * Math.PI) / 180, vec3.up()));
     t.setLocalScale(new vec3(s, s, s));
     return root;
   }

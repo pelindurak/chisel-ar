@@ -800,6 +800,15 @@
         - !<reference> 48c39415-eaf8-4e28-aac3-c84ad51a00b6
         - !<reference> 6e6cfbe9-92c5-4baa-970a-9ab734a20fb7
         - !<reference> 173149d7-e781-4d07-8501-63e3aa8674da
+      figureYawDeg: !<float[]>
+        - 0.000000
+        - 0.000000
+        - 0.000000
+        - 90.000000
+        - 0.000000
+        - 0.000000
+        - 0.000000
+        - 0.000000
       figureSizeCm: !<float> 10.000000
       fitFrac: 0.950000
   ScriptTypes:

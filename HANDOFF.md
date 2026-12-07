@@ -15,6 +15,7 @@ The game was complete on 2026-12-04 and every done-criterion test passed. It has
 ## Current state (2026-12-07)
 
 - **Git:** branch `dev`, last code commit `d4905a1`; then `b48b734` (handoff), `7f49af1` (brief), `af44447` (tempAssetGen removed). Sounds: `d348f4f` (files + random pop), `f31f8aa` and `15f21cd` (summon softer, then 12 dB quieter). Before that: inspect solved statues `34cc26b`, i1 `21d9a26`. All code and sounds are committed; only this handoff update may be uncommitted.
+  - **`Assets/Scene.scene` now also holds a real change:** tutorial card `followOffsetCm` 2 (was 8). The rest of its diff is the LEAF bridge re-created with new ids. Ask the user before committing it.
   - **Uncommitted, leave alone (don't reset, don't commit):** `Assets/Scripts/ChiselBlockController.ts.meta`, `ChiselSolveAnimator.ts.meta`, `ChiselTutorialStatue.ts.meta` (line endings only), plus `.gitattributes` and `.gitignore` (changed before 2026-12-07, not by an agent). Also `ChiselFlick.ts.meta` and `Assets/Tests/ChiselRotateDemoScenario.ts.meta` (ComponentUid only, rewritten by a recompile), and `Assets/Scene.scene` (only the LEAF Plugin Bridge object re-created by the LEAF plugin with new ids; no game change).
 - **Sound generator:** `tempAssetGen/` (sound and music generators) was deleted at the user's request on 2026-12-07 (`af44447`) before the repo goes public. The WAVs in `Assets/GeneratedSFX` stay. To change a sound now, the generators would have to be restored from git history (`d4905a1` has them); ask the user first.
 - **Putting puzzles away with a flick (2026-12-07, all asked for by the user):**
@@ -289,7 +290,11 @@ Material: colour = mix(vertexColour, numberInk, atlasAlpha).
 
 ### Step 6 findings (Preview 1 vs the Start, Solve and Tutorial mockups, 2026-12-07)
 
-Reported to the user; none picked yet. My suggested order if asked: 6, 7, then 4, 1.
+**User's decisions (2026-12-07):** 1, 2, 3, 4 and 7 are fine as they are (the deep gold label rim reads better). Fixed:
+- **5 → `a4545b4`:** the toast (Check result and flick tip) has its own deeper, 88% fills (`TOAST_TINTS` in `ChiselToastUI.ts`: coral #8A3020, mint #1A6646, periwinkle #36408F; rims unchanged). Other panels keep the faint glass.
+- **6 → `0fa2333`:** statues, plinths, trophy and arrow render at `STATUE_RENDER_ORDER` −1 (`ChiselSceneContracts.ts`), before the glass UI. Through the see-through toolbar they still show faintly, as anything behind glass would.
+- **8 → `2fd0853`:** the card was anchored to the whole grid, and tutorial rows sit in a 5-cube grid of void cubes. Now `ChiselMain` anchors it to the block collider's top (`getColliderHalfHeightCm`), and the collider is sized per axis to the non-void cubes (`colliderSize`; normal puzzles unchanged), so the card's buttons aren't inside the block's collider. Gap `followOffsetCm` 8 → 2 (scene value set; **`Assets/Scene.scene` not committed yet**, see Current state). Steps 1–10 show the whole card from the default camera. **Step 11 (trophy, 22 cm tall) still cuts the card's top off:** card and trophy don't both fit the view; not fixed, ask the user. t1, t2, c2 pass.
+- Also seen: the trophy's "Tutorial" label text draws over the open puzzle block when it is behind it (same render-order cause as 6). Not fixed, not raised by the user.
 
 Start:
 1. The two hint card lines sit closer than on the mockup (the "g" of "grey" nearly touches line 2).

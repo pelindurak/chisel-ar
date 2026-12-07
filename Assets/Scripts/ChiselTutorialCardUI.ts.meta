@@ -56,10 +56,10 @@
     -
       {}
   InputLines:
-    - '// @input float widthCm = 22 {"hint":"Card width (cm)"}'
-    - '// @input float heightCm = 18 {"hint":"Card height (cm)"}'
-    - '// @input float followOffsetCm = 8 {"hint":"Gap between the block top and the card bottom, added to the block half extent (cm)"}'
-    - '// @input float counterTextSize = 66 {"hint":"Step counter text size (font units, not cm): about 0.95 cm caps"}'
-    - '// @input float titleTextSize = 105 {"hint":"Step title text size (font units, not cm): about 1.5 cm caps"}'
-    - '// @input float bodyTextSize = 77 {"hint":"Body text size (font units, not cm): about 1.1 cm caps"}'
-    - '// @input float buttonTextSize = 56 {"hint":"Button label text size (font units, not cm)"}'
+    - '// @input float widthCm = 26 {"hint":"Card width (cm)"}'
+    - '// @input float heightCm = 13.4 {"hint":"Card height (cm)"}'
+    - '// @input float followOffsetCm = 1.5 {"hint":"Gap between the block top and the card bottom, added to the block half extent (cm)"}'
+    - '// @input float counterTextSize = 60 {"hint":"Step counter text size (font units, not cm): about 0.85 cm caps"}'
+    - '// @input float titleTextSize = 92 {"hint":"Step title text size (font units, not cm): about 1.3 cm caps"}'
+    - '// @input float bodyTextSize = 64 {"hint":"Body text size (font units, not cm): about 0.9 cm caps"}'
+    - '// @input float buttonTextSize = 44 {"hint":"Button label text size (font units, not cm)"}'

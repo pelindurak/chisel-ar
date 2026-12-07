@@ -80,7 +80,15 @@ export class ChiselMain extends BaseScriptComponent {
 
   @input
   @hint("Tutorial trophy (steps 11-12): distance in front of the eye (cm), farther so the trophy and the step card both fit the view")
-  tutorialTrophyDistanceCm: number = 125;
+  tutorialTrophyDistanceCm: number = 65;
+
+  @input
+  @hint("Tutorial trophy (steps 11-12): block width (cm), smaller than a puzzle so the card, trophy and toolbar fit the view together")
+  tutorialTrophyWidthCm: number = 13;
+
+  @input
+  @hint("How much higher the 'Solved!' title sits than the toolbar's spot under the solved figure (cm)")
+  solvedTitleLiftCm: number = 3;
 
   @input
   @hint("Seconds of the fly-in tween when a puzzle is summoned")
@@ -263,11 +271,15 @@ export class ChiselMain extends BaseScriptComponent {
     const c = this.blockController.getCenterWorld();
     const h = this.blockController.getHalfExtentCm();
     if (!this.busy) {
-      this.toolbar.setAnchor(c, h);
       if (this.inTutorial()) {
-        // From the top of the block's collider, not its whole grid: tutorial rows sit inside a grid of void
-        // cubes, and the card has to clear the collider or the block would catch pinches meant for its buttons.
-        this.tutorialCard.setAnchor(c, this.blockController.getColliderHalfHeightCm());
+        // From the block's collider, not its whole grid: tutorial rows sit inside a grid of void cubes. The card
+        // has to clear the collider (or the block would catch pinches meant for its buttons), and both card and
+        // toolbar hug the real cubes so the stack stays short enough to fit the view.
+        const ch = this.blockController.getColliderHalfHeightCm();
+        this.toolbar.setAnchor(c, ch);
+        this.tutorialCard.setAnchor(c, ch);
+      } else {
+        this.toolbar.setAnchor(c, h);
       }
     }
     if (this.tipPos) this.toast.placeAt(this.tipPos);
@@ -659,6 +671,11 @@ export class ChiselMain extends BaseScriptComponent {
     this.tutorialStatue.setPickable(false);
 
     const hover = this.blockPose(def);
+    if (tutorial) {
+      // The solve lifts the block by riseCm. Start that much lower, so the solved trophy waits exactly where the
+      // step's block was and the last step's card (anchored to it) stays in view.
+      hover.pos = hover.pos.sub(new vec3(0, this.solveAnimator.riseCm, 0));
+    }
     const statue: StatuePose = tutorial ? this.tutorialStatue.getStatueWorldPose() : this.silhouettes.getStatueWorldPose(i);
     const cur = this.blockController.getSceneObject().getTransform().getWorldRotation();
     const targets: SolveTargets = {
@@ -673,7 +690,8 @@ export class ChiselMain extends BaseScriptComponent {
     const extent = def.size * statue.cubeCm;
     const landBase = statue.pos.sub(new vec3(0, extent / 2 + PLINTH_HEIGHT_CM, 0));
     const landHalf = (extent + PLINTH_EXTRA_CM) / 2;
-    this.showSolvedTitle(hover.pos); // shown from Check until the statue flies home (about 3.4 s)
+    // Shown from Check until the statue flies home (about 3.4 s): under where the solved figure waits (hover + rise).
+    this.showSolvedTitle(hover.pos.add(new vec3(0, this.solveAnimator.riseCm, 0)), this.solvedTitleLiftCm);
     this.solveAnimator.play(
       this.blockController,
       targets,
@@ -733,10 +751,10 @@ export class ChiselMain extends BaseScriptComponent {
     this.solveAnimator.release();
   }
 
-  /** Bouncing "Solved!" in the toolbar's place under the block, at the point where the block hovers during the solve. */
-  private showSolvedTitle(hoverPos: vec3): void {
+  /** Bouncing "Solved!" in the toolbar's place under the solved figure, liftCm higher. */
+  private showSolvedTitle(hoverPos: vec3, liftCm: number = 0): void {
     if (!this.solvedTitle) return;
-    const pos = this.toolbar.anchorPoint(hoverPos, this.blockController.getHalfExtentCm());
+    const pos = this.toolbar.anchorPoint(hoverPos, this.blockController.getHalfExtentCm()).add(new vec3(0, liftCm, 0));
     this.solvedTitle.getTransform().setWorldPosition(pos);
     this.solvedTitle.show();
     chiselLog("solved_title_shown", { x: pos.x, y: pos.y, z: pos.z });
@@ -866,7 +884,8 @@ export class ChiselMain extends BaseScriptComponent {
         cubes[pre[j]] = CUBE_CHISELLED;
       }
       const start = from ? from : this.blockController.isVisible() ? this.blockController.getCenterWorld() : null;
-      this.blockController.load(def, cubes);
+      const trophy = step.puzzle === TUTORIAL_PUZZLE_TROPHY;
+      this.blockController.load(def, cubes, trophy ? this.tutorialTrophyWidthCm : 0);
       const pose = this.blockPose(def);
       this.blockController.summon(start ? start : pose.pos, pose.pos, pose.rot, this.summonSeconds);
       this.blockController.setInputEnabled(true);
@@ -880,7 +899,7 @@ export class ChiselMain extends BaseScriptComponent {
     this.toolbar.setMode(this.tutState.mode);
     this.toolbar.setEnabled(true);
     this.toolbar.setVisible(true);
-    this.toolbar.setAnchor(this.blockController.getCenterWorld(), this.blockController.getHalfExtentCm());
+    this.toolbar.setAnchor(this.blockController.getCenterWorld(), this.blockController.getColliderHalfHeightCm());
     this.tutorialCard.showStep(k + 1, TUTORIAL_STEPS.length, step.title, step.text);
     this.tutorialCard.setAnchor(this.blockController.getCenterWorld(), this.blockController.getColliderHalfHeightCm());
     chiselLog("tutorial_step", { step: k + 1, title: step.title, puzzle: def.id });
@@ -972,19 +991,28 @@ export class ChiselMain extends BaseScriptComponent {
     const camT = this.cameraObject.getTransform();
     const cubeCm = this.blockController.getCubeCm();
     let dist = this.summonDistanceCm;
-    let drop = this.summonDropCm;
-    if (this.inTutorial() && def.id === TUTORIAL_PUZZLES[TUTORIAL_PUZZLE_TROPHY].id) {
-      // The trophy is a full 5-cube block: with the step card above it, it doesn't fit the view at the usual
-      // distance. Farther away, with card + block + toolbar centred on the eye line.
+    if (this.inTutorial()) {
+      // Card above, block, toolbar below: the whole stack is centred on the gaze so all three are in view
+      // without moving the head. The trophy (a full 5-cube block) also sits farther away.
       // The card keeps its apparent size up to 1.4x (it scales with distance like ChiselTutorialCardUI.setAnchor).
-      dist = this.tutorialTrophyDistanceCm;
+      if (def.id === TUTORIAL_PUZZLES[TUTORIAL_PUZZLE_TROPHY].id) dist = this.tutorialTrophyDistanceCm;
       const s = Math.max(0.5, Math.min(1.4, dist / 60));
-      const above = this.tutorialCard.followOffsetCm + this.tutorialCard.heightCm * s;
+      const half = this.blockController.getColliderHalfLocal().y; // load() has set it for this block
+      const above = half + this.tutorialCard.followOffsetCm + this.tutorialCard.heightCm * s;
       const tb = this.toolbar;
-      const below = tb.followOffsetCm + tb.modeButtonCm + 2 * tb.barPaddingCm.y; // toolbar centre + half its tilted bar and glow
-      drop = (above - below) / 2;
+      const below = half + tb.followOffsetCm + tb.modeButtonCm + 2 * tb.barPaddingCm.y; // toolbar centre + half its tilted bar and glow
+      // Centred on where the head points (pitch included), not on a level eye line: people look a little down.
+      const camPos = camT.getWorldPosition();
+      const look = cameraLookDir(this.cameraObject);
+      const pose = computeBlockPose(camPos, look, def.size, cubeCm, dist, 0, def.frontYawDeg);
+      const flatLen = Math.sqrt(look.x * look.x + look.z * look.z);
+      const maxSlope = Math.tan((35 * Math.PI) / 180);
+      const slope = Math.max(-maxSlope, Math.min(maxSlope, look.y / Math.max(flatLen, 1e-3)));
+      const flatDist = Math.sqrt((pose.pos.x - camPos.x) ** 2 + (pose.pos.z - camPos.z) ** 2);
+      const centreY = camPos.y + slope * flatDist - (above - below) / 2;
+      return { pos: new vec3(pose.pos.x, centreY, pose.pos.z), rot: pose.rot };
     }
-    return computeBlockPose(camT.getWorldPosition(), cameraLookDir(this.cameraObject), def.size, cubeCm, dist, drop, def.frontYawDeg);
+    return computeBlockPose(camT.getWorldPosition(), cameraLookDir(this.cameraObject), def.size, cubeCm, dist, this.summonDropCm, def.frontYawDeg);
   }
 
   // ------------------------------------------------------------------ LEAF test hooks

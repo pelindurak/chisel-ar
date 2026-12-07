@@ -1,6 +1,6 @@
 // ChiselSolvedTitleScenario.ts — the bouncing 3D "Solved!" title.
 // Auto-solves a puzzle (applySolution hook), presses Check with a real pinch, then checks that the title
-// replaces the flat message, sits under the block (in the toolbar's place) facing the user and on screen, bounces, and hides
+// replaces the flat message, sits under the block (the toolbar's place, raised with the solved figure) facing the user and on screen, bounces, and hides
 // when the statue flies home.
 
 import {Scenario} from "Leaf.lspkg/Scenarios/scenario/Scenario"
@@ -59,8 +59,10 @@ export class ChiselSolvedTitleScenario extends Scenario {
     expect(p.y < block.y).toBe(true)
     expect(main.toolbar.isVisible()).toBe(false)
     expect(face < 5).toBe(true)
-    log(`S1 title to toolbar spot: ${p.distance(tb).toFixed(2)}cm`)
-    expect(p.distance(tb) < 1).toBe(true)
+    // The toolbar's spot, raised with the solved figure (riseCm) and by solvedTitleLiftCm.
+    const spot = tb.add(new vec3(0, main.solveAnimator.riseCm + main.solvedTitleLiftCm, 0))
+    log(`S1 title to raised toolbar spot: ${p.distance(spot).toFixed(2)}cm`)
+    expect(p.distance(spot) < 1).toBe(true)
     expect(lft.x > 0 && rgt.x < 1).toBe(true)
 
     // Bounces: letter heights change over time and stay within a 1.4-cube hop.

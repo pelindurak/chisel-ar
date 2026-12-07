@@ -1,6 +1,6 @@
 // ChiselTutorialCardUI.ts — passive tutorial step card shown above the active block.
-// v2 U4: gold-rim glass card, 22 x 18 cm: "Step n of N" counter, gold step title, body, and two buttons
-// along the bottom: Skip step and Exit tutorial.
+// v2 U4: gold-rim glass card, 26 x 13.4 cm: a header row with the "Step n of N" counter and the two
+// buttons (Skip step, Exit tutorial), then the gold step title and the body.
 // Follows the block via setAnchor() (yaw-only billboard, world-up), like the toolbar. Starts hidden.
 // Installed line: UIKit 4.0.1 (RoundedRectangle backing, Button) + raw Text.
 // Host: scene-root authored SceneObject 'ChiselTutorialCard' carrying this script.
@@ -71,44 +71,47 @@ type Pill = {
   lastState: PillState | null
 }
 
-const PAD_X = 2.0 // card padding left/right (cm)
-const PAD_Y = 1.6 // card padding top/bottom (cm)
-const COUNTER_H = 1.6 // counter line height (cm)
-const TITLE_H = 2.4 // title line height (cm)
-const BUTTON_W = 8 // B6 Skip step (cm)
-const EXIT_W = 9 // B7 Exit tutorial: wider so its label stays on one line
-const BUTTON_GAP = 0.6
-const BUTTON_H = 4
+// Compact layout, so card + block + toolbar fit the view together:
+// header row (counter left, Skip / Exit right), gold title, then the body.
+const PAD_X = 1.6 // card padding left/right (cm)
+const PAD_Y = 1.2 // card padding top/bottom (cm)
+const HEADER_H = 2.6 // header row height = button height (cm)
+const TITLE_H = 2.2 // title line height (cm)
+const ROW_GAP = 0.3 // gap between header, title and body (cm)
+const BUTTON_W = 6.5 // B6 Skip step (cm)
+const EXIT_W = 7.5 // B7 Exit tutorial: wider so its label stays on one line
+const BUTTON_GAP = 0.5
+const BUTTON_H = HEADER_H
 
 @component
 export class ChiselTutorialCardUI extends BaseScriptComponent {
   @input
   @hint("Card width (cm)")
-  widthCm: number = 22
+  widthCm: number = 26
 
   @input
   @hint("Card height (cm)")
-  heightCm: number = 18
+  heightCm: number = 13.4
 
   @input
   @hint("Gap between the block top and the card bottom, added to the block half extent (cm)")
-  followOffsetCm: number = 2
+  followOffsetCm: number = 1.5
 
   @input
-  @hint("Step counter text size (font units, not cm): about 0.95 cm caps")
-  counterTextSize: number = 66
+  @hint("Step counter text size (font units, not cm): about 0.85 cm caps")
+  counterTextSize: number = 60
 
   @input
-  @hint("Step title text size (font units, not cm): about 1.5 cm caps")
-  titleTextSize: number = 105
+  @hint("Step title text size (font units, not cm): about 1.3 cm caps")
+  titleTextSize: number = 92
 
   @input
-  @hint("Body text size (font units, not cm): about 1.1 cm caps")
-  bodyTextSize: number = 77
+  @hint("Body text size (font units, not cm): about 0.9 cm caps")
+  bodyTextSize: number = 64
 
   @input
   @hint("Button label text size (font units, not cm)")
-  buttonTextSize: number = 56
+  buttonTextSize: number = 44
 
   private onSkipEvent = new Event<void>()
   public readonly onSkip: PublicApi<void> = this.onSkipEvent.publicApi()
@@ -135,32 +138,34 @@ export class ChiselTutorialCardUI extends BaseScriptComponent {
     this.content = content
     this.panel = addGlassPanel(content, new vec2(w, h), PanelTints.tutorial, 0)
 
-    // Top to bottom: counter, gold title, body, then the two buttons along the bottom edge.
+    // Header row: step counter on the left, Skip step and Exit tutorial on the right.
+    // The buttons sit at the top, away from the block below the card.
     let y = h / 2 - PAD_Y
+    const hy = y - HEADER_H / 2
+    const buttonsW = BUTTON_W + BUTTON_GAP + EXIT_W
+    const counterW = inner - buttonsW - BUTTON_GAP
     const counterObj = createChild("TutorialCounter", content, Z_LIFT)
-    counterObj.getTransform().setLocalPosition(new vec3(0, y - COUNTER_H / 2, Z_LIFT))
-    this.counter = addText(counterObj, "", this.counterTextSize, inner, COUNTER_H, TextColors.secondary, 1, "secondary")
+    counterObj.getTransform().setLocalPosition(new vec3(-w / 2 + PAD_X + counterW / 2, hy, Z_LIFT))
+    this.counter = addText(counterObj, "", this.counterTextSize, counterW, HEADER_H, TextColors.secondary, 1, "secondary")
     this.counter.horizontalAlignment = HorizontalAlignment.Left
-    y -= COUNTER_H
+    const right = w / 2 - PAD_X
+    this.buildButton(content, "skip", "Skip step", BUTTON_W, new vec3(right - EXIT_W - BUTTON_GAP - BUTTON_W / 2, hy, Z_LIFT))
+    this.buildButton(content, "exit", "Exit tutorial", EXIT_W, new vec3(right - EXIT_W / 2, hy, Z_LIFT))
+    y -= HEADER_H + ROW_GAP
 
     const titleObj = createChild("TutorialTitle", content, Z_LIFT)
     titleObj.getTransform().setLocalPosition(new vec3(0, y - TITLE_H / 2, Z_LIFT))
     this.title = addText(titleObj, "", this.titleTextSize, inner, TITLE_H, TextColors.gold, 1, "title")
     this.title.horizontalAlignment = HorizontalAlignment.Left
-    y -= TITLE_H + 0.4
+    y -= TITLE_H + ROW_GAP
 
-    const bottom = -h / 2 + PAD_Y
     const bodyTop = y
-    const bodyBottom = bottom + BUTTON_H + 0.6
+    const bodyBottom = -h / 2 + PAD_Y
     const bodyObj = createChild("TutorialBody", content, Z_LIFT)
     bodyObj.getTransform().setLocalPosition(new vec3(0, (bodyTop + bodyBottom) / 2, Z_LIFT))
     this.body = addText(bodyObj, "", this.bodyTextSize, inner, bodyTop - bodyBottom, TextColors.primary, 1)
     this.body.horizontalAlignment = HorizontalAlignment.Left
     this.body.verticalAlignment = VerticalAlignment.Top
-
-    const by = bottom + BUTTON_H / 2
-    this.buildButton(content, "skip", "Skip step", BUTTON_W, new vec3(-w / 2 + PAD_X + BUTTON_W / 2, by, Z_LIFT))
-    this.buildButton(content, "exit", "Exit tutorial", EXIT_W, new vec3(-w / 2 + PAD_X + BUTTON_W + BUTTON_GAP + EXIT_W / 2, by, Z_LIFT))
     content.enabled = false
     this.createEvent("UpdateEvent").bind(() => this.animate())
   }

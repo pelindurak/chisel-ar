@@ -10,6 +10,7 @@ import {sleep, waitUntil, findSceneObjectByName} from "Leaf.lspkg/Utils/common/U
 import {PUZZLES} from "../Scripts/ChiselPuzzleData"
 import {CUBE_CHISELLED, CUBE_MARKED, CUBE_PRESENT} from "../Scripts/ChiselSceneContracts"
 import {ChiselLeafInteractor} from "./ChiselLeafInteractor"
+import {startTutorial, waitStep} from "./ChiselTutorialScenario"
 import {
   angleDeg,
   blockInteractable,
@@ -18,6 +19,7 @@ import {
   cubeState,
   fmt,
   getMain,
+  interactable,
   log,
   pickStatue,
   pinchCube,
@@ -36,6 +38,19 @@ export class ChiselShowBlockScenario extends Scenario {
     await waitReady(main)
     const ix = new ChiselLeafInteractor()
     const i = parseInt(config?.get("puzzle") ?? "0")
+    // Optional: open the tutorial and skip to this step (1-based) instead of a puzzle.
+    const tutStep = parseInt(config?.get("tutorialStep") ?? "0")
+    if (tutStep > 0) {
+      await startTutorial(ix, main)
+      for (let k = 1; k < tutStep; k++) {
+        await ix.trigger(interactable("TutorialButton_skip"))
+        // Skipping the Check step solves the trophy: the solve plays (about 5 s) before the last step shows.
+        await waitUntil(() => main.getState().tutorialStep === k + 1, 15000, () => `tutorial did not reach step ${k + 1}`)
+        await waitStep(main, k + 1)
+      }
+      log(`SHOW tutorial step ${tutStep}: card=${fmt(main.tutorialCard.getTransform().getWorldPosition())} block=${fmt(main.blockController.getCenterWorld())} toolbar=${fmt(main.toolbar.getTransform().getWorldPosition())} cam=${fmt(camPos())}`)
+      return
+    }
     const solveFirst = (config?.get("solve") ?? "no") === "yes"
     if (solveFirst) {
       for (let k = 0; k < PUZZLES.length; k++) {

@@ -753,18 +753,18 @@
   Enabled: true
   ScriptAsset: !<reference> 132bf5d7-be85-4146-9081-d605a9ca101a
   ScriptInputsDefault:
-    counterTextSize: true
+    {}
   ScriptTypesDefault:
     {}
   ScriptInputs:
     "":
-      widthCm: !<float> 22.000000
-      heightCm: !<float> 18.000000
-      followOffsetCm: !<float> 2.000000
-      counterTextSize: !<float> 66.000000
-      titleTextSize: !<float> 105.000000
-      bodyTextSize: !<float> 77.000000
-      buttonTextSize: !<float> 56.000000
+      widthCm: !<float> 26.000000
+      heightCm: 13.400000
+      followOffsetCm: 1.500000
+      counterTextSize: !<float> 60.000000
+      titleTextSize: !<float> 92.000000
+      bodyTextSize: !<float> 64.000000
+      buttonTextSize: !<float> 44.000000
   ScriptTypes:
     "":
       {}
@@ -917,6 +917,8 @@
     debugColliders: true
     summonDistanceCm: true
     summonDropCm: true
+    tutorialTrophyWidthCm: true
+    solvedTitleLiftCm: true
     summonSeconds: true
     inputLockSeconds: true
     messageWrongTemplate: true
@@ -950,7 +952,9 @@
       solvedTitle: !<MappingBased.AssignableType_10> 08972bb3-7cc0-4462-9533-da36bbbd254d
       summonDistanceCm: !<float> 65.000000
       summonDropCm: !<float> 6.000000
-      tutorialTrophyDistanceCm: !<float> 125.000000
+      tutorialTrophyDistanceCm: !<float> 65.000000
+      tutorialTrophyWidthCm: !<float> 13.000000
+      solvedTitleLiftCm: !<float> 3.000000
       summonSeconds: 0.600000
       inputLockSeconds: 0.400000
       messageWrongTemplate: "{n} cubes are wrong"

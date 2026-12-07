@@ -51,6 +51,7 @@
     silhouettes: false
     solveAnimator: false
     solvedTitle: false
+    solvedTitleLiftCm: false
     startHint: false
     summonDistanceCm: false
     summonDropCm: false
@@ -61,6 +62,7 @@
     tutorialStatue: false
     tutorialStepDelaySec: false
     tutorialTrophyDistanceCm: false
+    tutorialTrophyWidthCm: false
   ScriptTypesHidden:
     {}
   ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
@@ -85,6 +87,8 @@
       summonDistanceCm: !<float> 65.000000
       summonDropCm: !<float> 6.000000
       tutorialTrophyDistanceCm: !<float> 90.000000
+      tutorialTrophyWidthCm: !<float> 13.000000
+      solvedTitleLiftCm: !<float> 3.000000
       summonSeconds: 0.600000
       inputLockSeconds: 0.400000
       messageWrongTemplate: "{n} cubes are wrong"
@@ -120,7 +124,9 @@
     - "// @input AssignableType_10 solvedTitle {\"hint\":\"3D bouncing 'Solved!' title, shown where the toolbar was while the block rises and merges (replaces the Solved message)\"}"
     - '// @input float summonDistanceCm = 65 {"hint":"Distance of the active block centre in front of the eye (cm)"}'
     - '// @input float summonDropCm = 6 {"hint":"How far below eye height the block hovers (cm)"}'
-    - '// @input float tutorialTrophyDistanceCm = 125 {"hint":"Tutorial trophy (steps 11-12): distance in front of the eye (cm), farther so the trophy and the step card both fit the view"}'
+    - '// @input float tutorialTrophyDistanceCm = 65 {"hint":"Tutorial trophy (steps 11-12): distance in front of the eye (cm), farther so the trophy and the step card both fit the view"}'
+    - '// @input float tutorialTrophyWidthCm = 13 {"hint":"Tutorial trophy (steps 11-12): block width (cm), smaller than a puzzle so the card, trophy and toolbar fit the view together"}'
+    - "// @input float solvedTitleLiftCm = 3 {\"hint\":\"How much higher the 'Solved!' title sits than the toolbar's spot under the solved figure (cm)\"}"
     - '// @input float summonSeconds = 0.6 {"hint":"Seconds of the fly-in tween when a puzzle is summoned"}'
     - '// @input float inputLockSeconds = 0.4 {"hint":"Seconds cube input stays locked after summon"}'
     - '// @input string messageWrongTemplate = "{n} cubes are wrong"'

@@ -416,12 +416,13 @@ export class ChiselBlockController extends BaseScriptComponent {
   }
 
   // ------------------------------------------------------------ public API
-  load(def: PuzzleDef, cubes: Uint8Array): void {
+  /** widthCm > 0: the block is exactly this wide (cm), whatever its size (the tutorial trophy, so its step fits the view). */
+  load(def: PuzzleDef, cubes: Uint8Array, widthCm: number = 0): void {
     this.def = def;
     this.cubes = cubes;
     this.size = def.size;
     this.clues = getClues(def);
-    this.cubeCm = cubeCmFor(def.size, this.baseBlockWidthCm, this.minCubeCm);
+    this.cubeCm = widthCm > 0 ? widthCm / def.size : cubeCmFor(def.size, this.baseBlockWidthCm, this.minCubeCm);
     const box = Shape.createBoxShape();
     box.size = this.colliderSize(cubes);
     this.colliderHalf = box.size.uniformScale(0.5);
@@ -634,6 +635,11 @@ export class ChiselBlockController extends BaseScriptComponent {
     const ay = Math.abs(rot.multiplyVec3(vec3.up()).y);
     const az = Math.abs(rot.multiplyVec3(vec3.forward()).y);
     return half * scale * (ax + ay + az);
+  }
+
+  /** Half size of the collider box (cm, local, unscaled and unrotated): the block's real cubes, not its whole grid. */
+  getColliderHalfLocal(): vec3 {
+    return this.colliderHalf;
   }
 
   /** Vertical half-height (cm, world) of the collider box: how far it reaches above the block centre. */

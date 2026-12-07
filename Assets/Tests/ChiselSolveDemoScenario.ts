@@ -79,12 +79,13 @@ export class ChiselSolveDemoScenario extends Scenario {
     const id = config?.get("puzzle") ?? "apple"
     const i = PUZZLES.findIndex((p) => p.id === id)
     if (i < 0) throw new Error(`unknown puzzle "${id}"; one of ${PUZZLES.map((p) => p.id).join(", ")}`)
-    this.pace = (config?.get("pace") ?? "normal") === "slow" ? 1.6 : 1
+    const paceName = config?.get("pace") ?? "normal"
+    this.pace = paceName === "slow" ? 1.6 : paceName === "fast" ? 0.55 : 1
     const def = PUZZLES[i]
     const n = (this.n = def.size)
     const lines = cluedLines(def)
 
-    log(`SOLVE DEMO start: ${def.id} ${n}^3, ${lines.length} clues shown, pace ${this.pace === 1 ? "normal" : "slow"}`)
+    log(`SOLVE DEMO start: ${def.id} ${n}^3, ${lines.length} clues shown, pace ${paceName}`)
     await pickStatue(this.ix, main, i)
     expect(main.getState().activePuzzle).toBe(i)
     expect(main.getState().chiselledCount).toBe(0)

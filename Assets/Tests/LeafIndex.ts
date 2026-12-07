@@ -57,7 +57,7 @@ export class LeafIndex extends BaseScriptComponent {
           type: "enum",
           options: ["house", "apple", "mushroom", "duck", "cactus", "cat", "elephant"],
         },
-        pace: {default: "normal", type: "enum", options: ["normal", "slow"]},
+        pace: {default: "normal", type: "enum", options: ["fast", "normal", "slow"]},
       },
     },
     {

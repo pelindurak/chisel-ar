@@ -22,7 +22,14 @@ export class ChiselAudioController extends BaseScriptComponent {
   @hint("Volume for the looping background music (0..1)")
   musicVolume: number = 0.25;
 
-  private readonly trackChiselPop: AudioTrackAsset = requireAsset("../GeneratedSFX/ChiselPop.wav") as AudioTrackAsset;
+  // The pop and its pitch variants (-3, -1.5, +1.5, +3 semitones); one is played at random.
+  private readonly trackChiselPops: AudioTrackAsset[] = [
+    requireAsset("../GeneratedSFX/ChiselPop_m3.wav") as AudioTrackAsset,
+    requireAsset("../GeneratedSFX/ChiselPop_m15.wav") as AudioTrackAsset,
+    requireAsset("../GeneratedSFX/ChiselPop.wav") as AudioTrackAsset,
+    requireAsset("../GeneratedSFX/ChiselPop_p15.wav") as AudioTrackAsset,
+    requireAsset("../GeneratedSFX/ChiselPop_p3.wav") as AudioTrackAsset,
+  ];
   private readonly trackMarkTick: AudioTrackAsset = requireAsset("../GeneratedSFX/MarkTick.wav") as AudioTrackAsset;
   private readonly trackRestoreWhoosh: AudioTrackAsset = requireAsset("../GeneratedSFX/RestoreWhoosh.wav") as AudioTrackAsset;
   private readonly trackModeClick: AudioTrackAsset = requireAsset("../GeneratedSFX/ModeClick.wav") as AudioTrackAsset;
@@ -31,7 +38,8 @@ export class ChiselAudioController extends BaseScriptComponent {
   private readonly trackSolveFanfare: AudioTrackAsset = requireAsset("../GeneratedSFX/SolveFanfare.wav") as AudioTrackAsset;
   private readonly trackBackgroundMusic: AudioTrackAsset = requireAsset("../GeneratedSFX/BackgroundMusic.wav") as AudioTrackAsset;
 
-  private chiselPop: AudioComponent | null = null;
+  private chiselPops: (AudioComponent | null)[] = [];
+  private lastPop = -1;
   private markTick: AudioComponent | null = null;
   private restoreWhoosh: AudioComponent | null = null;
   private modeClick: AudioComponent | null = null;
@@ -49,7 +57,9 @@ export class ChiselAudioController extends BaseScriptComponent {
     const sfx = this.clamp01(this.sfxVolume);
     const mus = this.clamp01(this.musicVolume);
 
-    this.chiselPop = this.makeAudio("SFX_ChiselPop", this.trackChiselPop, sfx, Audio.PlaybackMode.LowLatency);
+    this.chiselPops = this.trackChiselPops.map((t, i) =>
+      this.makeAudio("SFX_ChiselPop_" + i, t, sfx, Audio.PlaybackMode.LowLatency)
+    );
     this.markTick = this.makeAudio("SFX_MarkTick", this.trackMarkTick, sfx, Audio.PlaybackMode.LowLatency);
     this.restoreWhoosh = this.makeAudio("SFX_RestoreWhoosh", this.trackRestoreWhoosh, sfx, Audio.PlaybackMode.LowLatency);
     this.modeClick = this.makeAudio("SFX_ModeClick", this.trackModeClick, sfx, Audio.PlaybackMode.LowLatency);
@@ -78,7 +88,17 @@ export class ChiselAudioController extends BaseScriptComponent {
   }
 
   playChiselPop(): void {
-    this.playOneShot(this.chiselPop, "ChiselPop");
+    // Random variant, never the same one twice in a row.
+    const n = this.chiselPops.length;
+    if (n === 0) {
+      return;
+    }
+    let i = Math.floor(Math.random() * n);
+    if (n > 1 && i === this.lastPop) {
+      i = (i + 1 + Math.floor(Math.random() * (n - 1))) % n;
+    }
+    this.lastPop = i;
+    this.playOneShot(this.chiselPops[i], "ChiselPop");
   }
 
   playMarkTick(): void {

@@ -46,6 +46,8 @@ BackUp/
 
 # Claude build scratch: step payloads and the pre-4.0 package backup
 .clad/
+# Claude scratch for the AI figure models (download links, raw GLBs)
+tempFigures/
 
 # Python / OS clutter
 __pycache__/

@@ -15,8 +15,7 @@ The game was complete on 2026-12-04 and every done-criterion test passed. It has
 ## Current state (2026-12-07)
 
 - **Git:** branch `dev`. Latest: `b41acf7`. Solved figures (this session): `26e2e96` (voxel low poly morph, now the fallback), `2ee1674` (AI figure models), `f32f989` (duck turn), `03142c2` (cactus, no face), `a6351a1` (elephant turn), `ad34da4` (elephant, no eyebrows), `b41acf7` (ChiselFigures meta). Before: `981d3ec` (LEAF `v1_view_solved`), `c59dc3c` (step 11–12 trophy fit). All code, scene, models and sounds are committed.
-  - **Uncommitted, leave alone (don't reset, don't commit):** `Assets/Scripts/ChiselBlockController.ts.meta`, `ChiselSolveAnimator.ts.meta`, `ChiselTutorialStatue.ts.meta`, `ChiselTutorialCardUI.ts.meta` (stale input lists / line endings), plus `.gitattributes` and `.gitignore` (changed before 2026-12-07, not by an agent). Also `ChiselFlick.ts.meta`, `ChiselLowPoly.ts.meta`, `Assets/Tests/ChiselRotateDemoScenario.ts.meta`, `Assets/Tests/ChiselViewSolvedScenario.ts.meta` (ComponentUid only, rewritten by a recompile). The user may want to decide on these before the repo goes public.
-  - **`.gitignore` also has one line added by the agent this session: `tempFigures/`** (with a comment). Not committed because the file holds the user's earlier changes; until it is, `tempFigures/` is only ignored on this machine. Never commit `tempFigures/` (it holds signed download links).
+  - **Cleanup before going public (2026-12-07, user's decision):** `.gitignore` (adds `tempFigures/`) and `.gitattributes` (line endings only) committed in `56fdcd8`; the 8 stale `.meta` changes discarded; the `tempFigures/` folder deleted (helper scripts, signed links, raw downloads). `.meta` files may show as changed again after a recompile; that is normal.
 - **Solved figures (2026-12-07, user's request, approved):** see "Solved figures" below. Every solved puzzle turns into an AI-generated low poly model. The user checked all 7 models and the gold trophy and said they are fine. `v1_view_solved` passes (`all`, and `house`, `duck`, `cactus`, `elephant` alone).
 - **Tests re-run after the figures (2026-12-07):** c1, c2, c3, c4, c5, f1, t1, t2, s1, i1 pass. **c6 failed 3 of 3** ("only 2", "only 1", "only 2 statues placed" within 30 s). Cause not looked into (random placement; maybe the 8 figure prefabs loading at start slow the preview, unchecked). **The user chose to leave it as is.**
 - **Devpost deadline is today (2026-12-07).** Still to do by the user (not agent work): demo video under 3 min on YouTube, make the repo public (merge `dev` into `master` first, ask the user), Devpost write-up. The handoff doesn't know whether these are done.
@@ -55,7 +54,7 @@ The game was complete on 2026-12-04 and every done-criterion test passed. It has
 - **Public repo:** `*.pem` (a private signing key) is git-ignored. Never read or commit it.
 - **Never** call Lens Studio over raw HTTP. Never modify `Cache/`.
 - **Terminal commands:** the user stopped a chained PowerShell command and asked what it did. Before each terminal command, say in plain words what it does. One command per call, never chained (`;`, `&&`). Prefer Lens Studio MCP / `ExecuteEditorCode` when they can do the job.
-- **Temporary files:** put them in the git-ignored project folder `tempFigures/` (user's choice), not in the AppData scratchpad.
+- **Temporary files:** put them in the git-ignored project folder `tempFigures/` (user's choice; create it again if needed), not in the AppData scratchpad.
 - **Writing:** plain, quickly readable copy in sentence case. No clever or AI-sounding phrasing.
 - **Visuals:** never use filled-bar skill-level visuals. Judge contrast in both the preview and the simulated glasses view.
 - **Questions:** when a request is ambiguous in a way that changes the build, ask with concrete options rather than guess.
@@ -78,7 +77,7 @@ Assets/Scripts/   the Lens (TypeScript components + pure helpers)
 Assets/Tests/     LEAF scenarios + test helpers (LeafIndex.ts registers them)
 Assets/GeneratedSFX, Icons, Materials, Textures   generated assets
 Assets/GeneratedMeshes/   the 8 AI figure models (Figure<Name>.glb)
-tempFigures/      git-ignored (local line only): helper scripts, signed links, raw model downloads
+tempFigures/      git-ignored scratch folder (deleted 2026-12-07; create again when needed)
 devpost/design-brief.md   the game spec
 devpost/puzzles/  puzzle shapes + line-logic solver (Python) -> generates ChiselPuzzleData.ts
 design/v2-svg/    SVG sources of the v2 icons and number atlas
@@ -341,7 +340,7 @@ Not captured (too short for MCP): cube hover, statue hover lift.
   - `figureYawDeg` = 0,0,0,90,0,0,90,0: the GLBs face the user; the duck and elephant puzzles face right (+X), so those two turn 90°. The cat's eyes are on its front layer, so it faces the user.
   - `figureSizeCm` 10, `fitFrac` 0.95 (largest side = 95% of the grid width).
 - **User's notes, all fixed:** cactus regenerated without a face; elephant regenerated without eyebrows; duck and elephant turned. The user then checked all models and the trophy: fine.
-- **Regenerating one model** (all through `tempFigures/`, git-ignored):
+- **Regenerating one model** (all through `tempFigures/`, git-ignored). **The helper scripts `poll-jobs.ts`, `download-all.js` and `normalize-all.js` were deleted with `tempFigures/` on 2026-12-07 (user's request) and were never in git.** To regenerate, write them again from these steps (they wrapped the ls-clad build-mesh tools: poll the job, download the GLB, normalize to a 10 cm largest side, base at y 0, centred).
   1. Create the job with `ExecuteEditorCode`, path `<ls-clad build-mesh>/tools/text-to-3d-request.ts`, args `{method: "POST", requestPath: "/v1/generations", body: {prompt, negative_prompt}}`. Keep "low poly … stylized faceted flat-shaded game asset, bright light colours, single freestanding 3D asset, complete from every angle". For faces: "plain unadorned surface" in the prompt plus face words in `negative_prompt`.
   2. Poll: `ExecuteEditorCode` path `tempFigures/poll-jobs.ts`, args `{outFile: ".../tempFigures/urls.json", jobs: {<name>: <job id>}}`. Takes about 2–4 min. Links last 1 h.
   3. `node tempFigures/download-all.js <download-glb.js path>`, then `node tempFigures/normalize-all.js <toolkit tools folder>` (one command per call, say what each does first).

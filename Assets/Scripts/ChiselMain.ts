@@ -508,7 +508,7 @@ export class ChiselMain extends BaseScriptComponent {
     this.inspecting = i;
     this.blockController.load(def, this.state.activeCubes() as Uint8Array);
     this.blockController.setVisualStyle(TILE_FLAT, 1); // merged and fully coloured, like the end of the solve
-    this.blockController.setLowPoly(1); // ...and in its low poly figure
+    this.blockController.setFigure(1); // ...shown as its finished 3D figure
     this.blockController.setMode("move"); // the puzzle's own mode in state is kept
     const pose = this.blockPose(def);
     this.blockController.summon(this.silhouettes.getSilhouetteWorldPos(i), pose.pos, pose.rot, this.summonSeconds);

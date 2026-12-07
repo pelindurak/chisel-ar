@@ -17,6 +17,7 @@
     - !<own> 6146e78d-7bfb-4315-8250-4c822997ec93
     - !<own> 3f9ef679-698c-44c5-b7a9-95ca47fe68bf
     - !<own> 235633f3-59dd-4dfa-baee-ba267132bb90
+    - !<own> 57c01b0c-339d-49db-bd15-9afa66557bab
   layers: !<Layers/267ee9a7-aff2-4f9d-9a49-f71214747d03>
     userLayers:
       - id: 1
@@ -476,6 +477,7 @@
     hideAtSec: true
     closeSec: true
     colorSec: true
+    morphSec: true
     flyHomeSec: true
     riseCm: true
     rebuildInterval: true
@@ -487,6 +489,7 @@
       hideAtSec: 0.150000
       closeSec: 0.400000
       colorSec: 0.800000
+      morphSec: 1.500000
       holdSec: 1.500000
       flyHomeSec: 0.600000
       riseCm: !<float> 6.000000
@@ -509,6 +512,21 @@
     []
   Components:
     - !<own> 938f0c7c-51e8-4944-85b4-c6a74028aae2
+- !<SceneObject/57c01b0c-339d-49db-bd15-9afa66557bab>
+  PrefabRemaps:
+    []
+  Name: ChiselFigures
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 86828a5d-c6c6-4beb-949c-6e35ecfbf4a3
 - !<SceneObject/5c12598a-2d09-4f2a-9301-f938ab94e893>
   PrefabRemaps:
     []
@@ -748,6 +766,42 @@
       titleTextSize: !<float> 105.000000
       bodyTextSize: !<float> 77.000000
       buttonTextSize: !<float> 56.000000
+  ScriptTypes:
+    "":
+      {}
+- !<ScriptComponent/86828a5d-c6c6-4beb-949c-6e35ecfbf4a3>
+  PrefabRemaps:
+    []
+  Name: ChiselFigures
+  Enabled: true
+  ScriptAsset: !<reference> af22c8ed-b834-45ba-9ad7-2f999f44d96e
+  ScriptInputsDefault:
+    figureSizeCm: true
+    fitFrac: true
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      figureIds: !<string[]>
+        - house
+        - apple
+        - mushroom
+        - duck
+        - cactus
+        - cat
+        - elephant
+        - t_trophy
+      figurePrefabs: !<reference.ObjectPrefab[]>
+        - !<reference> 616d7b6c-5718-4504-8c36-473c73921311
+        - !<reference> 4c5861a3-b582-453b-948a-dd3538796a58
+        - !<reference> f142fce7-5964-4f28-a016-30c74bb6b967
+        - !<reference> 991a0bdf-b150-4451-9fef-aea9ae666071
+        - !<reference> b5f6b9b6-1ea2-43a4-9691-cfb6f930d8db
+        - !<reference> 48c39415-eaf8-4e28-aac3-c84ad51a00b6
+        - !<reference> 6e6cfbe9-92c5-4baa-970a-9ab734a20fb7
+        - !<reference> 173149d7-e781-4d07-8501-63e3aa8674da
+      figureSizeCm: !<float> 10.000000
+      fitFrac: 0.950000
   ScriptTypes:
     "":
       {}

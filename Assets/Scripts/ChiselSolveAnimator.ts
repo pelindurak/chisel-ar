@@ -289,9 +289,9 @@ export class ChiselSolveAnimator extends BaseScriptComponent {
         break;
       }
       case "morph": {
-        // The cube figure slowly becomes its low poly figure (every frame, so the corners glide).
+        // The cube figure slowly becomes the finished 3D figure (every frame, so it moves smoothly).
         const raw = this.progress(this.morphSec);
-        this.block.setLowPoly(smoothstep(raw));
+        this.block.setFigure(raw);
         if (raw >= 1) {
           this.block.sparkle();
           this.enter("hold");

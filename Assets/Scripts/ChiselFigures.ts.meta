@@ -1,0 +1,58 @@
+- !<AssetImportMetadata/26c5b974-4318-4584-8537-572263ce1ddc>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> af22c8ed-b834-45ba-9ad7-2f999f44d96e
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> af22c8ed-b834-45ba-9ad7-2f999f44d96e
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> d18a6047-07eb-4abe-b797-2c6faad9b843
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/d18a6047-07eb-4abe-b797-2c6faad9b843>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 753553b0-cc96-47f1-9ea8-9b5db96b137f
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    figureIds: false
+    figurePrefabs: false
+    figureSizeCm: false
+    fitFrac: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - figureIds: !<string[]>
+        []
+      figurePrefabs: !<reference.ObjectPrefab[]>
+        []
+      figureSizeCm: !<float> 10.000000
+      fitFrac: 0.950000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input string[] figureIds = {} {"hint":"Puzzle id of each figure prefab below (same order), e.g. house, apple, _tutorial_trophy"}'
+    - '// @input Asset.ObjectPrefab[] figurePrefabs = {} {"hint":"Figure prefabs (generated GLBs), one per id above"}'
+    - '// @input float figureSizeCm = 10 {"hint":"Largest side of the figure GLBs as imported (cm): every GLB is normalized to this"}'
+    - "// @input float fitFrac = 0.95 {\"hint\":\"A figure's largest side as a fraction of its puzzle's grid width\"}"

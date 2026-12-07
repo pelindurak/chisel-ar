@@ -15,6 +15,7 @@ import { buildStatueMesh, buildPlinthMesh, PLINTH_HEIGHT_CM, PLINTH_EXTRA_CM, PL
 import { PuzzleClues, StatuePose, TILE_FLAT, chiselLog, statueCubeCmFor, yawQuat, WORLD_RENDER_ORDER } from "./ChiselSceneContracts";
 import { TUTORIAL_PUZZLE_TROPHY } from "./ChiselTutorial";
 import { buildLowPolyMesh, getLowPolyShape } from "./ChiselLowPoly";
+import { ChiselFigures } from "./ChiselFigures";
 import { addGlassPanel, addText, createChild, getCameraWorldPos, PanelTints, yawTowardCamera, Z_LIFT } from "./UIKitHelpers";
 
 // Down-pointing arrow in the XY plane (rows top to bottom), one cube thick (v2 Start board).
@@ -124,6 +125,7 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
   private hovered = false;
   private lift = 0;
   private guideHidden = false;
+  private figure: SceneObject | null = null; // the gold trophy figure (ChiselFigures), shown once earned
 
   onAwake(): void {
     const root = this.getSceneObject();
@@ -247,6 +249,12 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
   }
 
   private applyLook(): void {
+    const id = TUTORIAL_PUZZLES[TUTORIAL_PUZZLE_TROPHY].id;
+    if (this.solved && !this.figure && ChiselFigures.has(id)) {
+      this.figure = ChiselFigures.spawnFigure(id, this.visual.getSceneObject(), this.extent);
+    }
+    if (this.figure) this.figure.enabled = this.solved;
+    this.visual.enabled = !(this.solved && this.figure);
     const mesh = this.solved
       ? buildLowPolyMesh(getLowPolyShape(this.clues, this.cubeCm), this.clues, 1, this.trophyGoldColor)
       : buildStatueMesh(this.clues, this.cubeCm, this.silhouetteColor, TILE_FLAT, this.silhouetteRingColor);

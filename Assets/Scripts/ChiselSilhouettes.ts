@@ -19,6 +19,7 @@ import { getClues } from "./ChiselClues";
 import { buildStatueMesh, buildPlinthMesh, PLINTH_HEIGHT_CM, PLINTH_EXTRA_CM, PLINTH_BEVEL_CM, PLINTH_HALO_CM } from "./ChiselBlockMesh";
 import { ChiselSurfaceFinder } from "./ChiselSurfaceFinder";
 import { buildLowPolyMesh, getLowPolyShape } from "./ChiselLowPoly";
+import { ChiselFigures } from "./ChiselFigures";
 import WorldCameraFinderProvider from "InteractionKit.lspkg/Providers/CameraProvider/WorldCameraFinderProvider";
 
 interface StatueEntry {
@@ -36,6 +37,7 @@ interface StatueEntry {
   cubeCm: number;
   solved: boolean;
   placed: boolean;
+  figure: SceneObject | null; // the finished 3D figure shown once solved (ChiselFigures), under the Visual object
 }
 
 @component
@@ -178,6 +180,7 @@ export class ChiselSilhouettes extends BaseScriptComponent {
         cubeCm: cubeCm,
         solved: false,
         placed: false,
+        figure: null,
       });
     }
 
@@ -342,6 +345,12 @@ export class ChiselSilhouettes extends BaseScriptComponent {
       return;
     }
     entry.solved = solved;
+    const id = PUZZLES[i].id;
+    if (solved && !entry.figure && ChiselFigures.has(id)) {
+      entry.figure = ChiselFigures.spawnFigure(id, entry.visual.getSceneObject(), PUZZLES[i].size * entry.cubeCm);
+    }
+    if (entry.figure) entry.figure.enabled = solved;
+    entry.visual.enabled = !(solved && entry.figure);
     const mesh = solved
       ? buildLowPolyMesh(getLowPolyShape(entry.clues, entry.cubeCm), entry.clues, 1, null)
       : buildStatueMesh(entry.clues, entry.cubeCm, this.silhouetteColor, TILE_FLAT, this.silhouetteRingColor);

@@ -31,6 +31,7 @@ import { PuzzleDef } from "./ChiselPuzzleData";
 import { getClues } from "./ChiselClues";
 import { buildBlockMesh, buildGhostMesh } from "./ChiselBlockMesh";
 import { buildLowPolyMesh, getLowPolyShape } from "./ChiselLowPoly";
+import { ChiselFigures } from "./ChiselFigures";
 import { pickVoxel, worldRayToGrid } from "./ChiselVoxelPick";
 import { ChiselCubeFx } from "./ChiselCubeFx";
 
@@ -93,6 +94,9 @@ export class ChiselBlockController extends BaseScriptComponent {
   private mergeT = 0;
   private colorWave = false;
   private lowPolyT = 0; // solve: 0 = cube figure, up to 1 = the low poly figure (replaces the cube mesh)
+  private figureObj: SceneObject | null = null; // the puzzle's finished 3D figure (ChiselFigures), once spawned
+  private figureScale = 1; // its fitted scale
+  private figureT = 0; // 0 = cubes only, 1 = figure only
   private visible = false;
   private inputEnabled = true;
   private manipulating = false;
@@ -376,8 +380,9 @@ export class ChiselBlockController extends BaseScriptComponent {
 
   // ------------------------------------------------------------ visibility / input
   private applyVisibility(): void {
-    this.blockObj.enabled = this.visible;
-    this.ringObj.enabled = this.visible;
+    this.blockObj.enabled = this.visible && this.figureT < 1;
+    this.ringObj.enabled = this.visible && this.figureT <= 0;
+    if (this.figureObj) this.figureObj.enabled = this.visible && this.figureT > 0;
     this.ghostObj.enabled = this.visible && this.mode === "restore";
     this.body.enabled = this.visible;
     this.applyInputState();
@@ -427,6 +432,7 @@ export class ChiselBlockController extends BaseScriptComponent {
     this.mergeT = 0;
     this.colorWave = false;
     this.lowPolyT = 0;
+    this.clearFigure();
     this.hoverIndex = -1;
     this.wrongFlashLeft = 0;
     this.wrongSet = null;
@@ -484,6 +490,47 @@ export class ChiselBlockController extends BaseScriptComponent {
   setLowPoly(t: number): void {
     this.lowPolyT = Math.max(0, Math.min(1, t));
     this.rebuildBlock();
+  }
+
+  /**
+   * Solve: the coloured cube figure turns into the puzzle's finished 3D figure (0 = cubes, 1 = figure). The cubes
+   * shrink toward the grid centre while the figure grows up from the grid's bottom, with a small overshoot.
+   * A puzzle without a figure prefab morphs into its voxel low poly shape instead (setLowPoly). load() resets it.
+   */
+  setFigure(t: number): void {
+    if (!this.def) return;
+    const k = Math.max(0, Math.min(1, t));
+    if (!ChiselFigures.has(this.def.id)) {
+      this.setLowPoly(k);
+      return;
+    }
+    if (!this.figureObj && k > 0) {
+      this.figureObj = ChiselFigures.spawnFigure(this.def.id, this.getSceneObject(), this.size * this.cubeCm);
+      if (!this.figureObj) {
+        this.setLowPoly(k);
+        return;
+      }
+      this.figureScale = this.figureObj.getTransform().getLocalScale().x;
+    }
+    this.figureT = k;
+    const shrink = Math.max(0.001, 1 - k * k * (3 - 2 * k));
+    this.blockObj.getTransform().setLocalScale(new vec3(shrink, shrink, shrink));
+    if (this.figureObj) {
+      // easeOutBack: grows a little past full size, then settles.
+      const c = 1.4;
+      const u = k - 1;
+      const grow = Math.max(0.001, 1 + (c + 1) * u * u * u + c * u * u);
+      const s = this.figureScale * grow;
+      this.figureObj.getTransform().setLocalScale(new vec3(s, s, s));
+    }
+    this.applyVisibility();
+  }
+
+  private clearFigure(): void {
+    if (this.figureObj) this.figureObj.destroy();
+    this.figureObj = null;
+    this.figureT = 0;
+    this.blockObj.getTransform().setLocalScale(vec3.one());
   }
 
   /** M6 sparkle burst around the block (the colour reaching the top). */

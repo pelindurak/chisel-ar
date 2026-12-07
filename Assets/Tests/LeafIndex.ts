@@ -15,6 +15,12 @@ import {ChiselSolvedTitleScenario} from "./ChiselSolvedTitleScenario"
 import {ChiselTutorialScenario} from "./ChiselTutorialScenario"
 import {ChiselTutorialExitScenario} from "./ChiselTutorialExitScenario"
 import {ChiselViewSolvedScenario} from "./ChiselViewSolvedScenario"
+import {ChiselVideoPayoffScenario} from "./ChiselVideoPayoffScenario"
+import {ChiselVideoPickScenario} from "./ChiselVideoPickScenario"
+import {ChiselVideoRoomScenario} from "./ChiselVideoRoomScenario"
+import {ChiselVideoRulesScenario} from "./ChiselVideoRulesScenario"
+import {ChiselVideoToolsScenario} from "./ChiselVideoToolsScenario"
+import {ChiselVideoTutorialScenario} from "./ChiselVideoTutorialScenario"
 
 @component
 export class LeafIndex extends BaseScriptComponent {
@@ -71,6 +77,39 @@ export class LeafIndex extends BaseScriptComponent {
         },
         viewSec: {default: "4", type: "enum", options: ["2", "4", "8"]},
       },
+    },
+    {
+      id: "video_1_room",
+      typename: ChiselVideoRoomScenario.getTypeName(),
+      parameters: {
+        solved: {default: "no", type: "enum", options: ["no", "yes"]},
+        fallback: {default: "no", type: "enum", options: ["no", "yes"]},
+      },
+    },
+    {
+      id: "video_2_pick_statue",
+      typename: ChiselVideoPickScenario.getTypeName(),
+      parameters: {puzzle: {default: "house", type: "enum", options: ["house", "apple", "mushroom", "duck", "cactus", "cat", "elephant"]}},
+    },
+    {id: "video_3_tutorial_intro", typename: ChiselVideoTutorialScenario.getTypeName()},
+    {
+      id: "video_4_rules",
+      typename: ChiselVideoRulesScenario.getTypeName(),
+      parameters: {
+        puzzle: {default: "auto", type: "enum", options: ["auto", "apple", "mushroom", "duck", "cactus", "cat", "elephant"]},
+        highlight: {default: "yes", type: "enum", options: ["yes", "no"]},
+        pace: {default: "normal", type: "enum", options: ["fast", "normal", "slow"]},
+      },
+    },
+    {
+      id: "video_5_tools",
+      typename: ChiselVideoToolsScenario.getTypeName(),
+      parameters: {pace: {default: "normal", type: "enum", options: ["fast", "normal", "slow"]}},
+    },
+    {
+      id: "video_6_payoff",
+      typename: ChiselVideoPayoffScenario.getTypeName(),
+      parameters: {puzzle: {default: "house", type: "enum", options: ["house", "apple", "mushroom", "duck", "cactus", "cat", "elephant"]}},
     },
     {
       id: "util_show_block",

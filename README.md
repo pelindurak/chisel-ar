@@ -32,6 +32,7 @@ People who enjoy puzzles like sudoku, and especially 2D nonograms. Someone who h
 - Interaction Kit and UI Kit
 - LEAF for automated tests
 - TypeScript
+- Fonts: [Rubik](https://github.com/googlefonts/rubik) and [Mogra](https://github.com/lipiraval/mogra), both under the SIL Open Font License 1.1 (license files in `Assets/Fonts/`)
 
 The game spec is in [`devpost/design-brief.md`](devpost/design-brief.md), and the puzzle solver is in [`devpost/puzzles/`](devpost/puzzles/).
 

@@ -52,7 +52,11 @@ export class LeafIndex extends BaseScriptComponent {
       id: "d2_solve_step_by_step_demo",
       typename: ChiselSolveDemoScenario.getTypeName(),
       parameters: {
-        puzzle: {default: "1", type: "enum", options: ["0", "1", "2", "3", "4", "5", "6"]},
+        puzzle: {
+          default: "apple",
+          type: "enum",
+          options: ["house", "apple", "mushroom", "duck", "cactus", "cat", "elephant"],
+        },
         pace: {default: "normal", type: "enum", options: ["normal", "slow"]},
       },
     },

@@ -69,7 +69,9 @@ export class ChiselSolveDemoScenario extends Scenario {
     const main = getMain()
     await waitReady(main)
     const ix = new ChiselLeafInteractor()
-    const i = parseInt(config?.get("puzzle") ?? "1")
+    const id = config?.get("puzzle") ?? "apple"
+    const i = PUZZLES.findIndex((p) => p.id === id)
+    if (i < 0) throw new Error(`unknown puzzle "${id}"; one of ${PUZZLES.map((p) => p.id).join(", ")}`)
     const pace = (config?.get("pace") ?? "normal") === "slow" ? 1.6 : 1
     const sec = (ms: number) => ms * pace
     const def = PUZZLES[i]

@@ -1,6 +1,6 @@
 # Chisel — handoff
 
-_Updated 2026-12-07 (design brief brought up to date, tempAssetGen/ deleted; step 6 comparison done and reported, no fixes picked yet; v2 sounds made and approved, step 5 motion approved; inspecting solved statues + test i1 with natural hand movement; LEAF hand-rotation demo d1, flick to put puzzles away, solved puzzles wait for the flick, two-line tip under "Solved!", tutorial step 12; flick review done, c6 passes). This is the only handoff file. It merges the old `HANDOFF.md`, `HANDOFF-chisel-v2.md` and `HANDOFF-chisel-v2.2.md`. The visual design spec comes from v2.2._
+_Updated 2026-12-07, end of session (step 6 fixes picked by the user and done: toast fills, drawing order everywhere, tutorial card position, step 11–12 trophy fit; design brief brought up to date, tempAssetGen/ deleted; v2 sounds made and approved, step 5 motion approved; inspecting solved statues + test i1 with natural hand movement; LEAF hand-rotation demo d1, flick to put puzzles away, solved puzzles wait for the flick, two-line tip under "Solved!", tutorial step 12; flick review done, c6 passes). This is the only handoff file. It merges the old `HANDOFF.md`, `HANDOFF-chisel-v2.md` and `HANDOFF-chisel-v2.2.md`. The visual design spec comes from v2.2._
 
 Chisel is a 3D nonogram for Snap Specs, built in Lens Studio. Grey statues appear on the room's real tables and shelves. Pinch one, and its puzzle block appears in front of you. Chisel away cubes using the numbers on the faces. Press Check. When the puzzle is solved, it turns into a coloured statue and flies back to its spot.
 
@@ -14,9 +14,9 @@ The game was complete on 2026-12-04 and every done-criterion test passed. It has
 
 ## Current state (2026-12-07)
 
-- **Git:** branch `dev`, last code commit `d4905a1`; then `b48b734` (handoff), `7f49af1` (brief), `af44447` (tempAssetGen removed). Sounds: `d348f4f` (files + random pop), `f31f8aa` and `15f21cd` (summon softer, then 12 dB quieter). Before that: inspect solved statues `34cc26b`, i1 `21d9a26`. All code and sounds are committed; only this handoff update may be uncommitted.
-  - **`Assets/Scene.scene` committed (`1c38762`, user approved):** tutorial card `followOffsetCm` 2 and the re-created LEAF bridge.
-  - **Uncommitted, leave alone (don't reset, don't commit):** `Assets/Scripts/ChiselBlockController.ts.meta`, `ChiselSolveAnimator.ts.meta`, `ChiselTutorialStatue.ts.meta` (line endings only), plus `.gitattributes` and `.gitignore` (changed before 2026-12-07, not by an agent). Also `ChiselFlick.ts.meta` and `Assets/Tests/ChiselRotateDemoScenario.ts.meta` (ComponentUid only, rewritten by a recompile).
+- **Git:** branch `dev`. Latest code: `c59dc3c` (step 11–12 trophy fit) and `65042fe` (its `.meta`). Today's step 6 fixes: `0fa2333`, `2fd0853`, `a4545b4`, `a99a6e3`, scene `1c38762`. Earlier today: `7f49af1` (brief), `af44447` (tempAssetGen removed). All code, scene and sounds are committed.
+  - **Uncommitted, leave alone (don't reset, don't commit):** `Assets/Scripts/ChiselBlockController.ts.meta`, `ChiselSolveAnimator.ts.meta`, `ChiselTutorialStatue.ts.meta`, `ChiselTutorialCardUI.ts.meta` (line endings only), plus `.gitattributes` and `.gitignore` (changed before 2026-12-07, not by an agent). Also `ChiselFlick.ts.meta` and `Assets/Tests/ChiselRotateDemoScenario.ts.meta` (ComponentUid only, rewritten by a recompile). The user may want to decide on these before the repo goes public.
+- **Devpost deadline is today (2026-12-07).** Still to do by the user (not agent work): demo video under 3 min on YouTube, make the repo public (merge `dev` into `master` first, ask the user), Devpost write-up. The handoff doesn't know whether these are done.
 - **Sound generator:** `tempAssetGen/` (sound and music generators) was deleted at the user's request on 2026-12-07 (`af44447`) before the repo goes public. The WAVs in `Assets/GeneratedSFX` stay. To change a sound now, the generators would have to be restored from git history (`d4905a1` has them); ask the user first.
 - **Putting puzzles away with a flick (2026-12-07, all asked for by the user):**
   - **A flick replaces the plain empty pinch** (`582b0e9` → `8d28bb5`). Pinch empty space, flick the hand in any direction, release. A slow pinch-and-move or a plain pinch does nothing. Details under "Closing a puzzle: flick".
@@ -35,7 +35,7 @@ The game was complete on 2026-12-04 and every done-criterion test passed. It has
   - Step 3 toolbar and buttons: done and approved. **Don't change toolbar sizes without asking.**
   - Step 4 statues: built; the user tuned the tutorial arrow and label; no other notes came back.
   - Step 5 motion: pop, wrong flash, M6 solve, music duck built and tweaked once (`70c0e55`). **Approved by the user (2026-12-07).**
-  - Step 6 comparison: done 2026-12-07, no code changed. Findings are under "Step 6 findings". The user said "these are good for now" and may send visual fixes later. **Fix nothing from the list unless the user picks it.**
+  - Step 6 comparison: done 2026-12-07. The user picked fixes for 5, 6 and 8, then asked to fix every drawing-order error; all done (see "Step 6 findings"). Items 1, 2, 3, 4, 7 stay as they are (user's decision).
   - Step 5 sounds: done (`a76dd2a` generator, `d348f4f` files). CheckWrong is two soft wooden knocks, RestoreWhoosh 0.22 s, PuzzleSummon 0.7 s (softened and 12 dB quieter at the user's request, approved: `GAIN` in the generator), and ChiselPop plays one of 5 pitches at random (−3, −1.5, 0, +1.5, +3 semitones; never the same twice in a row; `ChiselAudioController.playChiselPop`). **All sounds approved by the user (2026-12-07).** Then M1, M2, M4, M7 only if the user asks.
 - The user reviews each visual change in Preview 1 and asks for small tweaks.
 
@@ -292,7 +292,7 @@ Material: colour = mix(vertexColour, numberInk, atlasAlpha).
 
 **User's decisions (2026-12-07):** 1, 2, 3, 4 and 7 are fine as they are (the deep gold label rim reads better). Fixed:
 - **5 → `a4545b4`:** the toast (Check result and flick tip) has its own deeper, 88% fills (`TOAST_TINTS` in `ChiselToastUI.ts`: coral #8A3020, mint #1A6646, periwinkle #36408F; rims unchanged). Other panels keep the faint glass.
-- **6 → `0fa2333`:** statues, plinths, trophy and arrow render at `STATUE_RENDER_ORDER` −1 (`ChiselSceneContracts.ts`), before the glass UI. Through the see-through toolbar they still show faintly, as anything behind glass would.
+- **6 → `0fa2333`:** statues, plinths, trophy and arrow render at render order −1 (now `WORLD_RENDER_ORDER` in `ChiselSceneContracts.ts`, extended to all world meshes in `a99a6e3` below), before the glass UI. Through the see-through toolbar they still show faintly, as anything behind glass would.
 - **8 → `2fd0853`:** the card was anchored to the whole grid, and tutorial rows sit in a 5-cube grid of void cubes. Now `ChiselMain` anchors it to the block collider's top (`getColliderHalfHeightCm`), and the collider is sized per axis to the non-void cubes (`colliderSize`; normal puzzles unchanged), so the card's buttons aren't inside the block's collider. Gap `followOffsetCm` 8 → 2 (scene value, committed in `1c38762`). Steps 1–10 show the whole card from the default camera. t1, t2, c2 pass.
 - **Step 11–12 trophy fit (`c59dc3c`, user chose "push trophy back"):** the trophy is a full 22 cm block, so card + trophy + toolbar didn't fit (about 35° against a 34° view). `ChiselMain.blockPose` now puts the tutorial trophy `tutorialTrophyDistanceCm` 125 cm away (scene value, saved) and centres card + block + toolbar on the eye line (drop = (card gap + card height × scale − toolbar span below the block) / 2). Only the tutorial trophy; other puzzles unchanged. Steps 11 and 12 show card, trophy and toolbar from the default camera. The step card's anchor in `showFlickStep` also uses the collider top now. t1, t2, c4 pass.
 - **Drawing order, all of it (`a99a6e3`, user asked to fix every case):** the constant is now `WORLD_RENDER_ORDER` −1 and covers every solid world mesh: statues, plinths, trophy, arrow, the block (cubes, C6 rings, ghosts; the rings still draw after the block by hierarchy), the pop/sparkle/puff effects and both 3D titles (and the title glow). Glass UI stays at 0–2.
@@ -472,6 +472,9 @@ Solves wait for a flick now: `waitSolved(main, i, ix)` flicks (`flickAway`) once
 - **Picking cubes:** a pinch at a world point doesn't hit a cube; the block picks from the hand's ray. Use the LEAF `pinchCube` helper.
 - **Camera timing:** don't tilt the Preview camera up before statues are placed; no surface is in view then.
 - **Blocked pinches:** with a puzzle block open, pinching `Statue_tutorial` fails because the block is in the way. Refresh first.
+- **UI Text doesn't hide behind meshes:** setting `Text.depthTest = true` reads back true but has no effect; text still draws through the opaque block. Drawing UI before the meshes (render order below −1) would make far statues cover it instead. Hide far-out UI while a block is out (as with the trophy label).
+- **Fitting tall stacks in view:** the tutorial card grows with distance (up to 1.4×), so pushing a block back only shrinks the block in view, not the card. The toolbar's bottom edge is about 11 cm below the block's bottom (tilt and glow included). Measure with `QueryRuntimeSceneTool` bounds rather than guessing.
+- **Edits with `Edit` that delete a line:** removing a line including its newline can join two lines (it happened once in `UIKitHelpers.ts`); recompile catches it.
 
 ## Open questions
 
@@ -484,12 +487,13 @@ Solves wait for a flick now: `waitSolved(main, i, ix)` flicks (`flickAway`) once
 - Statues can't be picked during the 0.6 s fly home (puzzles are `busy`). Not raised by the user.
 - User review of the v2 design: done for panels, toolbar, tutorial buttons, motion and sounds; statues tweaked (arrow, label), no other notes.
 - Far-pinch twist pivot: offered to the user, not decided.
-- Statue palettes in `puzzles.json` need the L* 60 lift checked.
+- **Solved palette L* check: done 2026-12-07**, nothing changed. Only 5 of 21 colours are lifted, none clip or lose chroma: apple stem #A87347 → #BC8558 (ΔE 7.0, the only clear change), apple red → #FE5551 (5.2), mushroom red → #FB5755 (3.7), house red → #F55E55 (3.4), house door → #BD8459 (1.9). All others are L* 63 or more. Raised with the user, no decision yet: elephant ears #CCC2D6 are only about 3 L* above the body #B8BDCC (may merge on glasses); mushroom stem #F7E6BF and spots #FFFAF2 are both very light. Colour changes go in `puzzles.json` + the two Python scripts (the user runs them).
+- c6 timing is tight: it failed once on 2026-12-07 with "only 2 statues placed" and passed on a re-run. Could raise its 30 s wait; not asked for.
 - Never tested on Specs: grab feel, real-room surface finding, text readability, the logo's height in view.
 
 ## Next steps
 
-1. **Wait for the user's visual fixes.** Step 6's comparison is done (see "Step 6 findings"). The user may pick items from that list or send their own fixes. Fix only those, one small commit each, and follow "Visual tweaks" in Working rules (show each change in Preview 1 from the default camera).
+1. **Ask the user what's next.** All picked step 6 fixes are done. Likely candidates, given today's deadline: merging `dev` into `master` for the public repo (ask first; decide what to do with the uncommitted `.meta`/`.gitattributes`/`.gitignore` changes), or any new visual tweaks. Follow "Visual tweaks" in Working rules (show each change in Preview 1 from the default camera), one small commit each.
 2. **Step 4 statues:** apply any review tweaks the user sends.
 3. **Step 5:** done (motion and sounds approved). M1, M2, M4, M7 only if the user asks.
-4. Then the open questions above, only when the user raises them or agrees (far-pinch pivot, solved palette check). The brief update and `tempAssetGen/` removal are done.
+4. Then the open questions above, only when the user raises them or agrees (far-pinch pivot, c6 timing, elephant/mushroom colours).

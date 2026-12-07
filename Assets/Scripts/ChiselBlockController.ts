@@ -30,6 +30,7 @@ import {
 import { PuzzleDef } from "./ChiselPuzzleData";
 import { getClues } from "./ChiselClues";
 import { buildBlockMesh, buildGhostMesh } from "./ChiselBlockMesh";
+import { buildLowPolyMesh, getLowPolyShape } from "./ChiselLowPoly";
 import { pickVoxel, worldRayToGrid } from "./ChiselVoxelPick";
 import { ChiselCubeFx } from "./ChiselCubeFx";
 
@@ -91,6 +92,7 @@ export class ChiselBlockController extends BaseScriptComponent {
   private solutionColorT = 0;
   private mergeT = 0;
   private colorWave = false;
+  private lowPolyT = 0; // solve: 0 = cube figure, up to 1 = the low poly figure (replaces the cube mesh)
   private visible = false;
   private inputEnabled = true;
   private manipulating = false;
@@ -320,6 +322,13 @@ export class ChiselBlockController extends BaseScriptComponent {
   // ------------------------------------------------------------ mesh rebuild
   private rebuildBlock(): void {
     if (!this.def || !this.cubes || !this.clues) return;
+    if (this.lowPolyT > 0) {
+      const mesh = buildLowPolyMesh(getLowPolyShape(this.clues, this.cubeCm), this.clues, this.lowPolyT, null);
+      if (mesh) this.blockVisual.mesh = mesh;
+      this.blockVisual.enabled = !!mesh;
+      this.ringVisual.enabled = false;
+      return;
+    }
     const look = (face: vec4, ringIn: vec4, ringOut: vec4): CubeLook => ({ face: face, ringIn: ringIn, ringOut: ringOut });
     const opts: BlockMeshOpts = {
       cubeCm: this.cubeCm,
@@ -417,6 +426,7 @@ export class ChiselBlockController extends BaseScriptComponent {
     this.solutionColorT = 0;
     this.mergeT = 0;
     this.colorWave = false;
+    this.lowPolyT = 0;
     this.hoverIndex = -1;
     this.wrongFlashLeft = 0;
     this.wrongSet = null;
@@ -465,6 +475,15 @@ export class ChiselBlockController extends BaseScriptComponent {
     this.mergeT = mergeT;
     this.colorWave = colorWave;
     this.refresh();
+  }
+
+  /**
+   * Solve: morph the coloured, merged figure into its low poly figure (0 = cubes, 1 = low poly). Above 0 the block
+   * shows the solution's low poly mesh in solution colours instead of the cubes. load() sets it back to 0.
+   */
+  setLowPoly(t: number): void {
+    this.lowPolyT = Math.max(0, Math.min(1, t));
+    this.rebuildBlock();
   }
 
   /** M6 sparkle burst around the block (the colour reaching the top). */

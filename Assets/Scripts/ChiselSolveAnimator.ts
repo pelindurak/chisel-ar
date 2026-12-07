@@ -1,21 +1,22 @@
 // ChiselSolveAnimator.ts — plays the solve sequence on the active puzzle block (v2 Motion board M6).
 // Owns: the UpdateEvent-driven solve timeline, about 3 s in three beats:
 //   1. the block becomes a figurine: rise 6 cm and turn upright -> numbers off -> gaps close;
-//   2. colour blooms up from the base (wave), with the sparkle and "Solved!" at the peak;
+//   2. colour blooms up from the base (wave), then the cube figure morphs into its low poly figure (morphSec),
+//      with the sparkle when the morph ends;
 //   3. it flies home on an arc and lands (the caller plays the landing flash and puff).
 //   Phases emitted (tests rely on these, in order): rise, numbers_hidden, upright, merged, arrived.
 //   Beats sent to the same callback but not emitted as phases: color_start, color_peak, waiting.
 //   play(..., waitForRelease = true): after the hold the figurine stays put and sends "waiting"; it flies home
 //   only once release() is called (the player flicks).
 //   flyHome(): only beat 3, for an unfinished puzzle put away with a flick; it sends "landed" (not a phase).
-// @inputs: riseSec, hideAtSec, closeSec, colorSec, holdSec, flyHomeSec, rebuildInterval, riseCm.
+// @inputs: riseSec, hideAtSec, closeSec, colorSec, morphSec, holdSec, flyHomeSec, rebuildInterval, riseCm.
 // Must NOT: read/write puzzle state, call into any sibling from onAwake,
 //           or move anything but the block root passed to play().
 
 import { ChiselBlockController } from "./ChiselBlockController";
 import { SolveTargets, TILE_BLANK, TILE_FLAT, chiselLog } from "./ChiselSceneContracts";
 
-type SolvePhase = "idle" | "rise" | "hide" | "close" | "color" | "hold" | "fly";
+type SolvePhase = "idle" | "rise" | "hide" | "close" | "color" | "morph" | "hold" | "fly";
 
 const ARC_CM = 10;
 
@@ -41,6 +42,10 @@ export class ChiselSolveAnimator extends BaseScriptComponent {
   @input
   @hint("Seconds for the colour wave from base to top")
   colorSec: number = 0.8;
+
+  @input
+  @hint("Seconds for the coloured cube figure to morph into its low poly figure")
+  morphSec: number = 1.5;
 
   @input
   @hint("Seconds the coloured figurine holds (sparkle, Solved!) before flying home")
@@ -276,11 +281,20 @@ export class ChiselSolveAnimator extends BaseScriptComponent {
         const raw = this.progress(this.colorSec);
         if (raw >= 1) {
           this.block.setVisualStyle(TILE_FLAT, 1);
-          this.block.sparkle();
           this.beat("color_peak");
-          this.enter("hold");
+          this.enter("morph");
         } else if (this.due(dt)) {
           this.block.setVisualStyle(TILE_FLAT, raw, 0, true);
+        }
+        break;
+      }
+      case "morph": {
+        // The cube figure slowly becomes its low poly figure (every frame, so the corners glide).
+        const raw = this.progress(this.morphSec);
+        this.block.setLowPoly(smoothstep(raw));
+        if (raw >= 1) {
+          this.block.sparkle();
+          this.enter("hold");
         }
         break;
       }

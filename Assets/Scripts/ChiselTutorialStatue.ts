@@ -14,6 +14,7 @@ import { getClues } from "./ChiselClues";
 import { buildStatueMesh, buildPlinthMesh, PLINTH_HEIGHT_CM, PLINTH_EXTRA_CM, PLINTH_BEVEL_CM, PLINTH_HALO_CM } from "./ChiselBlockMesh";
 import { PuzzleClues, StatuePose, TILE_FLAT, chiselLog, statueCubeCmFor, yawQuat, WORLD_RENDER_ORDER } from "./ChiselSceneContracts";
 import { TUTORIAL_PUZZLE_TROPHY } from "./ChiselTutorial";
+import { buildLowPolyMesh, getLowPolyShape } from "./ChiselLowPoly";
 import { addGlassPanel, addText, createChild, getCameraWorldPos, PanelTints, yawTowardCamera, Z_LIFT } from "./UIKitHelpers";
 
 // Down-pointing arrow in the XY plane (rows top to bottom), one cube thick (v2 Start board).
@@ -247,7 +248,7 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
 
   private applyLook(): void {
     const mesh = this.solved
-      ? buildStatueMesh(this.clues, this.cubeCm, this.trophyGoldColor, TILE_FLAT, this.goldRingColor)
+      ? buildLowPolyMesh(getLowPolyShape(this.clues, this.cubeCm), this.clues, 1, this.trophyGoldColor)
       : buildStatueMesh(this.clues, this.cubeCm, this.silhouetteColor, TILE_FLAT, this.silhouetteRingColor);
     if (mesh) this.visual.mesh = mesh;
     const mat = this.solved ? this.solvedMaterial : this.silhouetteMaterial;

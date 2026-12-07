@@ -18,6 +18,7 @@ import { PUZZLES } from "./ChiselPuzzleData";
 import { getClues } from "./ChiselClues";
 import { buildStatueMesh, buildPlinthMesh, PLINTH_HEIGHT_CM, PLINTH_EXTRA_CM, PLINTH_BEVEL_CM, PLINTH_HALO_CM } from "./ChiselBlockMesh";
 import { ChiselSurfaceFinder } from "./ChiselSurfaceFinder";
+import { buildLowPolyMesh, getLowPolyShape } from "./ChiselLowPoly";
 import WorldCameraFinderProvider from "InteractionKit.lspkg/Providers/CameraProvider/WorldCameraFinderProvider";
 
 interface StatueEntry {
@@ -334,7 +335,7 @@ export class ChiselSilhouettes extends BaseScriptComponent {
     }
   }
 
-  /** Solved = palette-coloured statue on solvedMaterial; unsolved = grey silhouette on silhouetteMaterial. */
+  /** Solved = palette-coloured low poly figure on solvedMaterial; unsolved = grey cube silhouette on silhouetteMaterial. */
   public setSolved(i: number, solved: boolean): void {
     const entry = this.statues[i];
     if (!entry) {
@@ -342,7 +343,7 @@ export class ChiselSilhouettes extends BaseScriptComponent {
     }
     entry.solved = solved;
     const mesh = solved
-      ? buildStatueMesh(entry.clues, entry.cubeCm, null, TILE_FLAT)
+      ? buildLowPolyMesh(getLowPolyShape(entry.clues, entry.cubeCm), entry.clues, 1, null)
       : buildStatueMesh(entry.clues, entry.cubeCm, this.silhouetteColor, TILE_FLAT, this.silhouetteRingColor);
     if (mesh) {
       entry.visual.mesh = mesh;

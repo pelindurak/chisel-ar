@@ -260,7 +260,9 @@ export class ChiselMain extends BaseScriptComponent {
     if (!this.busy) {
       this.toolbar.setAnchor(c, h);
       if (this.inTutorial()) {
-        this.tutorialCard.setAnchor(c, h);
+        // From the top of the block's collider, not its whole grid: tutorial rows sit inside a grid of void
+        // cubes, and the card has to clear the collider or the block would catch pinches meant for its buttons.
+        this.tutorialCard.setAnchor(c, this.blockController.getColliderHalfHeightCm());
       }
     }
     if (this.tipPos) this.toast.placeAt(this.tipPos);

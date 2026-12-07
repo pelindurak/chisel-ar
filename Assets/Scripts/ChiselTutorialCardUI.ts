@@ -92,7 +92,7 @@ export class ChiselTutorialCardUI extends BaseScriptComponent {
 
   @input
   @hint("Gap between the block top and the card bottom, added to the block half extent (cm)")
-  followOffsetCm: number = 8
+  followOffsetCm: number = 2
 
   @input
   @hint("Step counter text size (font units, not cm): about 0.95 cm caps")

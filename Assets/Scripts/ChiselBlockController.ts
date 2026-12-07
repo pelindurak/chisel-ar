@@ -80,6 +80,7 @@ export class ChiselBlockController extends BaseScriptComponent {
   private clues: PuzzleClues | null = null;
   private size = 0;
   private cubeCm = 0;
+  private colliderHalf: vec3 = vec3.zero(); // half size of the collider box (cm, local)
   private mode: ChiselMode = "chisel";
   private hoverIndex = -1;
   private wrongSet: Set<number> | null = null;
@@ -376,6 +377,26 @@ export class ChiselBlockController extends BaseScriptComponent {
   }
 
 
+  /**
+   * Collider box (centred on the block): on each axis, wide enough for every non-void cube. A puzzle uses its
+   * whole grid; a tutorial row or slab gets a thin box, so the empty grid around it can't block pinches on
+   * the tutorial card's buttons.
+   */
+  private colliderSize(cubes: Uint8Array): vec3 {
+    const n = this.size;
+    const half = [0, 0, 0];
+    for (let k = 0; k < cubes.length; k++) {
+      if (cubes[k] === CUBE_VOID) continue;
+      const p = [k % n, Math.floor(k / n) % n, Math.floor(k / (n * n))];
+      for (let a = 0; a < 3; a++) {
+        half[a] = Math.max(half[a], Math.abs(p[a] - n / 2), Math.abs(p[a] + 1 - n / 2));
+      }
+    }
+    const w = this.size * this.cubeCm;
+    if (half[0] === 0) return new vec3(w, w, w);
+    return new vec3(2 * half[0] * this.cubeCm, 2 * half[1] * this.cubeCm, 2 * half[2] * this.cubeCm);
+  }
+
   // ------------------------------------------------------------ public API
   load(def: PuzzleDef, cubes: Uint8Array): void {
     this.def = def;
@@ -383,9 +404,9 @@ export class ChiselBlockController extends BaseScriptComponent {
     this.size = def.size;
     this.clues = getClues(def);
     this.cubeCm = cubeCmFor(def.size, this.baseBlockWidthCm, this.minCubeCm);
-    const w = this.size * this.cubeCm;
     const box = Shape.createBoxShape();
-    box.size = new vec3(w, w, w);
+    box.size = this.colliderSize(cubes);
+    this.colliderHalf = box.size.uniformScale(0.5);
     this.body.shape = box;
     this.resetScale();
     this.fixedTile = -1;
@@ -543,6 +564,18 @@ export class ChiselBlockController extends BaseScriptComponent {
     const ay = Math.abs(rot.multiplyVec3(vec3.up()).y);
     const az = Math.abs(rot.multiplyVec3(vec3.forward()).y);
     return half * scale * (ax + ay + az);
+  }
+
+  /** Vertical half-height (cm, world) of the collider box: how far it reaches above the block centre. */
+  getColliderHalfHeightCm(): number {
+    const tr = this.getTransform();
+    const rot = tr.getWorldRotation();
+    const scale = tr.getWorldScale().x;
+    const h = this.colliderHalf;
+    const ax = Math.abs(rot.multiplyVec3(vec3.right()).y);
+    const ay = Math.abs(rot.multiplyVec3(vec3.up()).y);
+    const az = Math.abs(rot.multiplyVec3(vec3.forward()).y);
+    return scale * (h.x * ax + h.y * ay + h.z * az);
   }
 
   isGhostsVisible(): boolean {

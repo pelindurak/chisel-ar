@@ -1,6 +1,6 @@
 # Chisel — handoff
 
-_Updated 2026-12-07, end of session (latest session: solved palette L* check done, the user looked at every solved statue and the colours stay as they are; new LEAF test `v1_view_solved`. Earlier: step 6 fixes picked by the user and done: toast fills, drawing order everywhere, tutorial card position, step 11–12 trophy fit; design brief brought up to date, tempAssetGen/ deleted; v2 sounds made and approved, step 5 motion approved; inspecting solved statues + test i1 with natural hand movement; LEAF hand-rotation demo d1, flick to put puzzles away, solved puzzles wait for the flick, two-line tip under "Solved!", tutorial step 12; flick review done, c6 passes). This is the only handoff file. It merges the old `HANDOFF.md`, `HANDOFF-chisel-v2.md` and `HANDOFF-chisel-v2.2.md`. The visual design spec comes from v2.2._
+_Updated 2026-12-07, end of session (latest session: solved puzzles now turn into AI-generated low poly models: the coloured cubes shrink while the model grows; home statues, inspect mode and the gold trophy show the models; duck and elephant turned to face right like their puzzles; cactus regenerated without a face, elephant without eyebrows; user checked every model and the trophy and approved. Earlier: solved palette L* check done, the user looked at every solved statue and the colours stay as they are; new LEAF test `v1_view_solved`. Earlier: step 6 fixes picked by the user and done: toast fills, drawing order everywhere, tutorial card position, step 11–12 trophy fit; design brief brought up to date, tempAssetGen/ deleted; v2 sounds made and approved, step 5 motion approved; inspecting solved statues + test i1 with natural hand movement; LEAF hand-rotation demo d1, flick to put puzzles away, solved puzzles wait for the flick, two-line tip under "Solved!", tutorial step 12; flick review done, c6 passes). This is the only handoff file. It merges the old `HANDOFF.md`, `HANDOFF-chisel-v2.md` and `HANDOFF-chisel-v2.2.md`. The visual design spec comes from v2.2._
 
 Chisel is a 3D nonogram for Snap Specs, built in Lens Studio. Grey statues appear on the room's real tables and shelves. Pinch one, and its puzzle block appears in front of you. Chisel away cubes using the numbers on the faces. Press Check. When the puzzle is solved, it turns into a coloured statue and flies back to its spot.
 
@@ -14,8 +14,11 @@ The game was complete on 2026-12-04 and every done-criterion test passed. It has
 
 ## Current state (2026-12-07)
 
-- **Git:** branch `dev`. Latest: `981d3ec` (LEAF `v1_view_solved`), `da02148` and `dbfa3b6` (handoff). Latest game code: `c59dc3c` (step 11–12 trophy fit) and `65042fe` (its `.meta`). Today's step 6 fixes: `0fa2333`, `2fd0853`, `a4545b4`, `a99a6e3`, scene `1c38762`. Earlier today: `7f49af1` (brief), `af44447` (tempAssetGen removed). All code, scene and sounds are committed.
-  - **Uncommitted, leave alone (don't reset, don't commit):** `Assets/Scripts/ChiselBlockController.ts.meta`, `ChiselSolveAnimator.ts.meta`, `ChiselTutorialStatue.ts.meta`, `ChiselTutorialCardUI.ts.meta` (line endings only), plus `.gitattributes` and `.gitignore` (changed before 2026-12-07, not by an agent). Also `ChiselFlick.ts.meta` and `Assets/Tests/ChiselRotateDemoScenario.ts.meta` (ComponentUid only, rewritten by a recompile). The user may want to decide on these before the repo goes public.
+- **Git:** branch `dev`. Latest: `b41acf7`. Solved figures (this session): `26e2e96` (voxel low poly morph, now the fallback), `2ee1674` (AI figure models), `f32f989` (duck turn), `03142c2` (cactus, no face), `a6351a1` (elephant turn), `ad34da4` (elephant, no eyebrows), `b41acf7` (ChiselFigures meta). Before: `981d3ec` (LEAF `v1_view_solved`), `c59dc3c` (step 11–12 trophy fit). All code, scene, models and sounds are committed.
+  - **Uncommitted, leave alone (don't reset, don't commit):** `Assets/Scripts/ChiselBlockController.ts.meta`, `ChiselSolveAnimator.ts.meta`, `ChiselTutorialStatue.ts.meta`, `ChiselTutorialCardUI.ts.meta` (stale input lists / line endings), plus `.gitattributes` and `.gitignore` (changed before 2026-12-07, not by an agent). Also `ChiselFlick.ts.meta`, `ChiselLowPoly.ts.meta`, `Assets/Tests/ChiselRotateDemoScenario.ts.meta`, `Assets/Tests/ChiselViewSolvedScenario.ts.meta` (ComponentUid only, rewritten by a recompile). The user may want to decide on these before the repo goes public.
+  - **`.gitignore` also has one line added by the agent this session: `tempFigures/`** (with a comment). Not committed because the file holds the user's earlier changes; until it is, `tempFigures/` is only ignored on this machine. Never commit `tempFigures/` (it holds signed download links).
+- **Solved figures (2026-12-07, user's request, approved):** see "Solved figures" below. Every solved puzzle turns into an AI-generated low poly model. The user checked all 7 models and the gold trophy and said they are fine. `v1_view_solved` passes (`all`, and `house`, `duck`, `cactus`, `elephant` alone).
+- **Tests re-run after the figures (2026-12-07):** c1, c2, c3, c4, c5, f1, t1, t2, s1, i1 pass. **c6 failed 3 of 3** ("only 2", "only 1", "only 2 statues placed" within 30 s). Cause not looked into (random placement; maybe the 8 figure prefabs loading at start slow the preview, unchecked). **The user chose to leave it as is.**
 - **Devpost deadline is today (2026-12-07).** Still to do by the user (not agent work): demo video under 3 min on YouTube, make the repo public (merge `dev` into `master` first, ask the user), Devpost write-up. The handoff doesn't know whether these are done.
 - **Sound generator:** `tempAssetGen/` (sound and music generators) was deleted at the user's request on 2026-12-07 (`af44447`) before the repo goes public. The WAVs in `Assets/GeneratedSFX` stay. To change a sound now, the generators would have to be restored from git history (`d4905a1` has them); ask the user first.
 - **Putting puzzles away with a flick (2026-12-07, all asked for by the user):**
@@ -51,6 +54,8 @@ The game was complete on 2026-12-04 and every done-criterion test passed. It has
 - **Explanations:** the user has no Specs device. When you explain something, say how to check it in Preview 1.
 - **Public repo:** `*.pem` (a private signing key) is git-ignored. Never read or commit it.
 - **Never** call Lens Studio over raw HTTP. Never modify `Cache/`.
+- **Terminal commands:** the user stopped a chained PowerShell command and asked what it did. Before each terminal command, say in plain words what it does. One command per call, never chained (`;`, `&&`). Prefer Lens Studio MCP / `ExecuteEditorCode` when they can do the job.
+- **Temporary files:** put them in the git-ignored project folder `tempFigures/` (user's choice), not in the AppData scratchpad.
 - **Writing:** plain, quickly readable copy in sentence case. No clever or AI-sounding phrasing.
 - **Visuals:** never use filled-bar skill-level visuals. Judge contrast in both the preview and the simulated glasses view.
 - **Questions:** when a request is ambiguous in a way that changes the build, ask with concrete options rather than guess.
@@ -72,6 +77,8 @@ The game was complete on 2026-12-04 and every done-criterion test passed. It has
 Assets/Scripts/   the Lens (TypeScript components + pure helpers)
 Assets/Tests/     LEAF scenarios + test helpers (LeafIndex.ts registers them)
 Assets/GeneratedSFX, Icons, Materials, Textures   generated assets
+Assets/GeneratedMeshes/   the 8 AI figure models (Figure<Name>.glb)
+tempFigures/      git-ignored (local line only): helper scripts, signed links, raw model downloads
 devpost/design-brief.md   the game spec
 devpost/puzzles/  puzzle shapes + line-logic solver (Python) -> generates ChiselPuzzleData.ts
 design/v2-svg/    SVG sources of the v2 icons and number atlas
@@ -87,7 +94,9 @@ design/v2-svg/    SVG sources of the v2 icons and number atlas
 | `ChiselSilhouettes.ts` | The 7 statues (`Statue_<id>`). Hidden until placed. `placeStatueAt(i, pos)`, `onStatuePlaced`, `isPlaced(i)`, `getPlacedCount()`. |
 | `ChiselSurfaceFinder.ts` | Finds free, flat, raised real surfaces with World Query hit tests. A plain class owned by Silhouettes. |
 | `ChiselFlick.ts` | Pure helper: `FlickTrack` tells a quick pinch-and-flick from a slow pinch-and-move. |
-| `ChiselSolveAnimator.ts` | Solve sequence: rise → numbers hidden → upright → merge → fly to the statue. With `waitForRelease` (tutorial trophy) it waits after the hold until `release()`. |
+| `ChiselSolveAnimator.ts` | Solve sequence: rise → numbers hidden → upright → merge → colour → morph into the figure → fly to the statue. With `waitForRelease` it waits after the hold until `release()`. |
+| `ChiselFigures.ts` | Registry of the AI figure prefabs by puzzle id (scene object `ChiselFigures`); `spawnFigure(id, parent, extentCm)` puts one on the grid's bottom, fitted and turned. |
+| `ChiselLowPoly.ts` | Fallback: a smoothed, faceted figure built from a puzzle's own voxels, and its morph mesh. Used only for a puzzle with no figure prefab. |
 | `ChiselState.ts` | Pure game state: cubes per puzzle, mode, solved flags. |
 | `UIKitHelpers.ts` | Shared UI helpers: the v2 glass panel (`addGlassPanel`, `GlassPanel`, `PanelTints`), `TextColors`, `addText`, `addRoundedRect`, billboard helpers. |
 | `ChiselToolbarUI.ts` | Mode buttons and Check under the block. |
@@ -110,6 +119,7 @@ design/v2-svg/    SVG sources of the v2 icons and number atlas
 | ChiselToastUI | `ae03550c-8a65-41f3-bf31-3dd13d48608b` |
 | ChiselTutorialCardUI | `8560a7e2-59ab-40ed-a999-d40529b73093` |
 | ChiselLogo's ChiselBlockTitle | `5f7b0629-834e-423d-a3e0-f41f10bb2948` |
+| ChiselFigures (on scene object `ChiselFigures`, `57c01b0c-339d-49db-bd15-9afa66557bab`) | `86828a5d-c6c6-4beb-949c-6e35ecfbf4a3` |
 
 ---
 
@@ -209,7 +219,7 @@ Material: colour = mix(vertexColour, numberInk, atlasAlpha).
 **Statues:**
 - Grey: stone #D6DCEA at 85%, white rings, slow breathing glow.
 - Hover: lifts 1.5 cm, plinth ring lights up #FFC93C.
-- Solved: smoothed, palette from `puzzles.json` with any colour below L* 60 lifted to 60.
+- Solved: the AI low poly figure (see "Solved figures"). The palette from `puzzles.json` (colours below L* 60 lifted to 60) is still used for the colour wave on the cubes.
 - Trophy: grey on a gold-rimmed plinth, turns gold #FFD36B.
 - Plinth: 1.2 cm marble slab, 1.5 cm wider than the statue.
 
@@ -279,6 +289,7 @@ Material: colour = mix(vertexColour, numberInk, atlasAlpha).
 - **`popTimeScale`** on ChiselBlockController (component `2b7a2e59-146b-4a3d-be0f-8138b4724e13`) slows the pop for review (0.05 = 20× slower). Keep it at 1.
 - **M6 solve** (`ChiselSolveAnimator`, component `42549468-dd27-4887-8713-6dff50081c22`), inputs `riseSec` 0.4, `hideAtSec` 0.15, `closeSec` 0.4, `colorSec` 0.8, `holdSec` **1.5**, `flyHomeSec` 0.6, `riseCm` 6:
   - 0–400 ms rise 6 cm and turn upright; 550 numbers off; 700–1100 gaps close and bevels flatten (`mergeT`); 1100–1900 colour wave from the base (`colorWave`), SolveFanfare starts; 1900 sparkle burst; 3400 "Solved!" hides and the statue flies home on a 10 cm arc; 4000 lands: the plinth lights up 0.35 s (`ChiselMain.landFlashSec`, `ChiselSilhouettes.flashPlinth`; not the trophy, it is always gold) and a ring of dust puffs out (`puffAt`).
+  - **Morph (2026-12-07):** after the colour wave, the cubes shrink into the low poly figure over `morphSec` 1.5 s, and the sparkle comes when it ends. Every later time above is 1.5 s later.
   - **Every solve now waits (2026-12-07):** `play(..., waitForRelease = true)`; after the 1.5 s hold the figure stays until the flick (see "Closing a puzzle"), so 3400 and 4000 above happen after the flick, not at fixed times.
   - **"Solved!" shows from Check until the fly-off, as before step 5** (now: until the flick). The user said the Motion board's 0.5 s was too short and the old timing was good. `holdSec` 1.5 keeps the old 3.4 s.
   - Phases emitted are still exactly rise, numbers_hidden, upright, merged, arrived (c4 checks them). `color_start`, `color_peak` and `waiting` (tutorial trophy only) reach ChiselMain's callback without being recorded.
@@ -315,6 +326,29 @@ Tutorial:
 
 Already chosen differences, not listed: toast in front of the block, smaller toolbar with "Move / Rotate", logo without glow, 12 steps.
 Not captured (too short for MCP): cube hover, statue hover lift.
+
+### Solved figures (2026-12-07, user's request, approved)
+
+- **What the user asked for:** when a puzzle is solved and its colours show, the cubes slowly turn into a proper low poly model over 1.5 s. All 7 puzzles and the tutorial trophy. Home statues and inspect mode show the model. Grey unsolved statues stay cubes.
+- **How it works:**
+  - `ChiselSolveAnimator` (`@input morphSec` 1.5): after the colour wave it sets `TILE_FLAT`, then a `morph` phase calls `ChiselBlockController.setFigure(t)` each frame; sparkle at the end, then hold. Recorded phases are unchanged (c4 still checks rise, numbers_hidden, upright, merged, arrived).
+  - `setFigure(t)`: spawns the figure once (`ChiselFigures.spawnFigure`), shrinks the cube block by 1 − smoothstep(t) and grows the figure with easeOutBack (c 1.4). With no prefab it falls back to `setLowPoly(t)`, a true vertex morph to the voxel low poly shape (`ChiselLowPoly.ts`).
+  - `ChiselMain.inspectPuzzle` calls `setFigure(1)`. `ChiselSilhouettes.setSolved` spawns the figure on the statue and hides its cube visual. `ChiselTutorialStatue.applyLook` spawns `t_trophy` when earned.
+- **Models:** `Assets/GeneratedMeshes/Figure{House,Apple,Mushroom,Duck,Cactus,Cat,Elephant,Trophy}.glb`, SPECS text-to-3D, normalized to a 10 cm largest side, base at y 0, centred. Imported as ObjectPrefabs (root scale 100).
+- **Wiring (scene object `ChiselFigures`, component `86828a5d-…`):**
+  - `figureIds` = house, apple, mushroom, duck, cactus, cat, elephant, t_trophy.
+  - `figurePrefabs` in the same order (ids: House `616d7b6c-5718-4504-8c36-473c73921311`, Apple `4c5861a3-b582-453b-948a-dd3538796a58`, Mushroom `f142fce7-5964-4f28-a016-30c74bb6b967`, Duck `991a0bdf-b150-4451-9fef-aea9ae666071`, Cactus `b5f6b9b6-1ea2-43a4-9691-cfb6f930d8db`, Cat `48c39415-eaf8-4e28-aac3-c84ad51a00b6`, Elephant `6e6cfbe9-92c5-4baa-970a-9ab734a20fb7`, Trophy `173149d7-e781-4d07-8501-63e3aa8674da`).
+  - `figureYawDeg` = 0,0,0,90,0,0,90,0: the GLBs face the user; the duck and elephant puzzles face right (+X), so those two turn 90°. The cat's eyes are on its front layer, so it faces the user.
+  - `figureSizeCm` 10, `fitFrac` 0.95 (largest side = 95% of the grid width).
+- **User's notes, all fixed:** cactus regenerated without a face; elephant regenerated without eyebrows; duck and elephant turned. The user then checked all models and the trophy: fine.
+- **Regenerating one model** (all through `tempFigures/`, git-ignored):
+  1. Create the job with `ExecuteEditorCode`, path `<ls-clad build-mesh>/tools/text-to-3d-request.ts`, args `{method: "POST", requestPath: "/v1/generations", body: {prompt, negative_prompt}}`. Keep "low poly … stylized faceted flat-shaded game asset, bright light colours, single freestanding 3D asset, complete from every angle". For faces: "plain unadorned surface" in the prompt plus face words in `negative_prompt`.
+  2. Poll: `ExecuteEditorCode` path `tempFigures/poll-jobs.ts`, args `{outFile: ".../tempFigures/urls.json", jobs: {<name>: <job id>}}`. Takes about 2–4 min. Links last 1 h.
+  3. `node tempFigures/download-all.js <download-glb.js path>`, then `node tempFigures/normalize-all.js <toolkit tools folder>` (one command per call, say what each does first).
+  4. Copy just that model from `tempFigures/glb/sized/` over `Assets/GeneratedMeshes/Figure<Name>.glb`. The prefab id stays, so no rewiring.
+  5. The first LEAF run after the re-import usually times out; run it again. Check with `v1_view_solved` `puzzle` = its id.
+  - Current job ids: house `33e4150a-f099-44db-bc11-3e6dec863a52`, apple `d82d29d5-2819-445f-80f5-8ccd577b2d91`, mushroom `d28018af-9917-4c92-bd91-fe3e0f9e4069`, duck `51426c1b-936c-44c7-b02e-8c3b413484e7`, cactus `12ad283a-32ee-48f8-9112-9a44c2d8460d`, cat `8bf76bcc-7ffe-4108-931b-dc27bb9989d1`, elephant `738ed3ac-0893-40ce-ab0c-a760037a2f65`, trophy `6be98cd4-2fed-4d71-bbfc-2de204c003d1`.
+- **Small leftover:** `ChiselSilhouettes` still builds the voxel low poly mesh for a solved statue even when a figure covers it. Harmless.
 
 ---
 
@@ -476,6 +510,7 @@ Solves wait for a flick now: `waitSolved(main, i, ix)` flicks (`flickAway`) once
 - **Blocked pinches:** with a puzzle block open, pinching `Statue_tutorial` fails because the block is in the way. Refresh first.
 - **UI Text doesn't hide behind meshes:** setting `Text.depthTest = true` reads back true but has no effect; text still draws through the opaque block. Drawing UI before the meshes (render order below −1) would make far statues cover it instead. Hide far-out UI while a block is out (as with the trophy label).
 - **Fitting tall stacks in view:** the tutorial card grows with distance (up to 1.4×), so pushing a block back only shrinks the block in view, not the card. The toolbar's bottom edge is about 11 cm below the block's bottom (tilt and glow included). Measure with `QueryRuntimeSceneTool` bounds rather than guessing.
+- **Low poly built from the voxels (2026-12-07):** tried first as the user asked (true vertex morph, `ChiselLowPoly.ts`, two looks: soft with 4 quads per face, faceted with 1). The 3–5 cube grids are too coarse: the house roof became a rounded hump and colours stayed checkered. The user switched to AI models; the voxel version stays only as the fallback.
 - **Edits with `Edit` that delete a line:** removing a line including its newline can join two lines (it happened once in `UIKitHelpers.ts`); recompile catches it.
 
 ## Open questions
@@ -490,12 +525,13 @@ Solves wait for a flick now: `waitSolved(main, i, ix)` flicks (`flickAway`) once
 - User review of the v2 design: done for panels, toolbar, tutorial buttons, motion and sounds; statues tweaked (arrow, label), no other notes.
 - Far-pinch twist pivot: offered to the user, not decided.
 - **Solved palette L* check: done 2026-12-07**, nothing changed. Only 5 of 21 colours are lifted, none clip or lose chroma: apple stem #A87347 → #BC8558 (ΔE 7.0, the only clear change), apple red → #FE5551 (5.2), mushroom red → #FB5755 (3.7), house red → #F55E55 (3.4), house door → #BD8459 (1.9). All others are L* 63 or more. The elephant (ears #CCC2D6 only about 3 L* above body #B8BDCC) and mushroom (stem and spots both very light) were raised; **the user checked every solved statue with `v1_view_solved` and decided the colours look fine. Don't change the palettes.** Closed.
-- c6 timing is tight: it failed once on 2026-12-07 with "only 2 statues placed" and passed on a re-run. Could raise its 30 s wait; not asked for.
+- c6 timing is tight: it failed once on 2026-12-07 with "only 2 statues placed" and passed on a re-run; after the figures went in it failed 3 of 3. Could raise its 30 s wait or look for the cause; the user chose to leave it.
 - Never tested on Specs: grab feel, real-room surface finding, text readability, the logo's height in view.
 
 ## Next steps
 
-1. **Ask the user what's next.** All picked step 6 fixes are done; the palette check is closed (colours stay). Likely candidates, given today's deadline: merging `dev` into `master` for the public repo (ask first; decide what to do with the uncommitted `.meta`/`.gitattributes`/`.gitignore` changes), or any new visual tweaks. Follow "Visual tweaks" in Working rules (show each change in Preview 1 from the default camera), one small commit each.
-2. **Step 4 statues:** apply any review tweaks the user sends.
-3. **Step 5:** done (motion and sounds approved). M1, M2, M4, M7 only if the user asks.
-4. Then the open questions above, only when the user raises them or agrees (far-pinch pivot, c6 timing, inspect mode gaps).
+1. Tests re-run after the solved figures: done (see Current state; c6 left failing by the user's choice).
+2. **Ask the user what's next.** Likely, given today's deadline: merging `dev` into `master` for the public repo (ask first; decide what to do with the uncommitted `.meta`/`.gitattributes`/`.gitignore` changes, including the agent's `tempFigures/` line), or more visual tweaks. Follow "Visual tweaks" in Working rules, one small commit each.
+3. **Step 4 statues and figures:** apply any further tweaks the user sends (a model can be regenerated, see "Solved figures").
+4. **Step 5:** done (motion and sounds approved). M1, M2, M4, M7 only if the user asks.
+5. Then the open questions above, only when the user raises them or agrees (far-pinch pivot, c6 timing, inspect mode gaps).

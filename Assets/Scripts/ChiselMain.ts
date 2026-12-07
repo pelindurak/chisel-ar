@@ -40,7 +40,7 @@ import { ChiselStartHintUI } from "./ChiselStartHintUI";
 import { ChiselTutorialCardUI } from "./ChiselTutorialCardUI";
 import { ChiselTutorialStatue } from "./ChiselTutorialStatue";
 import { ChiselBlockTitle } from "./ChiselBlockTitle";
-import { TUTORIAL_STEPS, TUTORIAL_ROTATE_DEG, tutorialGoalMet } from "./ChiselTutorial";
+import { TUTORIAL_STEPS, TUTORIAL_ROTATE_DEG, TUTORIAL_PUZZLE_TROPHY, tutorialGoalMet } from "./ChiselTutorial";
 import { getClues } from "./ChiselClues";
 import { PLINTH_HEIGHT_CM, PLINTH_EXTRA_CM } from "./ChiselBlockMesh";
 import { FlickRule, FlickTrack } from "./ChiselFlick";
@@ -77,6 +77,10 @@ export class ChiselMain extends BaseScriptComponent {
   @input
   @hint("How far below eye height the block hovers (cm)")
   summonDropCm: number = 6;
+
+  @input
+  @hint("Tutorial trophy (steps 11-12): distance in front of the eye (cm), farther so the trophy and the step card both fit the view")
+  tutorialTrophyDistanceCm: number = 125;
 
   @input
   @hint("Seconds of the fly-in tween when a puzzle is summoned")
@@ -714,7 +718,7 @@ export class ChiselMain extends BaseScriptComponent {
     this.tutFlickReady = true;
     this.tutorialCard.setEnabled(true);
     this.tutorialCard.showStep(k + 1, TUTORIAL_STEPS.length, step.title, step.text);
-    this.tutorialCard.setAnchor(this.blockController.getCenterWorld(), this.blockController.getHalfExtentCm());
+    this.tutorialCard.setAnchor(this.blockController.getCenterWorld(), this.blockController.getColliderHalfHeightCm());
     chiselLog("tutorial_step", { step: k + 1, title: step.title, puzzle: TUTORIAL_PUZZLES[step.puzzle].id });
   }
 
@@ -877,7 +881,7 @@ export class ChiselMain extends BaseScriptComponent {
     this.toolbar.setVisible(true);
     this.toolbar.setAnchor(this.blockController.getCenterWorld(), this.blockController.getHalfExtentCm());
     this.tutorialCard.showStep(k + 1, TUTORIAL_STEPS.length, step.title, step.text);
-    this.tutorialCard.setAnchor(this.blockController.getCenterWorld(), this.blockController.getHalfExtentCm());
+    this.tutorialCard.setAnchor(this.blockController.getCenterWorld(), this.blockController.getColliderHalfHeightCm());
     chiselLog("tutorial_step", { step: k + 1, title: step.title, puzzle: def.id });
   }
 
@@ -966,15 +970,20 @@ export class ChiselMain extends BaseScriptComponent {
   private blockPose(def: PuzzleDef): { pos: vec3; rot: quat } {
     const camT = this.cameraObject.getTransform();
     const cubeCm = this.blockController.getCubeCm();
-    return computeBlockPose(
-      camT.getWorldPosition(),
-      cameraLookDir(this.cameraObject),
-      def.size,
-      cubeCm,
-      this.summonDistanceCm,
-      this.summonDropCm,
-      def.frontYawDeg
-    );
+    let dist = this.summonDistanceCm;
+    let drop = this.summonDropCm;
+    if (this.inTutorial() && def.id === TUTORIAL_PUZZLES[TUTORIAL_PUZZLE_TROPHY].id) {
+      // The trophy is a full 5-cube block: with the step card above it, it doesn't fit the view at the usual
+      // distance. Farther away, with card + block + toolbar centred on the eye line.
+      // The card keeps its apparent size up to 1.4x (it scales with distance like ChiselTutorialCardUI.setAnchor).
+      dist = this.tutorialTrophyDistanceCm;
+      const s = Math.max(0.5, Math.min(1.4, dist / 60));
+      const above = this.tutorialCard.followOffsetCm + this.tutorialCard.heightCm * s;
+      const tb = this.toolbar;
+      const below = tb.followOffsetCm + tb.modeButtonCm + 2 * tb.barPaddingCm.y; // toolbar centre + half its tilted bar and glow
+      drop = (above - below) / 2;
+    }
+    return computeBlockPose(camT.getWorldPosition(), cameraLookDir(this.cameraObject), def.size, cubeCm, dist, drop, def.frontYawDeg);
   }
 
   // ------------------------------------------------------------------ LEAF test hooks

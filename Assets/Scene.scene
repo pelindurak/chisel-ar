@@ -904,6 +904,7 @@
       solvedTitle: !<MappingBased.AssignableType_10> 08972bb3-7cc0-4462-9533-da36bbbd254d
       summonDistanceCm: !<float> 65.000000
       summonDropCm: !<float> 6.000000
+      tutorialTrophyDistanceCm: !<float> 125.000000
       summonSeconds: 0.600000
       inputLockSeconds: 0.400000
       messageWrongTemplate: "{n} cubes are wrong"

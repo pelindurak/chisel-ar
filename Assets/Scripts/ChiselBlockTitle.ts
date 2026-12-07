@@ -42,6 +42,11 @@ export class ChiselBlockTitle extends BaseScriptComponent {
   outline: boolean = true;
 
   @input
+  @widget(new ComboBoxWidget([new ComboBoxItem("Ink", "ink"), new ComboBoxItem("Letter colour (shows on Specs)", "letter")]))
+  @hint("Colour of the outline bands")
+  edgeColor: string = "ink";
+
+  @input
   @hint("Soft glow around each letter's front outline (on for the logo)")
   glow: boolean = false;
 
@@ -113,6 +118,7 @@ export class ChiselBlockTitle extends BaseScriptComponent {
       kern: this.kern,
       tallL: this.tallL,
       outline: this.outline,
+      edgeColor: this.edgeColor === "letter" ? "letter" : "ink",
     });
     this.widthCm = layout.widthCm;
     this.heightCm = layout.heightCm;

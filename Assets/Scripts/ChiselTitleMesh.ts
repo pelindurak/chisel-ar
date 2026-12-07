@@ -68,6 +68,7 @@ export interface TitleOpts {
   kern: number; // empty cells between letters
   tallL: number; // extra rows on top of each l (0 = off)
   outline?: boolean; // ink edge bands (default on); off for the logo on the glasses, where ink is see-through
+  edgeColor?: "ink" | "letter"; // edge bands in inkColor (default) or in each letter's own colour (shows on Specs)
 }
 
 export interface TitleLetter {
@@ -174,7 +175,7 @@ function buildLetterMesh(rows: string[], ch: string, side: vec4, front: vec4, o:
   const ox = (-w * c) / 2;
   const oy = (h * c) / 2;
   const P = (x: number, y: number, z: number): vec3 => new vec3(ox + x * c, oy - y * c, z);
-  const ink = o.inkColor;
+  const ink = o.edgeColor === "letter" ? side : o.inkColor;
   const bw = o.outline === false ? 0 : Math.max(0.05, c * 0.16); // 0: band quads are skipped
   const all = [true, true, true, true];
   const back = shadeColor(side, -0.35);

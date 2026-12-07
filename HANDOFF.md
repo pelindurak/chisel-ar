@@ -36,7 +36,7 @@ The game was complete on 2026-12-04 and every done-criterion test passed. It has
   - Step 3 toolbar and buttons: done and approved. **Don't change toolbar sizes without asking.**
   - Step 4 statues: built; the user tuned the tutorial arrow and label; no other notes came back.
   - Step 5 motion: pop, wrong flash, M6 solve, music duck built and tweaked once (`70c0e55`). **Waiting for the user's second look.**
-  - Step 5 sounds: done (`a76dd2a` generator, `d348f4f` files). CheckWrong is two soft wooden knocks, RestoreWhoosh 0.22 s, PuzzleSummon 0.7 s, and ChiselPop plays one of 5 pitches at random (−3, −1.5, 0, +1.5, +3 semitones; never the same twice in a row; `ChiselAudioController.playChiselPop`). **Waiting for the user to listen.** Then M1, M2, M4, M7 only if the user asks.
+  - Step 5 sounds: done (`a76dd2a` generator, `d348f4f` files). CheckWrong is two soft wooden knocks, RestoreWhoosh 0.22 s, PuzzleSummon 0.7 s (softened and 12 dB quieter at the user's request, approved: `GAIN` in the generator), and ChiselPop plays one of 5 pitches at random (−3, −1.5, 0, +1.5, +3 semitones; never the same twice in a row; `ChiselAudioController.playChiselPop`). **Waiting for the user to listen.** Then M1, M2, M4, M7 only if the user asks.
 - The user reviews each visual change in Preview 1 and asks for small tweaks.
 
 ## Working rules (from the user)

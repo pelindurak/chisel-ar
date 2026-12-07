@@ -17,7 +17,7 @@
     - !<own> 6146e78d-7bfb-4315-8250-4c822997ec93
     - !<own> 3f9ef679-698c-44c5-b7a9-95ca47fe68bf
     - !<own> 57c01b0c-339d-49db-bd15-9afa66557bab
-    - !<own> b9f154bd-1f15-4188-9674-adef4473bd3d
+    - !<own> dadabae4-c235-4a98-9e69-91bd53402d9f
   layers: !<Layers/267ee9a7-aff2-4f9d-9a49-f71214747d03>
     userLayers:
       - id: 1
@@ -215,6 +215,7 @@
   ScriptInputsDefault:
     depthCubes: true
     outline: true
+    edgeColor: true
     glow: true
     glowMaterial: true
     glowCm: true
@@ -235,6 +236,7 @@
       color: !<Vec4> {x: 1.000000, y: 0.788000, z: 0.235000, w: 1.000000}
       inkColor: !<Vec4> {x: 0.118000, y: 0.125000, z: 0.212000, w: 1.000000}
       outline: true
+      edgeColor: ink
       glow: false
       glowMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
       glowCm: 0.400000
@@ -282,22 +284,6 @@
       handType: left
       _meshType: None
       _fullHandMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
-  ScriptTypes:
-    "":
-      {}
-- !<ScriptComponent/215032bc-00e8-4b9a-b52a-674f006b2613>
-  PrefabRemaps:
-    []
-  Name: MessagingBridge
-  Enabled: true
-  ScriptAsset: !<reference> 9aa407db-2872-4afc-a162-cf7faf2a0f29
-  ScriptInputsDefault:
-    {}
-  ScriptTypesDefault:
-    {}
-  ScriptInputs:
-    "":
-      {}
   ScriptTypes:
     "":
       {}
@@ -615,11 +601,11 @@
     cellCm: true
     depthCubes: true
     colorMode: true
+    outline: true
     glow: true
     glowCm: true
     glowColor: true
     glowStrength: true
-    kern: true
     tallL: true
     stagger: true
     bounce: true
@@ -636,13 +622,14 @@
       colorMode: marble
       color: !<Vec4> {x: 1.000000, y: 0.788000, z: 0.235000, w: 1.000000}
       inkColor: !<Vec4> {x: 0.118000, y: 0.125000, z: 0.212000, w: 1.000000}
-      outline: false
+      outline: true
+      edgeColor: letter
       glow: false
       glowMaterial: !<reference.Material> 46d933e2-fbb7-4c28-96f1-12ab4042b567
       glowCm: 0.400000
       glowColor: !<Vec4> {x: 1.000000, y: 0.957000, z: 0.878000, w: 1.000000}
       glowStrength: 0.500000
-      kern: !<float> 0.000000
+      kern: !<float> 1.000000
       tallL: !<float> 3.000000
       stagger: !<float> 1.000000
       yawDeg: !<float> 0.000000
@@ -683,6 +670,22 @@
     []
   Components:
     - !<own> 5f3c9ac5-0490-4572-8746-c3792a0a9d83
+- !<ScriptComponent/684a91c4-a822-4283-a98c-5d6708ff7cf8>
+  PrefabRemaps:
+    []
+  Name: MessagingBridge
+  Enabled: true
+  ScriptAsset: !<reference> 9aa407db-2872-4afc-a162-cf7faf2a0f29
+  ScriptInputsDefault:
+    {}
+  ScriptTypesDefault:
+    {}
+  ScriptInputs:
+    "":
+      {}
+  ScriptTypes:
+    "":
+      {}
 - !<SceneObject/73de59c7-b0d2-471f-9433-78f7fddfb28c>
   PrefabRemaps:
     []
@@ -1017,13 +1020,12 @@
   ScriptAsset: !<reference> dbc03a54-627a-427b-9886-a37377759fd2
   ScriptInputsDefault:
     sfxVolume: true
-    musicVolume: true
   ScriptTypesDefault:
     {}
   ScriptInputs:
     "":
       sfxVolume: 0.900000
-      musicVolume: 0.250000
+      musicVolume: !<float> 0.000000
   ScriptTypes:
     "":
       {}
@@ -1138,21 +1140,6 @@
     - !<own> 2f42c6f6-6247-4fdb-b45a-b83858025428
   Components:
     []
-- !<SceneObject/b9f154bd-1f15-4188-9674-adef4473bd3d>
-  PrefabRemaps:
-    []
-  Name: LEAF Plugin Bridge
-  Enabled: true
-  Layers: 1
-  LocalTransform: !<TransformEntity>
-    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
-    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
-    HasSegmentScaleCompensation: false
-  Children:
-    []
-  Components:
-    - !<own> 215032bc-00e8-4b9a-b52a-674f006b2613
 - !<SceneObject/bed94d9a-eaa7-40dc-a8f3-8e6b2e5f380e>
   PrefabRemaps:
     []
@@ -1267,6 +1254,21 @@
   ScriptTypes:
     "":
       {}
+- !<SceneObject/dadabae4-c235-4a98-9e69-91bd53402d9f>
+  PrefabRemaps:
+    []
+  Name: LEAF Plugin Bridge
+  Enabled: true
+  Layers: 1
+  LocalTransform: !<TransformEntity>
+    Position: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Rotation: {x: 0.000000, y: 0.000000, z: 0.000000}
+    Scale: {x: 1.000000, y: 1.000000, z: 1.000000}
+    HasSegmentScaleCompensation: false
+  Children:
+    []
+  Components:
+    - !<own> 684a91c4-a822-4283-a98c-5d6708ff7cf8
 - !<ScriptComponent/db59a37b-b1af-4816-845c-3de926ca6ab1>
   PrefabRemaps:
     []

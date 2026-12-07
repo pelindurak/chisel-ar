@@ -2,9 +2,13 @@
 
 A 3D nonogram puzzle for Snap SPECS, built in Lens Studio.
 
+## Inspiration
+
+I wanted to make a logic puzzle that was calm, satisfying in AR, and easy to pick up. I love 2D nonograms myself, and I imagine many people like me would enjoy a 3D version.
+
 ## What it does
 
-The Lens, "Chisel", places grey statues on surfaces as a level-selection layout. Each grey statue is made up of rough cubes. The user can select a statue to start solving its 3D nonogram puzzle. The main tools are:
+Chisel places grey statues on nearby surfaces as a level-select layout. Each grey statue is made of rough cubes. Select a statue to start solving its 3D nonogram. The tools are:
 
 - Chisel: pop away a cube.
 - Mark: tag a cube you want to keep.
@@ -12,19 +16,34 @@ The Lens, "Chisel", places grey statues on surfaces as a level-selection layout.
 - Move / Rotate: grab the puzzle to inspect its other faces.
 - Check: see if the puzzle is solved.
 
-The numbers on each cube show how many cubes in that line should be kept. A plain number means those cubes form a single group (no chiseled cubes between them). A circle around the number means they are split into two groups, and a square means three groups.
+The numbers on each cube show how many cubes in that line should be kept. A plain number means those cubes form a single group, with no chiseled cubes between them. A circle around the number means they are split into two groups, and a square means three groups.
 
-When the user has finished their moves, they press the Check button. If the solution is correct, the cubes merge into a low-poly, colored model, becoming a finished statue. The finished statue replaces the old grey, cubic one and is displayed on a surface. There are 7 puzzles, plus a tutorial that teaches the mechanics and the controls.
+When you've finished your moves, press Check. If the solution is correct, the cubes merge into a low-poly, colored model and become a finished statue. The finished statue replaces the grey cubic one and stays on display on your surface. There are 7 puzzles, plus a tutorial that teaches the mechanics and the controls.
+
+## How I built it
+
+Built in Lens Studio 5.25, using Claude through the Lens Studio MCP.
+
+1. The `plan-lens` skill from Devpost Learn interviewed me about my idea and wrote a design brief.
+2. CLAD worked from that brief and built the app from the ground up.
+3. Through the Lens Studio MCP, the agent could control the editor and work in it directly.
+4. I checked each change in the preview and gave feedback on what to change.
+
+From there, the agent and I went back and forth to iterate on the design.
+
+## Challenges I ran into
+
+- Designing without the glasses was harder than I expected. I couldn't experience the Lens firsthand or get a feel for it.
+- Design guidance for SPECS was also hard to find. There is nothing like Material Design, where every do and don't is laid out in detail. Since I don't use AR glasses, it was hard to guess how things would feel without trying them on, so I relied solely on Lens Studio.
 
 ## Who it's for
 
-People who enjoy puzzles like sudoku, and especially 2D nonograms. Someone who has never done a logic puzzle can also learn easily by going through the tutorial. On the glasses, the puzzles and the finished statues can be inspected like real objects: grab them and turn them around in your hand.
+People who enjoy puzzles like sudoku, and especially 2D nonograms. Anyone who has never done a logic puzzle can learn easily through the tutorial. On the glasses, the puzzles and finished statues can be inspected like real objects: grab them and turn them around in your hand.
 
 ## What I learned
 
-- There are already many experiences made for SPECS glasses. While looking at existing SPECS Lenses and previous hackathon entries, I saw that anything that immediately came to mind had already been done. Ideation was the longest step of this project.
-- LEAF scenarios were incredibly helpful for testing, instead of going through the test motions myself.
-- The design was also hard to come up with. I could not find extensive guidelines for designing for SPECS; there was nothing like Material Design, where every design do and don't is laid out in detail. As someone who does not use AR glasses, it was hard to guess how things would feel without trying them on, so I relied solely on Lens Studio.
+- There are already many experiences made for SPECS. While looking at existing Lenses and previous hackathon entries, I found that every idea that came to mind had already been done. Ideation was the longest step of this project.
+- LEAF scenarios were incredibly helpful for testing, saving me from going through every test by hand.
 
 ## Built with
 

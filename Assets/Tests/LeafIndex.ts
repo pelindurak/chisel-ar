@@ -10,6 +10,7 @@ import {ChiselFlickScenario} from "./ChiselFlickScenario"
 import {ChiselInspectScenario} from "./ChiselInspectScenario"
 import {ChiselRotateDemoScenario} from "./ChiselRotateDemoScenario"
 import {ChiselShowBlockScenario} from "./ChiselShowBlockScenario"
+import {ChiselSolveDemoScenario} from "./ChiselSolveDemoScenario"
 import {ChiselSolvedTitleScenario} from "./ChiselSolvedTitleScenario"
 import {ChiselTutorialScenario} from "./ChiselTutorialScenario"
 import {ChiselTutorialExitScenario} from "./ChiselTutorialExitScenario"
@@ -44,6 +45,14 @@ export class LeafIndex extends BaseScriptComponent {
       typename: ChiselRotateDemoScenario.getTypeName(),
       parameters: {
         puzzle: {default: "0", type: "enum", options: ["0", "1", "2", "3", "4", "5", "6"]},
+        pace: {default: "normal", type: "enum", options: ["normal", "slow"]},
+      },
+    },
+    {
+      id: "d2_solve_step_by_step_demo",
+      typename: ChiselSolveDemoScenario.getTypeName(),
+      parameters: {
+        puzzle: {default: "1", type: "enum", options: ["0", "1", "2", "3", "4", "5", "6"]},
         pace: {default: "normal", type: "enum", options: ["normal", "slow"]},
       },
     },

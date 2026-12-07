@@ -15,11 +15,12 @@ export const CUBE_MARKED = 2;
 export const CUBE_VOID = 3;
 
 /**
- * Render order of the opaque room props (statues, plinths, tutorial trophy and arrow). They draw before
- * the glass UI (render order 0 and up), which doesn't write depth: drawn after it, a statue far behind
- * the toolbar would cover it.
+ * Render order of every solid world mesh (statues, plinths, trophy, arrow, the puzzle block and its rings and
+ * ghosts, cube effects, 3D titles). They draw before the glass UI (render order 0 and up), which doesn't write
+ * depth: drawn after it, a mesh far behind a panel would cover it. UI text ignores the meshes' depth, so UI far out
+ * in the room (the trophy's "Tutorial" label) is hidden while a block is out (ChiselTutorialStatue.setGuideHidden).
  */
-export const STATUE_RENDER_ORDER = -1;
+export const WORLD_RENDER_ORDER = -1;
 
 export const LOG_TAG = "[Chisel]";
 /** Structured log: prints `[Chisel] {"event":..., ...data}`. */

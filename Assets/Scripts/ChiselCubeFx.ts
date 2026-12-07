@@ -6,6 +6,7 @@
 // Must NOT: be a @component, touch puzzle state, or move anything but its own pool objects.
 
 import { buildSingleCubeMesh } from "./ChiselBlockMesh";
+import { WORLD_RENDER_ORDER } from "./ChiselSceneContracts";
 
 const POOL = 4;
 const CHIPS = 5;
@@ -93,6 +94,7 @@ export class ChiselCubeFx {
       const o = global.scene.createSceneObject("Bit");
       o.setParent(root);
       const v = o.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
+      v.setRenderOrder(WORLD_RENDER_ORDER);
       v.mainMaterial = mat;
       parts.push({ obj: o, visual: v, vel: vec3.zero(), axis: vec3.up(), spin: 0 });
     }
@@ -189,12 +191,14 @@ export class ChiselCubeFx {
     const cube = global.scene.createSceneObject("Cube");
     cube.setParent(root);
     const cubeVisual = cube.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
+    cubeVisual.setRenderOrder(WORLD_RENDER_ORDER);
     cubeVisual.mainMaterial = mat;
     const chips: Chip[] = [];
     for (let k = 0; k < CHIPS; k++) {
       const o = global.scene.createSceneObject("Chip");
       o.setParent(root);
       const v = o.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
+      v.setRenderOrder(WORLD_RENDER_ORDER);
       v.mainMaterial = mat;
       chips.push({ obj: o, visual: v, vel: vec3.zero(), axis: vec3.up(), spin: 0 });
     }

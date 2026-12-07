@@ -12,7 +12,7 @@ import Event, { PublicApi } from "InteractionKit.lspkg/Utils/Event";
 import { TUTORIAL_PUZZLES, PuzzleDef } from "./ChiselPuzzleData";
 import { getClues } from "./ChiselClues";
 import { buildStatueMesh, buildPlinthMesh, PLINTH_HEIGHT_CM, PLINTH_EXTRA_CM, PLINTH_BEVEL_CM, PLINTH_HALO_CM } from "./ChiselBlockMesh";
-import { PuzzleClues, StatuePose, TILE_FLAT, chiselLog, statueCubeCmFor, yawQuat, STATUE_RENDER_ORDER } from "./ChiselSceneContracts";
+import { PuzzleClues, StatuePose, TILE_FLAT, chiselLog, statueCubeCmFor, yawQuat, WORLD_RENDER_ORDER } from "./ChiselSceneContracts";
 import { TUTORIAL_PUZZLE_TROPHY } from "./ChiselTutorial";
 import { addGlassPanel, addText, createChild, getCameraWorldPos, PanelTints, yawTowardCamera, Z_LIFT } from "./UIKitHelpers";
 
@@ -122,6 +122,7 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
   private time = 0;
   private hovered = false;
   private lift = 0;
+  private guideHidden = false;
 
   onAwake(): void {
     const root = this.getSceneObject();
@@ -135,12 +136,12 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
     const visualObj = global.scene.createSceneObject("Visual");
     visualObj.setParent(this.statueObj);
     this.visual = visualObj.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
-    this.visual.setRenderOrder(STATUE_RENDER_ORDER);
+    this.visual.setRenderOrder(WORLD_RENDER_ORDER);
     const plinthObj = global.scene.createSceneObject("Plinth");
     plinthObj.setParent(this.statueObj);
     plinthObj.getTransform().setLocalPosition(new vec3(0, -this.extent / 2 - PLINTH_HEIGHT_CM, 0));
     const plinthVisual = plinthObj.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
-    plinthVisual.setRenderOrder(STATUE_RENDER_ORDER);
+    plinthVisual.setRenderOrder(WORLD_RENDER_ORDER);
     const plinthMesh = buildPlinthMesh(this.extent + PLINTH_EXTRA_CM, PLINTH_HEIGHT_CM, PLINTH_BEVEL_CM, this.plinthColor, this.plinthRingColor, PLINTH_HALO_CM);
     if (plinthMesh) plinthVisual.mesh = plinthMesh;
     if (this.silhouetteMaterial) plinthVisual.mainMaterial = this.silhouetteMaterial;
@@ -160,7 +161,7 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
     arrowMeshObj.setParent(this.arrowObj);
     arrowMeshObj.getTransform().setLocalPosition(arrowCentreOffset(this.arrowCubeCm));
     const arrowVisual = arrowMeshObj.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
-    arrowVisual.setRenderOrder(STATUE_RENDER_ORDER);
+    arrowVisual.setRenderOrder(WORLD_RENDER_ORDER);
     const arrowMesh = buildStatueMesh(getClues(arrowDef()), this.arrowCubeCm, this.arrowColor, TILE_FLAT, this.goldRingColor);
     if (arrowMesh) arrowVisual.mesh = arrowMesh;
     if (this.solvedMaterial) arrowVisual.mainMaterial = this.solvedMaterial;
@@ -194,8 +195,8 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
 
   private setChildrenEnabled(on: boolean): void {
     this.statueObj.enabled = on;
-    this.labelObj.enabled = on && !this.active && !this.solved;
-    this.arrowObj.enabled = on && !this.active && !this.solved;
+    this.labelObj.enabled = on && !this.active && !this.solved && !this.guideHidden;
+    this.arrowObj.enabled = on && !this.active && !this.solved && !this.guideHidden;
   }
 
   /** Put the trophy on `surface` (world point on a level surface), facing the user. Once; later calls are ignored. */
@@ -273,6 +274,16 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
     this.active = active;
     if (this.spawned) this.setChildrenEnabled(true);
     this.applyPickable();
+  }
+
+  /**
+   * Hide the label and arrow while a puzzle block is out. They float far out in the room, and UI text draws over
+   * the block even when it is behind it (Text ignores the block's depth), so they would show through the block.
+   */
+  public setGuideHidden(hidden: boolean): void {
+    if (hidden === this.guideHidden) return;
+    this.guideHidden = hidden;
+    if (this.spawned) this.setChildrenEnabled(true);
   }
 
   public setPickable(on: boolean): void {

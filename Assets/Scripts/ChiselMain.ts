@@ -248,6 +248,7 @@ export class ChiselMain extends BaseScriptComponent {
       this.updateNoSurfaceHint();
       this.updateFlicks();
       this.updateFlickTip();
+      this.tutorialStatue.setGuideHidden(this.blockController.isVisible());
     }
     if (!this.started || this.cur().activePuzzle < 0) {
       return;

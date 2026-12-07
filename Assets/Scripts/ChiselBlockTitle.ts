@@ -6,7 +6,7 @@
 // Must NOT: decide when it shows (ChiselMain / ChiselStartHintUI do that).
 
 import { buildGlowMesh, buildTitle, TitleColorMode } from "./ChiselTitleMesh";
-import { chiselLog, DEG2RAD } from "./ChiselSceneContracts";
+import { chiselLog, DEG2RAD, WORLD_RENDER_ORDER } from "./ChiselSceneContracts";
 import { createChild, getCameraWorldPos, yawTowardCamera } from "./UIKitHelpers";
 
 @component
@@ -122,6 +122,7 @@ export class ChiselBlockTitle extends BaseScriptComponent {
       const pos = new vec3(L.centre.x, L.centre.y, -(L.index % 2) * this.stagger * this.cellCm);
       t.setLocalPosition(pos);
       const vis = obj.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
+      vis.setRenderOrder(WORLD_RENDER_ORDER);
       if (L.mesh) vis.mesh = L.mesh;
       if (this.material) vis.mainMaterial = this.material;
       if (this.glow && this.glowMaterial) {
@@ -132,7 +133,7 @@ export class ChiselBlockTitle extends BaseScriptComponent {
           const gv = createChild("Glow", obj).createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
           gv.mesh = glowMesh;
           gv.mainMaterial = this.glowMaterial;
-          gv.setRenderOrder(1); // after the letters, so their depth hides the glow behind them
+          gv.setRenderOrder(WORLD_RENDER_ORDER); // same order as the letters; as their child it draws after them, so their depth hides the glow behind them
         }
       }
       this.letterTs.push(t);

@@ -25,6 +25,7 @@ import {
   PuzzleClues,
   cubeCmFor,
   chiselLog,
+  WORLD_RENDER_ORDER,
 } from "./ChiselSceneContracts";
 import { PuzzleDef } from "./ChiselPuzzleData";
 import { getClues } from "./ChiselClues";
@@ -118,12 +119,14 @@ export class ChiselBlockController extends BaseScriptComponent {
     this.blockObj = global.scene.createSceneObject("ChiselBlockVisual");
     this.blockObj.setParent(root);
     this.blockVisual = this.blockObj.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
+    this.blockVisual.setRenderOrder(WORLD_RENDER_ORDER);
     if (this.atlasMaterial) this.blockVisual.mainMaterial = this.atlasMaterial;
 
     // Drawn after the block (lower sibling), same geometry as the lit rings, so LessEqual depth lets it overlay.
     this.ringObj = global.scene.createSceneObject("ChiselHighlightRings");
     this.ringObj.setParent(root);
     this.ringVisual = this.ringObj.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
+    this.ringVisual.setRenderOrder(WORLD_RENDER_ORDER); // same order as the block: hierarchy keeps it after
     if (this.atlasMaterial) {
       this.ringMaterial = this.atlasMaterial.clone();
       this.ringVisual.mainMaterial = this.ringMaterial;
@@ -133,6 +136,7 @@ export class ChiselBlockController extends BaseScriptComponent {
     this.ghostObj = global.scene.createSceneObject("ChiselGhosts");
     this.ghostObj.setParent(root);
     this.ghostVisual = this.ghostObj.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
+    this.ghostVisual.setRenderOrder(WORLD_RENDER_ORDER);
     if (this.ghostMaterial) this.ghostVisual.mainMaterial = this.ghostMaterial;
     this.ghostObj.enabled = false;
 

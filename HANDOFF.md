@@ -1,15 +1,12 @@
 # Chisel — handoff
 
-_Updated 2026-12-07 (step 6 comparison done and reported, no fixes picked yet; v2 sounds made and approved, step 5 motion approved; inspecting solved statues + test i1 with natural hand movement; LEAF hand-rotation demo d1, flick to put puzzles away, solved puzzles wait for the flick, two-line tip under "Solved!", tutorial step 12; flick review done, c6 passes). This is the only handoff file. It merges the old `HANDOFF.md`, `HANDOFF-chisel-v2.md` and `HANDOFF-chisel-v2.2.md`. The visual design spec comes from v2.2._
+_Updated 2026-12-07 (design brief brought up to date, tempAssetGen/ deleted; step 6 comparison done and reported, no fixes picked yet; v2 sounds made and approved, step 5 motion approved; inspecting solved statues + test i1 with natural hand movement; LEAF hand-rotation demo d1, flick to put puzzles away, solved puzzles wait for the flick, two-line tip under "Solved!", tutorial step 12; flick review done, c6 passes). This is the only handoff file. It merges the old `HANDOFF.md`, `HANDOFF-chisel-v2.md` and `HANDOFF-chisel-v2.2.md`. The visual design spec comes from v2.2._
 
 Chisel is a 3D nonogram for Snap Specs, built in Lens Studio. Grey statues appear on the room's real tables and shelves. Pinch one, and its puzzle block appears in front of you. Chisel away cubes using the numbers on the faces. Press Check. When the puzzle is solved, it turns into a coloured statue and flies back to its spot.
 
 Hackathon deadline: **Dec 7, 2026** (Learn AR with SPECS, Devpost).
 
-**The game spec is `devpost/design-brief.md`.** Read it first. Three things in it are out of date:
-- Restore now brings back the whole line you point along, not one cube.
-- Hovered cubes no longer move.
-- The visuals follow the v2 spec below.
+**The game spec is `devpost/design-brief.md`.** Read it first. It was brought up to date on 2026-12-07 (`7f49af1`): v2 visuals, Restore on lines, still hover, the flick, waiting solves, inspect mode, tutorial step 12. This handoff has the exact build values.
 
 The game was complete on 2026-12-04 and every done-criterion test passed. It has never run on a Specs device. **The v2 visual redesign is in progress:** only the look changes.
 
@@ -17,9 +14,9 @@ The game was complete on 2026-12-04 and every done-criterion test passed. It has
 
 ## Current state (2026-12-07)
 
-- **Git:** branch `dev`, last commit `d4905a1`. Sounds: `d348f4f` (files + random pop), `f31f8aa` and `15f21cd` (summon softer, then 12 dB quieter). Before that: inspect solved statues `34cc26b`, i1 `21d9a26`. All code and sounds are committed; only this handoff update may be uncommitted.
+- **Git:** branch `dev`, last code commit `d4905a1`; then `b48b734` (handoff), `7f49af1` (brief), `af44447` (tempAssetGen removed). Sounds: `d348f4f` (files + random pop), `f31f8aa` and `15f21cd` (summon softer, then 12 dB quieter). Before that: inspect solved statues `34cc26b`, i1 `21d9a26`. All code and sounds are committed; only this handoff update may be uncommitted.
   - **Uncommitted, leave alone (don't reset, don't commit):** `Assets/Scripts/ChiselBlockController.ts.meta`, `ChiselSolveAnimator.ts.meta`, `ChiselTutorialStatue.ts.meta` (line endings only), plus `.gitattributes` and `.gitignore` (changed before 2026-12-07, not by an agent). Also `ChiselFlick.ts.meta` and `Assets/Tests/ChiselRotateDemoScenario.ts.meta` (ComponentUid only, rewritten by a recompile), and `Assets/Scene.scene` (only the LEAF Plugin Bridge object re-created by the LEAF plugin with new ids; no game change).
-- **Sound generator:** `tempAssetGen/gen_sfx_chisel.js`. Run `node tempAssetGen/gen_sfx_chisel.js <Name ...>` from the project root (names: ChiselPop, MarkTick, RestoreWhoosh, ModeClick, CheckWrong, PuzzleSummon, BlockLand, ChiselPopVariants). **The user allowed agents to run it (2026-12-07).** `GAIN` sets a level after peak mastering (PuzzleSummon 0.25). ChiselPopVariants repitches the existing `ChiselPop.wav`, so re-render the variants after changing ChiselPop. After a render, refresh Preview 1 and commit the WAVs.
+- **Sound generator:** `tempAssetGen/` (sound and music generators) was deleted at the user's request on 2026-12-07 (`af44447`) before the repo goes public. The WAVs in `Assets/GeneratedSFX` stay. To change a sound now, the generators would have to be restored from git history (`d4905a1` has them); ask the user first.
 - **Putting puzzles away with a flick (2026-12-07, all asked for by the user):**
   - **A flick replaces the plain empty pinch** (`582b0e9` → `8d28bb5`). Pinch empty space, flick the hand in any direction, release. A slow pinch-and-move or a plain pinch does nothing. Details under "Closing a puzzle: flick".
   - **An unfinished puzzle flies home** to its grey statue with the solve's fly-home motion (0.6 s, 10 cm arc, shrinks to statue size), lands with a dust puff and **no plinth flash**, then hides. Progress is kept (`35b6779`).
@@ -77,7 +74,6 @@ Assets/GeneratedSFX, Icons, Materials, Textures   generated assets
 devpost/design-brief.md   the game spec
 devpost/puzzles/  puzzle shapes + line-logic solver (Python) -> generates ChiselPuzzleData.ts
 design/v2-svg/    SVG sources of the v2 icons and number atlas
-tempAssetGen/     scripts that generated the sounds/music (delete before going public if unwanted)
 ```
 
 ### Scripts (`Assets/Scripts/`)
@@ -478,12 +474,9 @@ Solves wait for a flick now: `waitSolved(main, i, ix)` flicks (`flickAway`) once
 - Flick thresholds (0.6 s, 8 cm, 60 cm/s) are tuned in Preview only; check the feel on a Specs device.
 - The flick tip sits under the bouncing "Solved!" title (user's request): title centre − (title half height + `flickTipGapCm` 1.5 + half the pill), via `ChiselToast.placeAt`; the Check toast keeps its old place. Like "Solved!", it is below the default view: tilt pitch −22 to see both. The user confirmed (2026-12-07) that below the view is fine for these two.
 - Statues can't be picked during the 0.6 s fly home (puzzles are `busy`). Not raised by the user.
-- `devpost/design-brief.md` also doesn't mention the flick, the waiting solve or tutorial step 12.
 - User review of the v2 design: done for panels, toolbar, tutorial buttons, motion and sounds; statues tweaked (arrow, label), no other notes.
-- `devpost/design-brief.md` needs updating: Restore works on lines (lines 68, 78, 95), hovered cubes don't move, and the v2 visuals. Ask the user before changing it.
 - Far-pinch twist pivot: offered to the user, not decided.
 - Statue palettes in `puzzles.json` need the L* 60 lift checked.
-- `tempAssetGen/`: keep it before the repo goes public?
 - Never tested on Specs: grab feel, real-room surface finding, text readability, the logo's height in view.
 
 ## Next steps
@@ -491,4 +484,4 @@ Solves wait for a flick now: `waitSolved(main, i, ix)` flicks (`flickAway`) once
 1. **Wait for the user's visual fixes.** Step 6's comparison is done (see "Step 6 findings"). The user may pick items from that list or send their own fixes. Fix only those, one small commit each, and follow "Visual tweaks" in Working rules (show each change in Preview 1 from the default camera).
 2. **Step 4 statues:** apply any review tweaks the user sends.
 3. **Step 5:** done (motion and sounds approved). M1, M2, M4, M7 only if the user asks.
-4. Then the open questions above, only when the user raises them or agrees (brief update, far-pinch pivot, `tempAssetGen/` before going public).
+4. Then the open questions above, only when the user raises them or agrees (far-pinch pivot, solved palette check). The brief update and `tempAssetGen/` removal are done.

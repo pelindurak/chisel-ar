@@ -13,6 +13,8 @@ import {
   createChild,
   getCameraWorldPos,
   GlassPanel,
+  hex,
+  PanelTint,
   PanelTints,
   TextColors,
   towardCameraFlat,
@@ -24,6 +26,16 @@ const BADGE_CM = 3.1 // round badge diameter
 const PAD_L = 1.3 // pill padding left of the badge
 const GAP = 1.0 // badge to text
 const PAD_R = 2.1 // pill padding right of the text
+
+/**
+ * The toast sits in front of the light cubes, so it gets deeper, nearly opaque fills (same hues, same bright rims)
+ * instead of the faint shared glass: the cubes behind are covered and the cream text stands out.
+ */
+const TOAST_TINTS: Record<"info" | "wrong" | "success", PanelTint> = {
+  info: {fill: hex("#36408F", 0.88), rim: PanelTints.info.rim},
+  wrong: {fill: hex("#8A3020", 0.88), rim: PanelTints.wrong.rim},
+  success: {fill: hex("#1A6646", 0.88), rim: PanelTints.success.rim}
+}
 
 /** Badge fill = the tint's rim colour; ink is dark so the number reads as carved on the glasses. */
 const BADGE = {
@@ -100,7 +112,7 @@ export class ChiselToastUI extends BaseScriptComponent {
     this.currentText = text
     this.label.text = text
     this.label.horizontalAlignment = HorizontalAlignment.Center
-    this.backing.setTint(PanelTints.info)
+    this.backing.setTint(TOAST_TINTS.info)
     this.persist = true
     if (this.badgeObj) this.badgeObj.enabled = false
     const lines = text.split("\n")
@@ -121,7 +133,7 @@ export class ChiselToastUI extends BaseScriptComponent {
     this.currentText = text
     this.label.text = text
     this.label.horizontalAlignment = HorizontalAlignment.Left
-    this.backing.setTint(ok ? PanelTints.success : PanelTints.wrong)
+    this.backing.setTint(ok ? TOAST_TINTS.success : TOAST_TINTS.wrong)
     // Badge: the wrong-cube count ("2 cubes are wrong" -> 2), or a tick for a right result.
     const m = /^(\d+)\s/.exec(text)
     if (this.badge && this.badgeText) {
@@ -182,7 +194,7 @@ export class ChiselToastUI extends BaseScriptComponent {
   private build(): void {
     const content = createChild("ToastContent", this.getSceneObject())
     this.content = content
-    this.backing = addGlassPanel(content, new vec2(20, this.heightCm), PanelTints.success, 0, -1)
+    this.backing = addGlassPanel(content, new vec2(20, this.heightCm), TOAST_TINTS.success, 0, -1)
     this.badgeObj = createChild("ToastBadge", content, Z_LIFT)
     this.badge = addRoundedRect(this.badgeObj, new vec2(BADGE_CM, BADGE_CM), BADGE_CM / 2, BADGE.okFill, 1)
     const badgeTextObj = createChild("ToastBadgeText", this.badgeObj, Z_LIFT)

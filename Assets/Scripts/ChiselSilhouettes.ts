@@ -13,7 +13,7 @@
 
 import { Interactable } from "InteractionKit.lspkg/Components/Interaction/Interactable/Interactable";
 import Event, { PublicApi } from "InteractionKit.lspkg/Utils/Event";
-import { yawQuat, statueCubeCmFor, StatuePose, TILE_FLAT, chiselLog, PuzzleClues } from "./ChiselSceneContracts";
+import { yawQuat, statueCubeCmFor, StatuePose, TILE_FLAT, chiselLog, PuzzleClues, STATUE_RENDER_ORDER } from "./ChiselSceneContracts";
 import { PUZZLES } from "./ChiselPuzzleData";
 import { getClues } from "./ChiselClues";
 import { buildStatueMesh, buildPlinthMesh, PLINTH_HEIGHT_CM, PLINTH_EXTRA_CM, PLINTH_BEVEL_CM, PLINTH_HALO_CM } from "./ChiselBlockMesh";
@@ -132,6 +132,7 @@ export class ChiselSilhouettes extends BaseScriptComponent {
       vt.setLocalRotation(quat.quatIdentity());
       vt.setLocalScale(vec3.one());
       const visual = visualObj.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
+      visual.setRenderOrder(STATUE_RENDER_ORDER);
       const mesh = buildStatueMesh(clues, cubeCm, this.silhouetteColor, TILE_FLAT, this.silhouetteRingColor);
       if (mesh) {
         visual.mesh = mesh;
@@ -145,6 +146,7 @@ export class ChiselSilhouettes extends BaseScriptComponent {
       plinthObj.setParent(obj);
       plinthObj.getTransform().setLocalPosition(new vec3(0, -extent / 2 - PLINTH_HEIGHT_CM, 0));
       const plinthVisual = plinthObj.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
+      plinthVisual.setRenderOrder(STATUE_RENDER_ORDER);
       const plinthIdle = buildPlinthMesh(extent + PLINTH_EXTRA_CM, PLINTH_HEIGHT_CM, PLINTH_BEVEL_CM, this.plinthColor, this.plinthRingColor);
       const plinthLit = buildPlinthMesh(extent + PLINTH_EXTRA_CM, PLINTH_HEIGHT_CM, PLINTH_BEVEL_CM, this.plinthColor, this.plinthHoverRingColor, PLINTH_HALO_CM);
       if (plinthIdle) plinthVisual.mesh = plinthIdle;

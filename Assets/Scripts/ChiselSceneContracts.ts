@@ -14,6 +14,13 @@ export const CUBE_MARKED = 2;
 /** No cube at all (voxel '_' in tutorial rows / slabs): never drawn, picked, ghosted or checked. */
 export const CUBE_VOID = 3;
 
+/**
+ * Render order of the opaque room props (statues, plinths, tutorial trophy and arrow). They draw before
+ * the glass UI (render order 0 and up), which doesn't write depth: drawn after it, a statue far behind
+ * the toolbar would cover it.
+ */
+export const STATUE_RENDER_ORDER = -1;
+
 export const LOG_TAG = "[Chisel]";
 /** Structured log: prints `[Chisel] {"event":..., ...data}`. */
 export function chiselLog(event: string, data?: { [k: string]: any }): void {

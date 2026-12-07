@@ -12,7 +12,7 @@ import Event, { PublicApi } from "InteractionKit.lspkg/Utils/Event";
 import { TUTORIAL_PUZZLES, PuzzleDef } from "./ChiselPuzzleData";
 import { getClues } from "./ChiselClues";
 import { buildStatueMesh, buildPlinthMesh, PLINTH_HEIGHT_CM, PLINTH_EXTRA_CM, PLINTH_BEVEL_CM, PLINTH_HALO_CM } from "./ChiselBlockMesh";
-import { PuzzleClues, StatuePose, TILE_FLAT, chiselLog, statueCubeCmFor, yawQuat } from "./ChiselSceneContracts";
+import { PuzzleClues, StatuePose, TILE_FLAT, chiselLog, statueCubeCmFor, yawQuat, STATUE_RENDER_ORDER } from "./ChiselSceneContracts";
 import { TUTORIAL_PUZZLE_TROPHY } from "./ChiselTutorial";
 import { addGlassPanel, addText, createChild, getCameraWorldPos, PanelTints, yawTowardCamera, Z_LIFT } from "./UIKitHelpers";
 
@@ -135,10 +135,12 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
     const visualObj = global.scene.createSceneObject("Visual");
     visualObj.setParent(this.statueObj);
     this.visual = visualObj.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
+    this.visual.setRenderOrder(STATUE_RENDER_ORDER);
     const plinthObj = global.scene.createSceneObject("Plinth");
     plinthObj.setParent(this.statueObj);
     plinthObj.getTransform().setLocalPosition(new vec3(0, -this.extent / 2 - PLINTH_HEIGHT_CM, 0));
     const plinthVisual = plinthObj.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
+    plinthVisual.setRenderOrder(STATUE_RENDER_ORDER);
     const plinthMesh = buildPlinthMesh(this.extent + PLINTH_EXTRA_CM, PLINTH_HEIGHT_CM, PLINTH_BEVEL_CM, this.plinthColor, this.plinthRingColor, PLINTH_HALO_CM);
     if (plinthMesh) plinthVisual.mesh = plinthMesh;
     if (this.silhouetteMaterial) plinthVisual.mainMaterial = this.silhouetteMaterial;
@@ -158,6 +160,7 @@ export class ChiselTutorialStatue extends BaseScriptComponent {
     arrowMeshObj.setParent(this.arrowObj);
     arrowMeshObj.getTransform().setLocalPosition(arrowCentreOffset(this.arrowCubeCm));
     const arrowVisual = arrowMeshObj.createComponent("Component.RenderMeshVisual") as RenderMeshVisual;
+    arrowVisual.setRenderOrder(STATUE_RENDER_ORDER);
     const arrowMesh = buildStatueMesh(getClues(arrowDef()), this.arrowCubeCm, this.arrowColor, TILE_FLAT, this.goldRingColor);
     if (arrowMesh) arrowVisual.mesh = arrowMesh;
     if (this.solvedMaterial) arrowVisual.mainMaterial = this.solvedMaterial;

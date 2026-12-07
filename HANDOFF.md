@@ -1,6 +1,6 @@
 # Chisel — handoff
 
-_Updated 2026-12-07, end of session (step 6 fixes picked by the user and done: toast fills, drawing order everywhere, tutorial card position, step 11–12 trophy fit; design brief brought up to date, tempAssetGen/ deleted; v2 sounds made and approved, step 5 motion approved; inspecting solved statues + test i1 with natural hand movement; LEAF hand-rotation demo d1, flick to put puzzles away, solved puzzles wait for the flick, two-line tip under "Solved!", tutorial step 12; flick review done, c6 passes). This is the only handoff file. It merges the old `HANDOFF.md`, `HANDOFF-chisel-v2.md` and `HANDOFF-chisel-v2.2.md`. The visual design spec comes from v2.2._
+_Updated 2026-12-07, end of session (latest session: solved palette L* check done, the user looked at every solved statue and the colours stay as they are; new LEAF test `v1_view_solved`. Earlier: step 6 fixes picked by the user and done: toast fills, drawing order everywhere, tutorial card position, step 11–12 trophy fit; design brief brought up to date, tempAssetGen/ deleted; v2 sounds made and approved, step 5 motion approved; inspecting solved statues + test i1 with natural hand movement; LEAF hand-rotation demo d1, flick to put puzzles away, solved puzzles wait for the flick, two-line tip under "Solved!", tutorial step 12; flick review done, c6 passes). This is the only handoff file. It merges the old `HANDOFF.md`, `HANDOFF-chisel-v2.md` and `HANDOFF-chisel-v2.2.md`. The visual design spec comes from v2.2._
 
 Chisel is a 3D nonogram for Snap Specs, built in Lens Studio. Grey statues appear on the room's real tables and shelves. Pinch one, and its puzzle block appears in front of you. Chisel away cubes using the numbers on the faces. Press Check. When the puzzle is solved, it turns into a coloured statue and flies back to its spot.
 
@@ -14,7 +14,7 @@ The game was complete on 2026-12-04 and every done-criterion test passed. It has
 
 ## Current state (2026-12-07)
 
-- **Git:** branch `dev`. Latest code: `c59dc3c` (step 11–12 trophy fit) and `65042fe` (its `.meta`). Today's step 6 fixes: `0fa2333`, `2fd0853`, `a4545b4`, `a99a6e3`, scene `1c38762`. Earlier today: `7f49af1` (brief), `af44447` (tempAssetGen removed). All code, scene and sounds are committed.
+- **Git:** branch `dev`. Latest: `981d3ec` (LEAF `v1_view_solved`), `da02148` and `dbfa3b6` (handoff). Latest game code: `c59dc3c` (step 11–12 trophy fit) and `65042fe` (its `.meta`). Today's step 6 fixes: `0fa2333`, `2fd0853`, `a4545b4`, `a99a6e3`, scene `1c38762`. Earlier today: `7f49af1` (brief), `af44447` (tempAssetGen removed). All code, scene and sounds are committed.
   - **Uncommitted, leave alone (don't reset, don't commit):** `Assets/Scripts/ChiselBlockController.ts.meta`, `ChiselSolveAnimator.ts.meta`, `ChiselTutorialStatue.ts.meta`, `ChiselTutorialCardUI.ts.meta` (line endings only), plus `.gitattributes` and `.gitignore` (changed before 2026-12-07, not by an agent). Also `ChiselFlick.ts.meta` and `Assets/Tests/ChiselRotateDemoScenario.ts.meta` (ComponentUid only, rewritten by a recompile). The user may want to decide on these before the repo goes public.
 - **Devpost deadline is today (2026-12-07).** Still to do by the user (not agent work): demo video under 3 min on YouTube, make the repo public (merge `dev` into `master` first, ask the user), Devpost write-up. The handoff doesn't know whether these are done.
 - **Sound generator:** `tempAssetGen/` (sound and music generators) was deleted at the user's request on 2026-12-07 (`af44447`) before the repo goes public. The WAVs in `Assets/GeneratedSFX` stay. To change a sound now, the generators would have to be restored from git history (`d4905a1` has them); ask the user first.
@@ -428,6 +428,7 @@ Solves wait for a flick now: `waitSolved(main, i, ix)` flicks (`flickAway`) once
 **Running tests:** use `run_leaf_scenario` in **Preview 1**.
 - **Reset the camera first** (`MovePreviewCamera reset`). A moved camera breaks c1 and c6.
 - **"The operation timed out"** right after a recompile: the test usually never started. Run it again, or refresh Preview 1 and retry.
+- **Long runs:** `run_leaf_scenario` can time out while the test keeps running (`v1_view_solved` `all` takes about 75 s). Tail the log for `PASSED` / `FAILED` instead of re-running.
 - **New parameters:** a new scenario parameter only works once `list_leaf_scenarios` shows it.
 - **Results:** use `RunAndCollectLogsTool` (mode `tail`) and look for `RUNS:`, `PASSED`, `FAILED`.
 - **Fallbacks:** tests can't turn the camera. Statues outside the start view are placed by `ensurePlaced()`, and the trophy by `ensureTutorialPlaced()` after 8 s. Both are logged as `FALLBACK`.
@@ -488,13 +489,13 @@ Solves wait for a flick now: `waitSolved(main, i, ix)` flicks (`flickAway`) once
 - Statues can't be picked during the 0.6 s fly home (puzzles are `busy`). Not raised by the user.
 - User review of the v2 design: done for panels, toolbar, tutorial buttons, motion and sounds; statues tweaked (arrow, label), no other notes.
 - Far-pinch twist pivot: offered to the user, not decided.
-- **Solved palette L* check: done 2026-12-07**, nothing changed. Only 5 of 21 colours are lifted, none clip or lose chroma: apple stem #A87347 → #BC8558 (ΔE 7.0, the only clear change), apple red → #FE5551 (5.2), mushroom red → #FB5755 (3.7), house red → #F55E55 (3.4), house door → #BD8459 (1.9). All others are L* 63 or more. Raised with the user, no decision yet: elephant ears #CCC2D6 are only about 3 L* above the body #B8BDCC (may merge on glasses); mushroom stem #F7E6BF and spots #FFFAF2 are both very light. Colour changes go in `puzzles.json` + the two Python scripts (the user runs them).
+- **Solved palette L* check: done 2026-12-07**, nothing changed. Only 5 of 21 colours are lifted, none clip or lose chroma: apple stem #A87347 → #BC8558 (ΔE 7.0, the only clear change), apple red → #FE5551 (5.2), mushroom red → #FB5755 (3.7), house red → #F55E55 (3.4), house door → #BD8459 (1.9). All others are L* 63 or more. The elephant (ears #CCC2D6 only about 3 L* above body #B8BDCC) and mushroom (stem and spots both very light) were raised; **the user checked every solved statue with `v1_view_solved` and decided the colours look fine. Don't change the palettes.** Closed.
 - c6 timing is tight: it failed once on 2026-12-07 with "only 2 statues placed" and passed on a re-run. Could raise its 30 s wait; not asked for.
 - Never tested on Specs: grab feel, real-room surface finding, text readability, the logo's height in view.
 
 ## Next steps
 
-1. **Ask the user what's next.** All picked step 6 fixes are done. Likely candidates, given today's deadline: merging `dev` into `master` for the public repo (ask first; decide what to do with the uncommitted `.meta`/`.gitattributes`/`.gitignore` changes), or any new visual tweaks. Follow "Visual tweaks" in Working rules (show each change in Preview 1 from the default camera), one small commit each.
+1. **Ask the user what's next.** All picked step 6 fixes are done; the palette check is closed (colours stay). Likely candidates, given today's deadline: merging `dev` into `master` for the public repo (ask first; decide what to do with the uncommitted `.meta`/`.gitattributes`/`.gitignore` changes), or any new visual tweaks. Follow "Visual tweaks" in Working rules (show each change in Preview 1 from the default camera), one small commit each.
 2. **Step 4 statues:** apply any review tweaks the user sends.
 3. **Step 5:** done (motion and sounds approved). M1, M2, M4, M7 only if the user asks.
-4. Then the open questions above, only when the user raises them or agrees (far-pinch pivot, c6 timing, elephant/mushroom colours).
+4. Then the open questions above, only when the user raises them or agrees (far-pinch pivot, c6 timing, inspect mode gaps).

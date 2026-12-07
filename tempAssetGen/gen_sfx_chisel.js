@@ -18,7 +18,7 @@ function fadeIn(b, sec) {
   return b;
 }
 // Level after peak mastering (1 = full scale), for sounds that should sit quieter.
-const GAIN = { PuzzleSummon: 0.5 };
+const GAIN = { PuzzleSummon: 0.25 };
 function layer(dur, parts) { // parts: [buf, offsetSec, gain]
   const st = parts.some(([b]) => isSt(b)); const n = S(dur);
   const out = st ? { left: new Float32Array(n), right: new Float32Array(n) } : new Float32Array(n);
@@ -54,7 +54,7 @@ const R = {
     return fit(fx(layer(0.32, [[k1, 0, 0.7], [k2, 0.12, 0.5]]), { hpf: 120, lpf: 3200 }), 0.32, 0.03);
   },
   // v2: about 700 ms (was 600 ms). Softened (user: too loud and sharp): darker filter,
-  // much quieter sparkle, 80 ms fade-in, and -6 dB after mastering (see GAIN).
+  // much quieter sparkle, 80 ms fade-in, and -12 dB after mastering (see GAIN).
   PuzzleSummon: () => {
     const w = p.whoosh({ duration: 0.66, size: 1.0, direction: 'up' });
     const sp = p.sparkle({ duration: 0.7 });

@@ -13,6 +13,7 @@ import {ChiselShowBlockScenario} from "./ChiselShowBlockScenario"
 import {ChiselSolvedTitleScenario} from "./ChiselSolvedTitleScenario"
 import {ChiselTutorialScenario} from "./ChiselTutorialScenario"
 import {ChiselTutorialExitScenario} from "./ChiselTutorialExitScenario"
+import {ChiselViewSolvedScenario} from "./ChiselViewSolvedScenario"
 
 @component
 export class LeafIndex extends BaseScriptComponent {
@@ -44,6 +45,18 @@ export class LeafIndex extends BaseScriptComponent {
       parameters: {
         puzzle: {default: "0", type: "enum", options: ["0", "1", "2", "3", "4", "5", "6"]},
         pace: {default: "normal", type: "enum", options: ["normal", "slow"]},
+      },
+    },
+    {
+      id: "v1_view_solved",
+      typename: ChiselViewSolvedScenario.getTypeName(),
+      parameters: {
+        puzzle: {
+          default: "all",
+          type: "enum",
+          options: ["all", "house", "apple", "mushroom", "duck", "cactus", "cat", "elephant"],
+        },
+        viewSec: {default: "4", type: "enum", options: ["2", "4", "8"]},
       },
     },
     {
